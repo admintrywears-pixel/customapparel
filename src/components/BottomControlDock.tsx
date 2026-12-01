@@ -1,14 +1,12 @@
 import { ArrowDown, Eye, Maximize2, Plus, Sparkles } from 'lucide-react';
-import { ApparelProduct, SwatchColor } from '../data/catalog';
+import { ApparelProduct } from '../data/catalog';
 import { CameraFocusMode } from './RealisticTryOnStage';
 
 interface BottomControlDockProps {
   activeItem: ApparelProduct;
-  activeColor: SwatchColor;
   activeIndex: number;
   totalHeroCount: number;
   cameraMode: CameraFocusMode;
-  onSelectColor: (color: SwatchColor) => void;
   onToggleCameraMode: () => void;
   onInspectProduct: () => void;
   onAddActiveToBag: () => void;
@@ -18,11 +16,9 @@ interface BottomControlDockProps {
 
 export function BottomControlDock({
   activeItem,
-  activeColor,
   activeIndex,
   totalHeroCount,
   cameraMode,
-  onSelectColor,
   onToggleCameraMode,
   onInspectProduct,
   onAddActiveToBag,
@@ -33,54 +29,23 @@ export function BottomControlDock({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex flex-col items-center gap-2 px-4 sm:bottom-6">
-      <div className="pointer-events-auto flex max-w-[96vw] items-center gap-2.5 rounded-full border border-[#0f1012]/12 bg-white/94 px-3.5 py-2 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-4">
-        {/* Active worn item label + colorway indicator (no flat duplicate product image) */}
+      <div className="pointer-events-auto flex max-w-[96vw] items-center gap-2.5 rounded-full border border-[#0f1012]/12 bg-white/94 px-4 py-2 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-5">
+        {/* Active worn item label (no flat duplicate image, no color switcher) */}
         <button
           type="button"
           onClick={onInspectProduct}
           title="View product specs"
           className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group focus-visible:outline-none"
         >
-          <span
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/15 shadow-inner"
-            style={{ backgroundColor: activeColor.hex }}
-            aria-hidden="true"
-          />
-          <div className="hidden min-w-0 sm:block">
-            <p className="max-w-[164px] truncate text-xs font-bold text-[#0f1012] group-hover:text-[#e11d24] transition-colors">
+          <div className="min-w-0">
+            <p className="max-w-[180px] sm:max-w-[220px] truncate text-xs font-bold text-[#0f1012] group-hover:text-[#e11d24] transition-colors">
               {activeItem.name}
             </p>
             <p className="text-[11px] text-zinc-500 truncate tabular-nums">
-              {stepText} · {activeItem.fit} · {activeColor.name} · ${activeItem.price}
+              {stepText} · {activeItem.fit} · ${activeItem.price}
             </p>
           </div>
         </button>
-
-        <div className="h-5 w-px bg-zinc-200 shrink-0" aria-hidden="true" />
-
-        {/* Live Color Swatches */}
-        <div className="flex items-center gap-1.5 sm:gap-2" role="radiogroup" aria-label="Color options">
-          {activeItem.colors.map((swatch) => {
-            const selected = swatch.id === activeColor.id;
-            return (
-              <button
-                key={swatch.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-label={swatch.name}
-                title={swatch.name}
-                onClick={() => onSelectColor(swatch)}
-                className={`relative h-5 w-5 rounded-full transition-transform duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] ${
-                  selected
-                    ? 'scale-110 ring-2 ring-[#e11d24] ring-offset-2 ring-offset-white'
-                    : 'hover:scale-110 border border-black/15'
-                }`}
-                style={{ backgroundColor: swatch.hex }}
-              />
-            );
-          })}
-        </div>
 
         <div className="h-5 w-px bg-zinc-200 shrink-0" aria-hidden="true" />
 

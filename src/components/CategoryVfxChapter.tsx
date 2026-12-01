@@ -26,7 +26,6 @@ interface CategoryVfxChapterProps {
   thumbnails: Record<string, string>;
   selectedColors: Record<string, SwatchColor>;
   onStepSlide: (targetIdx: number) => void;
-  onSelectColorForProduct: (product: ApparelProduct, swatch: SwatchColor) => void;
   onOpenProduct: (product: ApparelProduct) => void;
   registerRef: (el: HTMLElement | null) => void;
   hidden?: boolean;
@@ -43,15 +42,11 @@ export function CategoryVfxChapter({
   thumbnails,
   selectedColors,
   onStepSlide,
-  onSelectColorForProduct,
   onOpenProduct,
   registerRef,
   hidden = false,
 }: CategoryVfxChapterProps) {
   const activeProduct = products[activeIndex] ?? products[0];
-  const activeColor =
-    selectedColors[activeProduct.id] ??
-    getColorForItem(activeProduct, activeProduct.defaultColorId);
 
   const getThumb = (p: ApparelProduct) => {
     const c = selectedColors[p.id] ?? getColorForItem(p, p.defaultColorId);
@@ -702,29 +697,14 @@ export function CategoryVfxChapter({
             </span>
           </div>
 
-          {/* Active Product Color Swatches */}
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="text-xs font-semibold text-zinc-500 mr-1 truncate max-w-[140px]">
+          {/* Active Product Label (no color switcher) */}
+          <div className="hidden sm:flex items-center gap-2 min-w-0">
+            <span className="text-xs font-bold text-[#0f1012] truncate max-w-[240px]">
               {activeProduct.name}
             </span>
-            {activeProduct.colors.map((swatch) => {
-              const selected = swatch.id === activeColor.id;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  aria-label={swatch.name}
-                  title={swatch.name}
-                  onClick={() => onSelectColorForProduct(activeProduct, swatch)}
-                  className={`h-4 w-4 rounded-full cursor-pointer transition-transform ${
-                    selected
-                      ? 'scale-110 ring-2 ring-[#e11d24] ring-offset-1 ring-offset-white'
-                      : 'border border-black/20 hover:scale-110'
-                  }`}
-                  style={{ backgroundColor: swatch.hex }}
-                />
-              );
-            })}
+            <span className="text-xs text-zinc-500 shrink-0">
+              · {activeProduct.fit}
+            </span>
           </div>
 
           {/* Open Detail Modal CTA */}

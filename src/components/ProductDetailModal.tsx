@@ -31,22 +31,23 @@ export function ProductDetailModal({
   onAddToBag,
   onTryOnHero,
 }: ProductDetailModalProps) {
-  const [selectedColor, setSelectedColor] = useState<SwatchColor | null>(null);
   const [size, setSize] = useState<string>('M');
   const [brandingMethod, setBrandingMethod] = useState<string>(BRANDING_METHODS[0]);
   const [quantity, setQuantity] = useState<number>(1);
   const [cutoutUrl, setCutoutUrl] = useState<string>('');
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  const selectedColor: SwatchColor | null = product
+    ? initialColor ?? getColorForItem(product, product.defaultColorId)
+    : null;
+
   useEffect(() => {
     if (!product) return;
-    const defaultSwatch = initialColor ?? getColorForItem(product, product.defaultColorId);
-    setSelectedColor(defaultSwatch);
     setSize('M');
     setBrandingMethod(BRANDING_METHODS[0]);
     setQuantity(1);
     setAddedFeedback(false);
-  }, [product, initialColor]);
+  }, [product]);
 
   useEffect(() => {
     if (!product || !selectedColor) return;
@@ -155,34 +156,6 @@ export function ProductDetailModal({
               <span className="text-xs text-zinc-500">
                 Unit wholesale price · {product.moq}
               </span>
-            </div>
-
-            {/* Colorway Picker */}
-            <div className="mt-5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#0f1012]">Colorway</span>
-                <span className="text-zinc-500">{selectedColor.name}</span>
-              </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                {product.colors.map((swatch) => {
-                  const active = swatch.id === selectedColor.id;
-                  return (
-                    <button
-                      key={swatch.id}
-                      type="button"
-                      onClick={() => setSelectedColor(swatch)}
-                      aria-label={swatch.name}
-                      title={swatch.name}
-                      className={`h-7 w-7 rounded-full transition-transform cursor-pointer ${
-                        active
-                          ? 'scale-110 ring-2 ring-[#e11d24] ring-offset-2 ring-offset-white'
-                          : 'border border-black/15 hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: swatch.hex }}
-                    />
-                  );
-                })}
-              </div>
             </div>
 
             {/* Size Selector */}

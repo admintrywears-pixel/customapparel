@@ -12,7 +12,6 @@ import { CategoryVfxChapter, VfxThemeKind } from './CategoryVfxChapter';
 interface ProductGallerySectionProps {
   thumbnails: Record<string, string>;
   selectedColors: Record<string, SwatchColor>;
-  onSelectColorForProduct: (product: ApparelProduct, color: SwatchColor) => void;
   onOpenProduct: (product: ApparelProduct) => void;
 }
 
@@ -30,7 +29,6 @@ const VISIBLE_CHAPTER_COUNT = 2;
 export function ProductGallerySection({
   thumbnails,
   selectedColors,
-  onSelectColorForProduct,
   onOpenProduct,
 }: ProductGallerySectionProps) {
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
@@ -212,7 +210,6 @@ export function ProductGallerySection({
             selectedColors={selectedColors}
             hidden={idx >= VISIBLE_CHAPTER_COUNT}
             onStepSlide={(slideIdx) => scrollToCategorySlide(idx, slideIdx)}
-            onSelectColorForProduct={onSelectColorForProduct}
             onOpenProduct={onOpenProduct}
             registerRef={(el) => {
               chapterRefs.current[idx] = el;

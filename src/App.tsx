@@ -185,14 +185,6 @@ export default function App() {
     [activeHeroIndex, scrollToHeroIndex]
   );
 
-  const handleSelectColorForProduct = useCallback(
-    (product: ApparelProduct, swatch: SwatchColor) => {
-      setSelectedColors((prev) => ({ ...prev, [product.id]: swatch }));
-      ensureProductCutout(product, swatch);
-    },
-    [ensureProductCutout]
-  );
-
   const handleNavigateSection = useCallback((section: 'hero' | 'gallery') => {
     if (section === 'hero') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -205,7 +197,8 @@ export default function App() {
 
   const handleTryOnHeroFromModal = useCallback(
     (product: ApparelProduct, color: SwatchColor) => {
-      handleSelectColorForProduct(product, color);
+      setSelectedColors((prev) => ({ ...prev, [product.id]: color }));
+      ensureProductCutout(product, color);
       const heroIdx = HERO_PRODUCTS.findIndex((p) => p.id === product.id);
       if (heroIdx >= 0) {
         scrollToHeroIndex(heroIdx);
@@ -213,7 +206,7 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    [handleSelectColorForProduct, scrollToHeroIndex]
+    [ensureProductCutout, scrollToHeroIndex]
   );
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
@@ -402,13 +395,9 @@ export default function App() {
           {/* Bottom Floating Control Capsule */}
           <BottomControlDock
             activeItem={activeHeroProduct}
-            activeColor={activeHeroColor}
             activeIndex={activeHeroIndex}
             totalHeroCount={HERO_PRODUCTS.length}
             cameraMode={cameraMode}
-            onSelectColor={(swatch) =>
-              handleSelectColorForProduct(activeHeroProduct, swatch)
-            }
             onToggleCameraMode={() =>
               setCameraMode((prev) => (prev === 'full' ? 'focus' : 'full'))
             }
@@ -424,7 +413,6 @@ export default function App() {
       <ProductGallerySection
         thumbnails={thumbnails}
         selectedColors={selectedColors}
-        onSelectColorForProduct={handleSelectColorForProduct}
         onOpenProduct={(product) => setInspectedProduct(product)}
       />
 
