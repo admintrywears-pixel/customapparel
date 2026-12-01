@@ -1,0 +1,6 @@
+{
+  "name": "FIT — 3D Virtual Try-On Studio",
+  "description": "Interactive 3D virtual fitting studio for jackets, sneakers, and travel bags with real-time colorway customization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

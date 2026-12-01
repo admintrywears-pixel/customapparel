@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --brand-black: #0f1012;
+    --brand-red: #e11d24;
+    --brand-red-dark: #c0141b;
+    --studio-light: #efeeec;
+    --studio-mid: #dcdbd7;
+    --studio-deep: #c9c8c4;
+  }
+
+  /* NOTE: overflow-x: clip (NOT hidden) keeps position: sticky working reliably across all browsers */
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    color: #0f1012;
+    background-color: #efeeec;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body,
+  #root {
+    min-height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.studio-backdrop {
+  background: radial-gradient(
+    circle at 50% 42%,
+    #f3f2f0 0%,
+    #deddd9 50%,
+    #c8c7c3 100%
+  );
+}
+
+.studio-floor-horizon {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(192, 191, 187, 0.34) 55%,
+    rgba(176, 175, 171, 0.54) 100%
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
