@@ -1,4 +1,4 @@
-import { Check, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { Check, Minus, Paintbrush, Plus, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   ApparelProduct,
@@ -22,6 +22,7 @@ interface ProductDetailModalProps {
     quantity: number;
   }) => void;
   onTryOnHero?: (product: ApparelProduct, color: SwatchColor) => void;
+  onOpenCustomizer?: (product: ApparelProduct) => void;
 }
 
 export function ProductDetailModal({
@@ -30,6 +31,7 @@ export function ProductDetailModal({
   onClose,
   onAddToBag,
   onTryOnHero,
+  onOpenCustomizer,
 }: ProductDetailModalProps) {
   const [size, setSize] = useState<string>('M');
   const [brandingMethod, setBrandingMethod] = useState<string>(BRANDING_METHODS[0]);
@@ -252,6 +254,17 @@ export function ProductDetailModal({
                 )}
               </button>
             </div>
+
+            {onOpenCustomizer && (
+              <button
+                type="button"
+                onClick={() => onOpenCustomizer(product)}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0f1012] py-2.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 cursor-pointer"
+              >
+                <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+                <span>Customize This Product (Add Text &amp; Logo)</span>
+              </button>
+            )}
 
             {product.modelPhoto && onTryOnHero && (
               <button

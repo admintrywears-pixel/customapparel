@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BottomControlDock } from './components/BottomControlDock';
 import { BagLineItem, OutfitBagDrawer } from './components/OutfitBagDrawer';
 import { ProductCarousel } from './components/ProductCarousel';
+import {
+  CustomDesignExport,
+  ProductCustomizerModal,
+} from './components/ProductCustomizerModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductGallerySection } from './components/ProductGallerySection';
 import {
@@ -41,8 +45,9 @@ export default function App() {
   // Cached branded studio product cutouts keyed by `${item.id}::${color.id}`
   const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
 
-  // Modal & Bag state
+  // Modal, Customizer & Bag state
   const [inspectedProduct, setInspectedProduct] = useState<ApparelProduct | null>(null);
+  const [customizedProduct, setCustomizedProduct] = useState<ApparelProduct | null>(null);
   const [bagItems, setBagItems] = useState<BagLineItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -217,14 +222,14 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (bagOpen || inspectedProduct) return;
+      if (bagOpen || inspectedProduct || customizedProduct) return;
       if (activeSection !== 'hero') return;
       if (e.key === 'ArrowLeft') handleStepHeroIndex(-1);
       if (e.key === 'ArrowRight') handleStepHeroIndex(1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bagOpen, inspectedProduct, activeSection, handleStepHeroIndex]);
+  }, [bagOpen, inspectedProduct, customizedProduct, activeSection, handleStepHeroIndex]);
 
   const addPieceToBag = useCallback(
     (payload: {
@@ -233,21 +238,26 @@ export default function App() {
       size?: string;
       brandingMethod?: string;
       quantity?: number;
+      customPreviewUrl?: string;
+      customSummary?: string;
     }) => {
       const size = payload.size ?? 'M';
       const brandingMethod = payload.brandingMethod ?? BRANDING_METHODS[0];
       const quantity = payload.quantity ?? 1;
-      const key = `${payload.item.id}::${payload.color.id}::${size}::${brandingMethod}`;
+      const customTag = payload.customSummary ? `::${Date.now()}` : '';
+      const key = `${payload.item.id}::${payload.color.id}::${size}::${brandingMethod}${customTag}`;
 
       ensureProductCutout(payload.item, payload.color);
       setBagItems((prev) => {
-        const existing = prev.find((entry) => entry.key === key);
-        if (existing) {
-          return prev.map((entry) =>
-            entry.key === key
-              ? { ...entry, quantity: entry.quantity + quantity }
-              : entry
-          );
+        if (!payload.customSummary) {
+          const existing = prev.find((entry) => entry.key === key);
+          if (existing) {
+            return prev.map((entry) =>
+              entry.key === key
+                ? { ...entry, quantity: entry.quantity + quantity }
+                : entry
+            );
+          }
         }
         return [
           ...prev,
@@ -258,11 +268,20 @@ export default function App() {
             size,
             brandingMethod,
             quantity,
+            customPreviewUrl: payload.customPreviewUrl,
+            customSummary: payload.customSummary,
           },
         ];
       });
     },
     [ensureProductCutout]
+  );
+
+  const handleAddCustomToBag = useCallback(
+    (payload: CustomDesignExport) => {
+      addPieceToBag(payload);
+    },
+    [addPieceToBag]
   );
 
   const handleAddActiveToBag = useCallback(() => {
@@ -402,6 +421,7 @@ export default function App() {
               setCameraMode((prev) => (prev === 'full' ? 'focus' : 'full'))
             }
             onInspectProduct={() => setInspectedProduct(activeHeroProduct)}
+            onCustomizeProduct={() => setCustomizedProduct(activeHeroProduct)}
             onAddActiveToBag={handleAddActiveToBag}
             onJumpToGallery={() => handleNavigateSection('gallery')}
             justAdded={justAdded}
@@ -414,6 +434,7 @@ export default function App() {
         thumbnails={thumbnails}
         selectedColors={selectedColors}
         onOpenProduct={(product) => setInspectedProduct(product)}
+        onCustomizeProduct={(product) => setCustomizedProduct(product)}
       />
 
       {/* Brand Footer */}
@@ -448,6 +469,23 @@ export default function App() {
         onClose={() => setInspectedProduct(null)}
         onAddToBag={addPieceToBag}
         onTryOnHero={handleTryOnHeroFromModal}
+        onOpenCustomizer={(product) => {
+          setInspectedProduct(null);
+          setCustomizedProduct(product);
+        }}
+      />
+
+      {/* Interactive Product Customizer Studio (Text, Logo Upload, Graphic Designs, Layers, Export) */}
+      <ProductCustomizerModal
+        product={customizedProduct}
+        initialColor={
+          customizedProduct
+            ? selectedColors[customizedProduct.id] ??
+              getColorForItem(customizedProduct, customizedProduct.defaultColorId)
+            : undefined
+        }
+        onClose={() => setCustomizedProduct(null)}
+        onAddCustomToBag={handleAddCustomToBag}
       />
 
       {/* Slide-Over Custom Apparel Bag Drawer */}

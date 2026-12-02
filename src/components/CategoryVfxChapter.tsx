@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Paintbrush } from 'lucide-react';
 import {
   ApparelProduct,
   MainCategory,
@@ -27,6 +27,7 @@ interface CategoryVfxChapterProps {
   selectedColors: Record<string, SwatchColor>;
   onStepSlide: (targetIdx: number) => void;
   onOpenProduct: (product: ApparelProduct) => void;
+  onCustomizeProduct: (product: ApparelProduct) => void;
   registerRef: (el: HTMLElement | null) => void;
   hidden?: boolean;
 }
@@ -43,6 +44,7 @@ export function CategoryVfxChapter({
   selectedColors,
   onStepSlide,
   onOpenProduct,
+  onCustomizeProduct,
   registerRef,
   hidden = false,
 }: CategoryVfxChapterProps) {
@@ -707,15 +709,25 @@ export function CategoryVfxChapter({
             </span>
           </div>
 
-          {/* Open Detail Modal CTA */}
-          <button
-            type="button"
-            onClick={() => onOpenProduct(activeProduct)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#e11d24] px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#c0141b] cursor-pointer"
-          >
-            <span>Open Product · ${activeProduct.price}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+          {/* Action Buttons: Customize + Open Detail Modal */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onCustomizeProduct(activeProduct)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0f1012] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 cursor-pointer"
+            >
+              <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+              <span>Customize</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenProduct(activeProduct)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#e11d24] px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#c0141b] cursor-pointer"
+            >
+              <span>Open · ${activeProduct.price}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </article>

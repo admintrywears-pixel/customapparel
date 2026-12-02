@@ -13,6 +13,7 @@ interface ProductGallerySectionProps {
   thumbnails: Record<string, string>;
   selectedColors: Record<string, SwatchColor>;
   onOpenProduct: (product: ApparelProduct) => void;
+  onCustomizeProduct: (product: ApparelProduct) => void;
 }
 
 const CHAPTER_THEMES: VfxThemeKind[] = [
@@ -30,6 +31,7 @@ export function ProductGallerySection({
   thumbnails,
   selectedColors,
   onOpenProduct,
+  onCustomizeProduct,
 }: ProductGallerySectionProps) {
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
@@ -211,6 +213,7 @@ export function ProductGallerySection({
             hidden={idx >= VISIBLE_CHAPTER_COUNT}
             onStepSlide={(slideIdx) => scrollToCategorySlide(idx, slideIdx)}
             onOpenProduct={onOpenProduct}
+            onCustomizeProduct={onCustomizeProduct}
             registerRef={(el) => {
               chapterRefs.current[idx] = el;
             }}

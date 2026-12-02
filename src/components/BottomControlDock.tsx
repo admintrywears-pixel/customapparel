@@ -1,4 +1,4 @@
-import { ArrowDown, Eye, Maximize2, Plus, Sparkles } from 'lucide-react';
+import { ArrowDown, Eye, Maximize2, Paintbrush, Plus, Sparkles } from 'lucide-react';
 import { ApparelProduct } from '../data/catalog';
 import { CameraFocusMode } from './RealisticTryOnStage';
 
@@ -9,6 +9,7 @@ interface BottomControlDockProps {
   cameraMode: CameraFocusMode;
   onToggleCameraMode: () => void;
   onInspectProduct: () => void;
+  onCustomizeProduct: () => void;
   onAddActiveToBag: () => void;
   onJumpToGallery: () => void;
   justAdded: boolean;
@@ -21,6 +22,7 @@ export function BottomControlDock({
   cameraMode,
   onToggleCameraMode,
   onInspectProduct,
+  onCustomizeProduct,
   onAddActiveToBag,
   onJumpToGallery,
   justAdded,
@@ -74,6 +76,17 @@ export function BottomControlDock({
         >
           <Maximize2 className="h-3.5 w-3.5" />
           <span className="hidden lg:inline">Specs</span>
+        </button>
+
+        {/* Direct Customizer Studio Launch */}
+        <button
+          type="button"
+          onClick={onCustomizeProduct}
+          title="Add custom text & logo on this garment"
+          className="flex items-center gap-1.5 rounded-full bg-[#0f1012] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
+        >
+          <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+          <span className="hidden md:inline">Customize</span>
         </button>
 
         {/* Add Active Piece to Bag (Brand Signal Red) */}

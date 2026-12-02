@@ -9,6 +9,8 @@ export interface BagLineItem {
   size: string;
   brandingMethod: string;
   quantity: number;
+  customPreviewUrl?: string;
+  customSummary?: string;
 }
 
 interface OutfitBagDrawerProps {
@@ -168,7 +170,8 @@ export function OutfitBagDrawer({
                 Items in Bag ({bagItems.reduce((s, b) => s + b.quantity, 0)})
               </h3>
               {bagItems.map((entry) => {
-                const thumb = thumbnails[`${entry.item.id}::${entry.color.id}`];
+                const thumb =
+                  entry.customPreviewUrl ?? thumbnails[`${entry.item.id}::${entry.color.id}`];
                 return (
                   <div
                     key={entry.key}
@@ -195,8 +198,13 @@ export function OutfitBagDrawer({
                           {entry.item.name}
                         </p>
                         <p className="text-[11px] text-zinc-500 truncate">
-                          {entry.color.name} · Size {entry.size} · {entry.brandingMethod}
+                          Size {entry.size} · {entry.brandingMethod}
                         </p>
+                        {entry.customSummary && (
+                          <p className="text-[10px] font-semibold text-[#e11d24] truncate">
+                            {entry.customSummary}
+                          </p>
+                        )}
                         <div className="mt-1.5 flex items-center gap-2">
                           <button
                             type="button"
