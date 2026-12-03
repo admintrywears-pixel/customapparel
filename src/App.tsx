@@ -238,6 +238,7 @@ export default function App() {
       size?: string;
       brandingMethod?: string;
       quantity?: number;
+      unitPrice?: number;
       customPreviewUrl?: string;
       customSummary?: string;
     }) => {
@@ -268,6 +269,7 @@ export default function App() {
             size,
             brandingMethod,
             quantity,
+            unitPrice: payload.unitPrice,
             customPreviewUrl: payload.customPreviewUrl,
             customSummary: payload.customSummary,
           },

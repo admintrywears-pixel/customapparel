@@ -9,6 +9,7 @@ export interface BagLineItem {
   size: string;
   brandingMethod: string;
   quantity: number;
+  unitPrice?: number;
   customPreviewUrl?: string;
   customSummary?: string;
 }
@@ -43,7 +44,7 @@ export function OutfitBagDrawer({
   if (!open) return null;
 
   const subtotal = bagItems.reduce(
-    (sum, entry) => sum + entry.item.price * entry.quantity,
+    (sum, entry) => sum + (entry.unitPrice ?? entry.item.price) * entry.quantity,
     0
   );
 
@@ -231,7 +232,7 @@ export function OutfitBagDrawer({
 
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <span className="text-xs font-bold text-[#0f1012] tabular-nums">
-                        ${entry.item.price * entry.quantity}
+                        ${(entry.unitPrice ?? entry.item.price) * entry.quantity}
                       </span>
                       <button
                         type="button"

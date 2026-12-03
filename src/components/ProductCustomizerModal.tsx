@@ -46,7 +46,8 @@ export interface CustomLayer {
   label: string;
   x: number; // Percentage 0..100 inside canvas
   y: number; // Percentage 0..100 inside canvas
-  scale: number; // 0.3 .. 2.8
+  printInches: number; // Physical print width in inches (2..14 in)
+  scale: number; // Derived visual scale (printInches / 4)
   rotation: number; // -180 .. 180 deg
   opacity: number; // 0.15 .. 1
   visible: boolean;
@@ -67,8 +68,37 @@ export interface CustomDesignExport {
   size: string;
   brandingMethod: string;
   quantity: number;
+  unitPrice: number;
   customPreviewUrl: string;
   customSummary: string;
+}
+
+const DTF_RATE_PER_INCH = 3; // $3 per inch
+const MIN_PRINT_INCHES = 2;
+const MAX_PRINT_INCHES = 14;
+const DEFAULT_PRINT_INCHES = 4;
+const QUICK_INCH_PRESETS = [3, 4, 6, 8, 10, 12];
+
+const GARMENT_CHEST_INCHES: Record<string, string> = {
+  XS: '36"',
+  S: '38"',
+  M: '40"',
+  L: '42"',
+  XL: '44"',
+  '2XL': '46"',
+};
+
+function clampInches(val: number): number {
+  const clamped = Math.max(MIN_PRINT_INCHES, Math.min(MAX_PRINT_INCHES, val));
+  return Math.round(clamped * 2) / 2;
+}
+
+function inchesToScale(inches: number): number {
+  return Number((clampInches(inches) / DEFAULT_PRINT_INCHES).toFixed(2));
+}
+
+function scaleToInches(scale: number): number {
+  return clampInches(scale * DEFAULT_PRINT_INCHES);
 }
 
 interface ProductCustomizerModalProps {
@@ -192,16 +222,19 @@ export function ProductCustomizerModal({
   const [historyFuture, setHistoryFuture] = useState<CustomLayer[][]>([]);
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
 
-  // Add Text Draft State
+  // Add Text Draft State (Default 4 inches = $12 DTF)
   const [draftText, setDraftText] = useState('');
+  const [draftInches, setDraftInches] = useState<number>(DEFAULT_PRINT_INCHES);
   const [draftFont, setDraftFont] = useState(TEXT_FONTS[0].value);
   const [draftColor, setDraftColor] = useState('#0f1012');
   const [draftBold, setDraftBold] = useState(true);
   const [draftItalic, setDraftItalic] = useState(false);
 
-  // Order Spec inside Customizer
+  // Order Spec inside Customizer (Defaults to DTF Print @ $3/inch)
+  const defaultDtfMethod =
+    BRANDING_METHODS.find((m) => m === 'DTF Print') ?? BRANDING_METHODS[0];
   const [size, setSize] = useState<string>('M');
-  const [brandingMethod, setBrandingMethod] = useState<string>(BRANDING_METHODS[0]);
+  const [brandingMethod, setBrandingMethod] = useState<string>(defaultDtfMethod);
   const [quantity, setQuantity] = useState<number>(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -232,8 +265,9 @@ export function ProductCustomizerModal({
     setPreviewMode(false);
     setZoom(1);
     setDraftText('');
+    setDraftInches(DEFAULT_PRINT_INCHES);
     setSize('M');
-    setBrandingMethod(BRANDING_METHODS[0]);
+    setBrandingMethod(defaultDtfMethod);
     setQuantity(1);
     setAddedFeedback(false);
 
@@ -244,7 +278,7 @@ export function ProductCustomizerModal({
     return () => {
       cancelled = true;
     };
-  }, [product, activeColor?.id]);
+  }, [product, activeColor?.id, defaultDtfMethod]);
 
   // Escape key closes customizer
   useEffect(() => {
@@ -304,11 +338,14 @@ export function ProductCustomizerModal({
 
   // Sync draft editor controls when clicking an existing text layer
   useEffect(() => {
-    if (selectedLayer && selectedLayer.kind === 'text') {
-      setDraftFont(selectedLayer.fontFamily ?? TEXT_FONTS[0].value);
-      setDraftColor(selectedLayer.color ?? '#0f1012');
-      setDraftBold((selectedLayer.fontWeight ?? '800') === '800');
-      setDraftItalic(Boolean(selectedLayer.italic));
+    if (selectedLayer) {
+      setDraftInches(selectedLayer.printInches);
+      if (selectedLayer.kind === 'text') {
+        setDraftFont(selectedLayer.fontFamily ?? TEXT_FONTS[0].value);
+        setDraftColor(selectedLayer.color ?? '#0f1012');
+        setDraftBold((selectedLayer.fontWeight ?? '800') === '800');
+        setDraftItalic(Boolean(selectedLayer.italic));
+      }
     }
   }, [selectedLayer]);
 
@@ -327,11 +364,42 @@ export function ProductCustomizerModal({
     [commitLayers]
   );
 
+  // Live DTF Inches & Pricing Computation ($3 per inch)
+  const visibleLayers = useMemo(
+    () => layers.filter((l) => l.visible),
+    [layers]
+  );
+  const activePrintInches = selectedLayer ? selectedLayer.printInches : draftInches;
+  const totalAppliedInches = useMemo(
+    () => visibleLayers.reduce((sum, l) => sum + l.printInches, 0),
+    [visibleLayers]
+  );
+  const billableInches =
+    visibleLayers.length > 0 ? totalAppliedInches : draftInches;
+  const dtfExtraCost = Number((billableInches * DTF_RATE_PER_INCH).toFixed(2));
+  const unitPrice = product ? Number((product.price + dtfExtraCost).toFixed(2)) : 0;
+
+  const handleSetInches = useCallback(
+    (rawInches: number, recordHistory = true) => {
+      const nextInches = clampInches(rawInches);
+      setDraftInches(nextInches);
+      if (selectedLayerId) {
+        updateLayerDirect(
+          selectedLayerId,
+          { printInches: nextInches, scale: inchesToScale(nextInches) },
+          recordHistory
+        );
+      }
+    },
+    [selectedLayerId, updateLayerDirect]
+  );
+
   // Add Text Layer
   const handleAddText = () => {
     const clean = draftText.trim();
     if (!clean) return;
     const id = `txt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const inches = clampInches(draftInches);
     const newLayer: CustomLayer = {
       id,
       view: activeView,
@@ -345,7 +413,8 @@ export function ProductCustomizerModal({
       letterSpacing: 1,
       x: 50,
       y: activeView === 'chest' ? 46 : 44,
-      scale: 1,
+      printInches: inches,
+      scale: inchesToScale(inches),
       rotation: 0,
       opacity: 1,
       visible: true,
@@ -364,6 +433,7 @@ export function ProductCustomizerModal({
       const dataUrl = typeof reader.result === 'string' ? reader.result : '';
       if (!dataUrl) return;
       const id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const inches = clampInches(draftInches);
       const newLayer: CustomLayer = {
         id,
         view: activeView,
@@ -372,7 +442,8 @@ export function ProductCustomizerModal({
         src: dataUrl,
         x: 50,
         y: activeView === 'chest' ? 42 : 42,
-        scale: 1,
+        printInches: inches,
+        scale: inchesToScale(inches),
         rotation: 0,
         opacity: 1,
         visible: true,
@@ -386,6 +457,7 @@ export function ProductCustomizerModal({
   // Add Official Brand Crest or Preset Vector Graphic
   const handleAddGraphic = (title: string, src: string) => {
     const id = `dsn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const inches = clampInches(draftInches);
     const newLayer: CustomLayer = {
       id,
       view: activeView,
@@ -394,7 +466,8 @@ export function ProductCustomizerModal({
       src,
       x: 50,
       y: activeView === 'chest' ? 42 : 42,
-      scale: 1,
+      printInches: inches,
+      scale: inchesToScale(inches),
       rotation: 0,
       opacity: 1,
       visible: true,
@@ -473,8 +546,14 @@ export function ProductCustomizerModal({
         updateLayerDirect(drag.layerId, { x: nextX, y: nextY }, false);
       } else if (drag.mode === 'scale') {
         const deltaScale = (dx + dy) / 140;
-        const nextScale = Math.max(0.3, Math.min(2.8, drag.origScale + deltaScale));
-        updateLayerDirect(drag.layerId, { scale: Number(nextScale.toFixed(2)) }, false);
+        const nextInches = scaleToInches(drag.origScale + deltaScale);
+        const nextScale = inchesToScale(nextInches);
+        setDraftInches(nextInches);
+        updateLayerDirect(
+          drag.layerId,
+          { printInches: nextInches, scale: nextScale },
+          false
+        );
       } else if (drag.mode === 'rotate') {
         const nextRot = Math.max(-180, Math.min(180, Math.round(drag.origRot + dx * 0.85)));
         updateLayerDirect(drag.layerId, { rotation: nextRot }, false);
@@ -624,15 +703,14 @@ export function ProductCustomizerModal({
     setExporting(true);
     try {
       const customPreviewUrl = await renderCompositePng();
-      const count = layers.filter((l) => l.visible).length;
-      const summaryParts = layers
-        .filter((l) => l.visible)
+      const count = visibleLayers.length;
+      const summaryParts = visibleLayers
         .slice(0, 3)
-        .map((l) => (l.kind === 'text' ? `"${l.label}"` : l.label));
+        .map((l) => (l.kind === 'text' ? `"${l.label}" (${l.printInches}")` : `${l.label} (${l.printInches}")`));
       const customSummary =
         count > 0
-          ? `${count} Custom Layer${count > 1 ? 's' : ''}: ${summaryParts.join(', ')}`
-          : 'Standard Branded Artwork';
+          ? `${billableInches}" DTF (+$${dtfExtraCost}) · ${summaryParts.join(', ')}`
+          : `${billableInches}" DTF Print (+$${dtfExtraCost})`;
 
       onAddCustomToBag({
         item: product,
@@ -640,6 +718,7 @@ export function ProductCustomizerModal({
         size,
         brandingMethod,
         quantity,
+        unitPrice,
         customPreviewUrl: customPreviewUrl || cutoutUrl,
         customSummary,
       });
@@ -781,14 +860,14 @@ export function ProductCustomizerModal({
             {(
               [
                 { id: 'layers', label: 'Layers', icon: Layers },
-                { id: 'images', label: 'Images', icon: ImagePlus },
+                { id: 'images', label: 'Add Logo', icon: ImagePlus },
                 { id: 'text', label: 'Add Text', icon: Type },
                 { id: 'designs', label: 'Designs', icon: Palette },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
-              const isHiddenOption = item.id !== 'text';
+              const isHiddenOption = item.id !== 'text' && item.id !== 'images';
               return (
                 <button
                   key={item.id}
@@ -839,7 +918,7 @@ export function ProductCustomizerModal({
                     disabled={!draftText.trim()}
                     className="w-full rounded-lg bg-[#e11d24] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#c0141b] disabled:opacity-40 cursor-pointer"
                   >
-                    ADD TEXT
+                    ADD TEXT ({draftInches}" · +${Number((draftInches * DTF_RATE_PER_INCH).toFixed(2))})
                   </button>
 
                   {/* Typography & Color Styling */}
@@ -953,7 +1032,7 @@ export function ProductCustomizerModal({
                 </div>
               )}
 
-              {/* IMAGES / UPLOAD LOGO PANEL */}
+              {/* ADD LOGO / UPLOAD ARTWORK PANEL */}
               {activeTab === 'images' && (
                 <div className="space-y-4">
                   <div>
@@ -961,33 +1040,36 @@ export function ProductCustomizerModal({
                       Upload Your Brand Logo / Artwork
                     </p>
                     <p className="mt-0.5 text-[11px] text-zinc-500">
-                      PNG, SVG, JPG or WEBP. Drag &amp; resize directly on the garment.
+                      PNG, SVG, JPG or WEBP. Drag &amp; resize in inches on the garment.
                     </p>
                     <input
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
-                      onChange={(e) => handleImageUpload(e.target.files)}
+                      onChange={(e) => {
+                        handleImageUpload(e.target.files);
+                        e.target.value = '';
+                      }}
                       className="hidden"
                     />
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="mt-3 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 bg-white px-4 py-6 text-center transition-colors hover:border-[#e11d24] cursor-pointer"
+                      className="mt-3 flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 bg-white px-4 py-5 text-center transition-colors hover:border-[#e11d24] cursor-pointer"
                     >
                       <Upload className="h-6 w-6 text-[#e11d24]" />
                       <span className="text-xs font-bold text-[#0f1012]">
-                        Click to Upload Logo Image
+                        Click to Upload Logo ({draftInches}" · +${Number((draftInches * DTF_RATE_PER_INCH).toFixed(2))})
                       </span>
                       <span className="text-[11px] text-zinc-500">
-                        Transparent PNG recommended
+                        Transparent PNG / SVG recommended
                       </span>
                     </button>
                   </div>
 
                   <div className="pt-3 border-t border-zinc-200">
                     <p className="text-xs font-bold text-[#0f1012]">
-                      Official {BRAND_INFO.name} Marks
+                      Brand &amp; Ready Crest Logos
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <button
@@ -1003,10 +1085,116 @@ export function ProductCustomizerModal({
                           referrerPolicy="no-referrer"
                           className="h-12 w-12 object-contain"
                         />
-                        <span className="text-[11px] font-semibold text-[#0f1012]">
-                          Brand Crest
+                        <span className="text-[11px] font-semibold text-[#0f1012] leading-tight">
+                          Custom Apparel Crest
                         </span>
                       </button>
+                      {PRESET_DESIGNS.slice(0, 3).map((dsn) => (
+                        <button
+                          key={dsn.id}
+                          type="button"
+                          onClick={() => handleAddGraphic(dsn.title, dsn.src)}
+                          className="flex flex-col items-center gap-1.5 rounded-xl border border-zinc-200 bg-white p-3 hover:border-[#e11d24] cursor-pointer"
+                        >
+                          <img
+                            src={dsn.src}
+                            alt={dsn.title}
+                            referrerPolicy="no-referrer"
+                            className="h-12 w-12 object-contain"
+                          />
+                          <span className="text-[11px] font-semibold text-[#0f1012] leading-tight text-center">
+                            {dsn.title}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Shared DTF Print Size in Inches & Live $3/Inch Rate Calculator (for Add Text & Add Logo) */}
+              {(activeTab === 'text' || activeTab === 'images') && (
+                <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#0f1012]">
+                      Print Size (Inches)
+                    </span>
+                    <span className="text-xs font-extrabold text-[#e11d24] tabular-nums">
+                      ${DTF_RATE_PER_INCH}/inch DTF
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSetInches(activePrintInches - 0.5)}
+                      aria-label="Decrease print size in inches"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-[#0f1012] hover:bg-zinc-100 cursor-pointer"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <div className="flex-1 text-center font-display text-sm font-extrabold tabular-nums text-[#0f1012]">
+                      {activePrintInches.toFixed(1)}"
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSetInches(activePrintInches + 0.5)}
+                      aria-label="Increase print size in inches"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-[#0f1012] hover:bg-zinc-100 cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={MIN_PRINT_INCHES}
+                    max={MAX_PRINT_INCHES}
+                    step={0.5}
+                    value={activePrintInches}
+                    onChange={(e) => handleSetInches(Number(e.target.value), false)}
+                    aria-label="Print width in inches"
+                    className="w-full accent-[#e11d24] cursor-pointer"
+                  />
+
+                  <div className="grid grid-cols-6 gap-1">
+                    {QUICK_INCH_PRESETS.map((inchVal) => {
+                      const isPreset = Math.abs(activePrintInches - inchVal) < 0.01;
+                      return (
+                        <button
+                          key={inchVal}
+                          type="button"
+                          onClick={() => handleSetInches(inchVal)}
+                          className={`rounded-md border py-1 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
+                            isPreset
+                              ? 'border-[#0f1012] bg-[#0f1012] text-white'
+                              : 'border-zinc-200 bg-zinc-50 text-[#0f1012] hover:border-zinc-400'
+                          }`}
+                        >
+                          {inchVal}"
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="border-t border-zinc-200 pt-2 space-y-1 text-xs">
+                    <div className="flex justify-between text-zinc-600">
+                      <span>Garment Base</span>
+                      <span className="font-semibold tabular-nums text-[#0f1012]">
+                        ${product.price}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-zinc-600">
+                      <span>
+                        DTF Print ({billableInches}" × ${DTF_RATE_PER_INCH})
+                      </span>
+                      <span className="font-bold tabular-nums text-[#e11d24]">
+                        +${dtfExtraCost}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-t border-zinc-100 pt-1 text-sm font-extrabold text-[#0f1012]">
+                      <span>Unit Rate</span>
+                      <span className="tabular-nums">${unitPrice}</span>
                     </div>
                   </div>
                 </div>
@@ -1154,24 +1342,26 @@ export function ProductCustomizerModal({
 
                   <div>
                     <div className="flex justify-between text-[11px] text-zinc-600">
-                      <span>Scale</span>
-                      <span className="tabular-nums font-semibold">
-                        {Math.round(selectedLayer.scale * 100)}%
+                      <span>Print Size (Inches · ${DTF_RATE_PER_INCH}/in)</span>
+                      <span className="tabular-nums font-bold text-[#e11d24]">
+                        {selectedLayer.printInches.toFixed(1)}" (+${Number((selectedLayer.printInches * DTF_RATE_PER_INCH).toFixed(2))})
                       </span>
                     </div>
                     <input
                       type="range"
-                      min={0.3}
-                      max={2.6}
-                      step={0.05}
-                      value={selectedLayer.scale}
-                      onChange={(e) =>
+                      min={MIN_PRINT_INCHES}
+                      max={MAX_PRINT_INCHES}
+                      step={0.5}
+                      value={selectedLayer.printInches}
+                      onChange={(e) => {
+                        const nextIn = clampInches(Number(e.target.value));
+                        setDraftInches(nextIn);
                         updateLayerDirect(
                           selectedLayer.id,
-                          { scale: Number(e.target.value) },
+                          { printInches: nextIn, scale: inchesToScale(nextIn) },
                           false
-                        )
-                      }
+                        );
+                      }}
                       className="mt-1 w-full accent-[#e11d24] cursor-pointer"
                     />
                   </div>
@@ -1331,9 +1521,12 @@ export function ProductCustomizerModal({
                           )
                         )}
 
-                        {/* Interactive Corner Handles when selected */}
+                        {/* Interactive Corner Handles & Inch Dimension Tag when selected */}
                         {isSelected && (
                           <>
+                            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#0f1012] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shadow">
+                              {layer.printInches.toFixed(1)}" · DTF ${Number((layer.printInches * DTF_RATE_PER_INCH).toFixed(2))}
+                            </span>
                             <button
                               type="button"
                               onPointerDown={(e) =>
@@ -1350,8 +1543,8 @@ export function ProductCustomizerModal({
                               onPointerDown={(e) =>
                                 startPointerInteraction(e, 'scale', layer)
                               }
-                              title="Drag to resize"
-                              aria-label="Resize layer"
+                              title="Drag to resize inches"
+                              aria-label="Resize layer inches"
                               className="absolute -bottom-2.5 -right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#e11d24] text-white shadow cursor-nwse-resize"
                             >
                               <ArrowDownToLine className="h-2.5 w-2.5 -rotate-45" />
@@ -1448,17 +1641,17 @@ export function ProductCustomizerModal({
                 })}
               </div>
 
-              {/* Order Specs + Add Customized Product to Bag */}
+              {/* Order Specs (Garment Size in Inches + DTF Rate + Qty + Dynamic Save CTA) */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <select
-                  aria-label="Select size"
+                  aria-label="Select garment size in inches"
                   value={size}
                   onChange={(e) => setSize(e.target.value)}
                   className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-bold text-[#0f1012] cursor-pointer"
                 >
                   {SIZES.map((s) => (
                     <option key={s} value={s}>
-                      Size {s}
+                      {s} ({GARMENT_CHEST_INCHES[s] ?? '40"'} Chest)
                     </option>
                   ))}
                 </select>
@@ -1471,7 +1664,7 @@ export function ProductCustomizerModal({
                 >
                   {BRANDING_METHODS.map((m) => (
                     <option key={m} value={m}>
-                      {m}
+                      {m === 'DTF Print' ? `DTF Print ($${DTF_RATE_PER_INCH}/in)` : m}
                     </option>
                   ))}
                 </select>
@@ -1513,7 +1706,7 @@ export function ProductCustomizerModal({
                     <>
                       <ShoppingBag className="h-3.5 w-3.5" />
                       <span>
-                        Save &amp; Add Custom Design · ${product.price * quantity}
+                        Save ({billableInches}" DTF) · ${Number((unitPrice * quantity).toFixed(2))}
                       </span>
                     </>
                   )}
