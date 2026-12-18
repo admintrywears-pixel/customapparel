@@ -6,19 +6,25 @@ import {
   CustomDesignExport,
   ProductCustomizerModal,
 } from './components/ProductCustomizerModal';
+import { ExtendedShowcaseSections } from './components/ExtendedShowcaseSections';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductGallerySection } from './components/ProductGallerySection';
 import {
   CameraFocusMode,
   RealisticTryOnStage,
 } from './components/RealisticTryOnStage';
-import { TopCategoryBar } from './components/TopCategoryBar';
+import { ShopCatalogModal } from './components/ShopCatalogModal';
+import {
+  CatalogSpecialFilter,
+  TopCategoryBar,
+} from './components/TopCategoryBar';
 import {
   ALL_PRODUCTS,
   ApparelProduct,
   BRANDING_METHODS,
   BRAND_INFO,
   HERO_PRODUCTS,
+  MANUFACTURING_PROCESS_BANNER,
   SwatchColor,
   getColorForItem,
 } from './data/catalog';
@@ -26,12 +32,23 @@ import { renderProductCutout, renderStudioModelPortrait } from './utils/studioIm
 
 export default function App() {
   const heroSectionRef = useRef<HTMLElement | null>(null);
+  const heroStickyStageRef = useRef<HTMLDivElement | null>(null);
+  const heroProgressBarRef = useRef<HTMLDivElement | null>(null);
+  const carouselUpdaterRef = useRef<((floatIndex: number) => void) | null>(null);
+  const targetHeroProgressRef = useRef(0);
+  const smoothHeroProgressRef = useRef(0);
 
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const [heroScrollProgress, setHeroScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<'hero' | 'gallery'>('hero');
   const [cameraMode, setCameraMode] = useState<CameraFocusMode>('full');
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  // Storefront Mega-Menu Catalog Modal state
+  const [shopCatalogOpen, setShopCatalogOpen] = useState(false);
+  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<string>('jackets');
+  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<string>('all');
+  const [specialFilter, setSpecialFilter] = useState<CatalogSpecialFilter>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
 
   // Remember chosen colorway per product ID across Hero & Gallery
   const [selectedColors, setSelectedColors] = useState<Record<string, SwatchColor>>(() => {
@@ -97,16 +114,41 @@ export default function App() {
     };
   }, []);
 
-  // Pre-warm only the immediately adjacent Hero look after active look paints
+  // Progressively pre-warm all 14 Hero model portraits right after initial paint so scroll swaps are 0ms
   useEffect(() => {
-    const nextIdx = (activeHeroIndex + 1) % HERO_PRODUCTS.length;
-    const nextItem = HERO_PRODUCTS[nextIdx];
-    const nextColor =
-      selectedColors[nextItem.id] ?? getColorForItem(nextItem, nextItem.defaultColorId);
-    const timer = window.setTimeout(() => {
-      void renderStudioModelPortrait(nextItem, nextColor);
-    }, 180);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    const warmAllPortraits = async () => {
+      // Wait briefly for initial look + cutouts to paint cleanly first
+      await new Promise((r) => window.setTimeout(r, 140));
+      for (const item of HERO_PRODUCTS) {
+        if (cancelled) return;
+        const color = getColorForItem(item, item.defaultColorId);
+        await renderStudioModelPortrait(item, color);
+        if (cancelled) return;
+        await new Promise((r) => window.setTimeout(r, 32));
+      }
+    };
+    void warmAllPortraits();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Also pre-warm adjacent Hero portraits if user switches swatches
+  useEffect(() => {
+    const offsets = [1, -1];
+    const timers = offsets.map((offset, idx) => {
+      const targetIdx =
+        ((activeHeroIndex + offset) % HERO_PRODUCTS.length + HERO_PRODUCTS.length) %
+        HERO_PRODUCTS.length;
+      const item = HERO_PRODUCTS[targetIdx];
+      const color =
+        selectedColors[item.id] ?? getColorForItem(item, item.defaultColorId);
+      return window.setTimeout(() => {
+        void renderStudioModelPortrait(item, color);
+      }, 90 * (idx + 1));
+    });
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [activeHeroIndex, selectedColors]);
 
   const ensureProductCutout = useCallback(
@@ -119,39 +161,66 @@ export default function App() {
     []
   );
 
-  // Scroll-driven Hero: maps scroll progress across 640vh runway smoothly through all 10 Hero products
-  // Only after product 10/10 does the page scroll into the Product Gallery section below.
+  // Scroll-driven Hero with damped RAF loop driving continuous carousel glide + progress bar
   useEffect(() => {
     let rafId = 0;
+    let animating = false;
+    const maxIdx = HERO_PRODUCTS.length - 1;
 
-    const syncFromScroll = () => {
+    const applyVisuals = (p: number) => {
+      if (heroProgressBarRef.current) {
+        heroProgressBarRef.current.style.transform = `scaleX(${p})`;
+      }
+      const floatIdx = p * maxIdx;
+      carouselUpdaterRef.current?.(floatIdx);
+
+      const nextIndex = Math.min(maxIdx, Math.max(0, Math.round(floatIdx)));
+      setActiveHeroIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+    };
+
+    const readScrollTarget = () => {
       const el = heroSectionRef.current;
       if (!el) return;
 
       const rect = el.getBoundingClientRect();
       const scrollableSpan = Math.max(1, el.offsetHeight - window.innerHeight);
       const scrolledInHero = Math.max(0, Math.min(scrollableSpan, -rect.top));
-      const progress = scrolledInHero / scrollableSpan;
+      targetHeroProgressRef.current = scrolledInHero / scrollableSpan;
 
-      setHeroScrollProgress(progress);
+      const nextSection = rect.bottom <= window.innerHeight * 0.6 ? 'gallery' : 'hero';
+      setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
+    };
 
-      const nextIndex = Math.min(
-        HERO_PRODUCTS.length - 1,
-        Math.max(0, Math.floor(progress * HERO_PRODUCTS.length * 0.9999))
-      );
+    const tick = () => {
+      const cur = smoothHeroProgressRef.current;
+      const target = targetHeroProgressRef.current;
+      const diff = target - cur;
 
-      setActiveHeroIndex((prev) => (prev === nextIndex ? prev : nextIndex));
-
-      const inGallery = rect.bottom <= window.innerHeight * 0.6;
-      setActiveSection(inGallery ? 'gallery' : 'hero');
+      if (Math.abs(diff) > 0.00025) {
+        // Gentle exponential damping smooths stepped wheel ticks & caps fast spikes
+        const next = cur + diff * 0.16;
+        smoothHeroProgressRef.current = next;
+        applyVisuals(next);
+        rafId = requestAnimationFrame(tick);
+      } else {
+        smoothHeroProgressRef.current = target;
+        applyVisuals(target);
+        animating = false;
+      }
     };
 
     const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(syncFromScroll);
+      readScrollTarget();
+      if (!animating) {
+        animating = true;
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    syncFromScroll();
+    readScrollTarget();
+    smoothHeroProgressRef.current = targetHeroProgressRef.current;
+    applyVisuals(smoothHeroProgressRef.current);
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -161,8 +230,9 @@ export default function App() {
     };
   }, []);
 
-  // Scroll smoothly to a given Hero product stop so wheel scroll & click controls stay locked together
+  // Scroll smoothly to a given Hero product stop so click controls align squarely on integer stop k
   const scrollToHeroIndex = useCallback((targetIndex: number) => {
+    const maxIdx = HERO_PRODUCTS.length - 1;
     const clamped =
       ((targetIndex % HERO_PRODUCTS.length) + HERO_PRODUCTS.length) %
       HERO_PRODUCTS.length;
@@ -171,14 +241,8 @@ export default function App() {
     const el = heroSectionRef.current;
     if (!el) return;
     const scrollableSpan = Math.max(1, el.offsetHeight - window.innerHeight);
-    // Target center of that product's scroll slice so it sits squarely inside its step
-    const sliceMidProgress = (clamped + 0.5) / HERO_PRODUCTS.length;
-    const targetScrollY =
-      clamped === 0
-        ? el.offsetTop
-        : clamped === HERO_PRODUCTS.length - 1
-        ? el.offsetTop + scrollableSpan - 4
-        : el.offsetTop + sliceMidProgress * scrollableSpan;
+    const targetProgress = clamped / Math.max(1, maxIdx);
+    const targetScrollY = el.offsetTop + targetProgress * scrollableSpan;
 
     window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
   }, []);
@@ -215,9 +279,12 @@ export default function App() {
   );
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    const stage = heroStickyStageRef.current;
+    if (!stage) return;
     const nx = (e.clientX / window.innerWidth - 0.5) * 2;
     const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-    setParallax({ x: -nx, y: -ny });
+    stage.style.setProperty('--hero-px', (-nx).toFixed(3));
+    stage.style.setProperty('--hero-py', (-ny).toFixed(3));
   }, []);
 
   useEffect(() => {
@@ -312,66 +379,157 @@ export default function App() {
     setBagItems([]);
   }, []);
 
+  const handleSelectCategory = useCallback(
+    (mainCategoryId: string, subCategoryId = 'all') => {
+      setSpecialFilter('all');
+      setSelectedMainCategoryId(mainCategoryId);
+      setSelectedSubCategoryId(subCategoryId);
+      setShopCatalogOpen(true);
+    },
+    []
+  );
+
+  const handleSelectSpecialOffer = useCallback(() => {
+    setSpecialFilter('special-offer');
+    setSelectedMainCategoryId('all');
+    setSelectedSubCategoryId('all');
+    setShopCatalogOpen(true);
+  }, []);
+
+  const handleSelectWholesale = useCallback(() => {
+    setSpecialFilter('all');
+    setSelectedMainCategoryId('all');
+    setSelectedSubCategoryId('all');
+    setShopCatalogOpen(true);
+  }, []);
+
+  const handleToggleWishlistView = useCallback(() => {
+    setSpecialFilter('wishlist');
+    setSelectedMainCategoryId('all');
+    setSelectedSubCategoryId('all');
+    setShopCatalogOpen(true);
+  }, []);
+
+  const handleToggleWishlist = useCallback((productId: string) => {
+    setWishlistIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  }, []);
+
+  const handleClearCatalogFilters = useCallback(() => {
+    setSpecialFilter('all');
+    setSelectedMainCategoryId('all');
+    setSelectedSubCategoryId('all');
+    setSearchQuery('');
+  }, []);
+
   const bagCount = bagItems.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
     <div className="min-h-screen w-full bg-[#efeeec] text-[#0f1012]">
-      {/* Fixed Minimal 3-Zone Top Header */}
+      {/* Fixed Storefront Mega-Menu Header matching Store Layout */}
       <TopCategoryBar
         activeSection={activeSection}
-        onNavigateSection={handleNavigateSection}
+        selectedMainCategoryId={selectedMainCategoryId}
+        selectedSubCategoryId={selectedSubCategoryId}
+        specialFilter={specialFilter}
+        searchQuery={searchQuery}
+        wishlistCount={wishlistIds.length}
+        bagCount={bagCount}
+        onSelectHome={() => {
+          setShopCatalogOpen(false);
+          handleNavigateSection('hero');
+        }}
+        onSelectCategory={handleSelectCategory}
+        onSelectSpecialOffer={handleSelectSpecialOffer}
+        onSelectWholesale={handleSelectWholesale}
+        onToggleWishlistView={handleToggleWishlistView}
+        onSearchChange={(q) => setSearchQuery(q)}
+        onSearchSubmit={() => {
+          setSpecialFilter('all');
+          setSelectedMainCategoryId('all');
+          setSelectedSubCategoryId('all');
+          setShopCatalogOpen(true);
+        }}
+        onOpenBag={() => setBagOpen(true)}
         onResetView={() => {
+          setShopCatalogOpen(false);
           setCameraMode('full');
-          setParallax({ x: 0, y: 0 });
+          heroStickyStageRef.current?.style.setProperty('--hero-px', '0');
+          heroStickyStageRef.current?.style.setProperty('--hero-py', '0');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        bagCount={bagCount}
-        onOpenBag={() => setBagOpen(true)}
       />
 
-      {/* SCROLL-DRIVEN TRY-ON HERO (820vh runway -> sticky 100vh stage cycling 14 Male & Female looks before Gallery) */}
+      {/* SCROLL-DRIVEN TRY-ON HERO (380vh runway across all 10 custom apparel looks) */}
       <section
         id="tryon-hero"
         ref={heroSectionRef}
         onMouseMove={handleMouseMove}
         aria-label="Scroll-driven Custom Apparel virtual try-on"
-        className="relative h-[820vh] w-full select-none"
+        className="relative h-[380vh] w-full select-none"
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden studio-backdrop">
+        <div
+          ref={heroStickyStageRef}
+          className="sticky top-0 h-screen w-full overflow-hidden studio-backdrop"
+        >
           {/* Studio Floor Cyclorama Gradient */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[36vh] studio-floor-horizon"
             aria-hidden="true"
           />
 
-          {/* Top Scroll Runway Progress Line */}
+          {/* Top Scroll Runway Progress Line (GPU scaleX driven via ref) */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 z-50 h-[3px] bg-black/5"
+            className="pointer-events-none absolute inset-x-0 top-[60px] sm:top-[66px] z-30 h-[3px] bg-black/5"
             aria-hidden="true"
           >
             <div
-              className="h-full bg-[#e11d24] transition-[width] duration-150 ease-out"
-              style={{ width: `${Math.round(heroScrollProgress * 100)}%` }}
+              ref={heroProgressBarRef}
+              className="h-full w-full origin-left bg-[#e11d24] will-change-transform"
+              style={{ transform: 'scaleX(0)' }}
             />
           </div>
 
-          {/* Giant Studio Wall Typography ("CUSTOM" + "APPAREL" underneath) behind European Female Model */}
+          {/* Slim Hero Top Process Ribbon: YOUR BRAND, YOUR DESIGN */}
+          <div className="pointer-events-none absolute inset-x-0 top-[69px] sm:top-[76px] z-20 flex justify-center px-3">
+            <div className="pointer-events-auto flex max-w-6xl items-center gap-2.5 overflow-x-auto no-scrollbar rounded-full border border-black/10 bg-white/80 px-3.5 py-1.5 shadow-[0_6px_22px_rgba(15,16,18,0.06)] backdrop-blur-md">
+              <span className="shrink-0 rounded-full bg-[#e11d24] px-2.5 py-0.5 font-display text-[10px] font-extrabold tracking-[0.12em] text-white uppercase">
+                {MANUFACTURING_PROCESS_BANNER.headline}
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0f1012]/80">
+                {MANUFACTURING_PROCESS_BANNER.steps.map((step, i) => (
+                  <span key={step} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span>{step}</span>
+                    {i < MANUFACTURING_PROCESS_BANNER.steps.length - 1 && (
+                      <span className="text-[#e11d24] font-bold" aria-hidden="true">→</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Giant Studio Wall Typography ("CUSTOM" + "APPAREL" underneath) behind Model */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-[11%] sm:top-[12%] z-0 flex flex-col items-center justify-center overflow-hidden transition-transform duration-300 ease-out"
+            className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[18.5%] z-0 flex flex-col items-center justify-center overflow-hidden transition-transform duration-300 ease-out will-change-transform"
             style={{
-              transform: `translate3d(${parallax.x * -6}px, ${parallax.y * -4}px, 0)`,
+              transform:
+                'translate3d(calc(var(--hero-px, 0) * -6px), calc(var(--hero-py, 0) * -4px), 0)',
             }}
             aria-hidden="true"
           >
-            <span className="font-display text-[clamp(5.2rem,16vw,14.5rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-white drop-shadow-[0_12px_32px_rgba(15,16,18,0.04)]">
+            <span className="font-display text-[clamp(4.6rem,14.5vw,13.2rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-white drop-shadow-[0_12px_32px_rgba(15,16,18,0.04)]">
               CUSTOM
             </span>
-            <span className="mt-1 sm:mt-2 font-display text-[clamp(3.0rem,9.2vw,8.2rem)] font-extrabold leading-[0.9] tracking-[0.04em] text-[#e11d24] drop-shadow-[0_10px_28px_rgba(225,29,36,0.12)]">
+            <span className="mt-1 sm:mt-2 font-display text-[clamp(2.6rem,8.4vw,7.5rem)] font-extrabold leading-[0.9] tracking-[0.04em] text-[#e11d24] drop-shadow-[0_10px_28px_rgba(225,29,36,0.12)]">
               APPAREL
             </span>
           </div>
 
-          {/* Scroll-Progress Vertical Indicator Rail on Left Edge (10 stops: 5 Women's + 5 Men's) */}
+          {/* Scroll-Progress Vertical Indicator Rail on Left Edge */}
           <div
             className="pointer-events-auto absolute left-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-1.5 xl:flex"
             aria-label="Hero garment scroll stops"
@@ -395,20 +553,22 @@ export default function App() {
             })}
           </div>
 
-          {/* Photorealistic European Female Model Stage (wears whichever of the 10 products is scrolled onto) */}
+          {/* Photorealistic European Model Stage */}
           <RealisticTryOnStage
             activeItem={activeHeroProduct}
             activeColor={activeHeroColor}
             cameraMode={cameraMode}
-            parallaxOffset={parallax}
           />
 
-          {/* Flanking Curved Wing Carousel */}
+          {/* Continuous Curved Wing Carousel */}
           <ProductCarousel
             items={HERO_PRODUCTS}
             activeIndex={activeHeroIndex}
             selectedColors={selectedColors}
             thumbnails={thumbnails}
+            registerUpdater={(fn) => {
+              carouselUpdaterRef.current = fn;
+            }}
             onStepIndex={handleStepHeroIndex}
             onSelectIndex={(idx) => scrollToHeroIndex(idx)}
           />
@@ -431,10 +591,73 @@ export default function App() {
         </div>
       </section>
 
-      {/* BELOW HERO: UNIQUE ARCHITECTURAL PRODUCT GALLERY (Main -> Sub -> Products -> Modal) */}
+      {/* DEDICATED BANNER: YOUR BRAND, YOUR DESIGN (Actual 8-Step Manufacturing Pipeline) */}
+      <section
+        aria-label="Your Brand Your Design Manufacturing Process"
+        className="relative w-full overflow-hidden border-y border-white/10 bg-[#0f1012] px-4 py-12 text-white sm:px-8 sm:py-16"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            background:
+              'radial-gradient(circle at 20% 0%, rgba(225,29,36,0.22), transparent 52%), radial-gradient(circle at 85% 100%, rgba(255,255,255,0.08), transparent 48%)',
+          }}
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto max-w-7xl">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#e11d24] uppercase">
+                ACTUAL IN-HOUSE MANUFACTURING PROCESS
+              </p>
+              <h2 className="mt-1.5 font-display text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
+                {MANUFACTURING_PROCESS_BANNER.headline}
+              </h2>
+            </div>
+            <p className="max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base md:text-right">
+              {MANUFACTURING_PROCESS_BANNER.differentiator}
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:flex lg:items-stretch lg:justify-between lg:gap-1.5">
+            {MANUFACTURING_PROCESS_BANNER.steps.map((step, idx) => (
+              <div key={step} className="flex items-center gap-1.5 lg:flex-1">
+                <div className="flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 transition-colors hover:border-[#e11d24]/50 hover:bg-white/[0.07]">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e11d24] font-mono text-[11px] font-bold text-white">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-display text-xs font-bold tracking-wide text-white sm:text-sm">
+                    {step}
+                  </span>
+                </div>
+                {idx < MANUFACTURING_PROCESS_BANNER.steps.length - 1 && (
+                  <span
+                    className="hidden shrink-0 font-bold text-[#e11d24] lg:inline"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* BELOW HERO: 5 SHOP-MENU MATCHED SCROLL CHAPTERS (1 featured product each + Open Full Category) */}
       <ProductGallerySection
         thumbnails={thumbnails}
         selectedColors={selectedColors}
+        onOpenFullCategory={handleSelectCategory}
+        onOpenProduct={(product) => setInspectedProduct(product)}
+        onCustomizeProduct={(product) => setCustomizedProduct(product)}
+      />
+
+      {/* EXTENDED TRENDING RUNWAY: 5 NEW DISTINCT SCROLL-DRIVEN SECTIONS WITH STANDING MODELS + ALL PRODUCTS */}
+      <ExtendedShowcaseSections
+        thumbnails={thumbnails}
+        selectedColors={selectedColors}
+        onOpenFullCategory={handleSelectCategory}
         onOpenProduct={(product) => setInspectedProduct(product)}
         onCustomizeProduct={(product) => setCustomizedProduct(product)}
       />
@@ -444,7 +667,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 py-8 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-center gap-3">
             <img
-              src={BRAND_INFO.logoUrl}
+              src={BRAND_INFO.logoDarkBgUrl}
               alt={BRAND_INFO.name}
               referrerPolicy="no-referrer"
               className="h-7 w-auto object-contain"
@@ -458,6 +681,25 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      {/* SHOP MENU OVERLAY: All 5 Main Categories, 22 Sub-Categories & 44 Transparent PNG Products */}
+      <ShopCatalogModal
+        open={shopCatalogOpen}
+        thumbnails={thumbnails}
+        selectedColors={selectedColors}
+        selectedMainCategoryId={selectedMainCategoryId}
+        selectedSubCategoryId={selectedSubCategoryId}
+        specialFilter={specialFilter}
+        searchQuery={searchQuery}
+        wishlistIds={wishlistIds}
+        onClose={() => setShopCatalogOpen(false)}
+        onSelectCategory={handleSelectCategory}
+        onClearFilters={handleClearCatalogFilters}
+        onSearchChange={(q) => setSearchQuery(q)}
+        onToggleWishlist={handleToggleWishlist}
+        onOpenProduct={(product) => setInspectedProduct(product)}
+        onCustomizeProduct={(product) => setCustomizedProduct(product)}
+      />
 
       {/* Product Detail Modal */}
       <ProductDetailModal

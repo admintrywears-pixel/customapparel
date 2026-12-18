@@ -127,7 +127,7 @@ export function ProductDetailModal({
                 src={cutoutUrl}
                 alt={`${product.name} in ${selectedColor.name}`}
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-contain drop-shadow-[0_18px_32px_rgba(15,16,18,0.16)]"
+                className="h-full w-full object-contain select-none"
               />
             ) : (
               <div className="h-40 w-40 rounded-2xl bg-zinc-200/70" />

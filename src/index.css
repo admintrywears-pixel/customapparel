@@ -14,7 +14,7 @@
 
   /* NOTE: overflow-x: clip (NOT hidden) keeps position: sticky working reliably across all browsers */
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     overflow-x: clip;
     font-family: var(--font-sans);
     color: #0f1012;
@@ -57,6 +57,41 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes heroWipeIn {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 5px, 0) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroScanBeam {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, 70vh, 0);
+  }
+}
+
+.hero-wipe-img {
+  will-change: transform, opacity;
+  animation: heroWipeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-scan-beam {
+  will-change: transform, opacity;
+  animation: heroScanBeam 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

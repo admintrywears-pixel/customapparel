@@ -272,13 +272,13 @@ export function ProductCustomizerModal({
     setAddedFeedback(false);
 
     let cancelled = false;
-    renderProductCutout(product, activeColor).then((url) => {
+    renderProductCutout(product, activeColor, { includeBrandLogo: false }).then((url) => {
       if (!cancelled) setCutoutUrl(url);
     });
     return () => {
       cancelled = true;
     };
-  }, [product, activeColor?.id, defaultDtfMethod]);
+  }, [product, activeColor, defaultDtfMethod]);
 
   // Escape key closes customizer
   useEffect(() => {

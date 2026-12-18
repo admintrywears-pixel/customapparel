@@ -67,7 +67,7 @@ export function OutfitBagDrawer({
         <div className="flex items-center justify-between bg-[#0f1012] px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <img
-              src={BRAND_INFO.logoUrl}
+              src={BRAND_INFO.logoDarkBgUrl}
               alt={BRAND_INFO.name}
               referrerPolicy="no-referrer"
               className="h-7 w-auto object-contain"

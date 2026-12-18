@@ -1,7 +1,5 @@
 import {
   ApparelProduct,
-  BRAND_INFO,
-  LogoPlacement,
   SourceTone,
   SwatchColor,
 } from '../data/catalog';
@@ -9,7 +7,6 @@ import {
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
 const resultCache = new Map<string, string>();
 const inflightCache = new Map<string, Promise<string>>();
-let brandLogoPromise: Promise<HTMLCanvasElement | null> | null = null;
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   const existing = imageCache.get(url);
@@ -17,7 +14,13 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
   const promise = new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
-    img.onload = () => resolve(img);
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => resolve(img)).catch(() => resolve(img));
+      } else {
+        resolve(img);
+      }
+    };
     img.onerror = (err) => {
       imageCache.delete(url);
       reject(err);
@@ -28,78 +31,24 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   return promise;
 }
 
-/**
- * Loads the official Custom Apparel logo and adds a subtle woven-patch white edge
- * so the black + red emblem reads crisply on every garment fabric color.
- */
-function loadBrandCrestCanvas(): Promise<HTMLCanvasElement | null> {
-  if (brandLogoPromise) return brandLogoPromise;
-
-  brandLogoPromise = loadImage(BRAND_INFO.logoUrl)
-    .then((img) => {
-      const w = img.naturalWidth || 256;
-      const h = img.naturalHeight || 256;
-      const pad = 16;
-      const canvas = document.createElement('canvas');
-      canvas.width = w + pad * 2;
-      canvas.height = h + pad * 2;
-      const ctx = canvas.getContext('2d')!;
-
-      const tmp = document.createElement('canvas');
-      tmp.width = w;
-      tmp.height = h;
-      const tCtx = tmp.getContext('2d')!;
-      tCtx.drawImage(img, 0, 0, w, h);
-
-      const imgData = tCtx.getImageData(0, 0, w, h);
-      keyStudioBackdrop(imgData.data, w, h, {
-        preserveBottomShadow: false,
-        tolLow: 16,
-        tolHigh: 52,
-        isPortrait: false,
-      });
-      tCtx.putImageData(imgData, 0, 0);
-
-      // Subtle crisp white patch outline around the black/red emblem
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.96)';
-      ctx.shadowBlur = 4;
-      for (let ox = -2; ox <= 2; ox += 2) {
-        for (let oy = -2; oy <= 2; oy += 2) {
-          ctx.drawImage(tmp, pad + ox, pad + oy);
-        }
-      }
-      ctx.restore();
-
-      ctx.drawImage(tmp, pad, pad);
-      return canvas;
-    })
-    .catch(() => null);
-
-  return brandLogoPromise;
-}
-
-function stampBrandLogo(
-  ctx: CanvasRenderingContext2D,
-  crestCanvas: HTMLCanvasElement | null,
-  targetW: number,
-  targetH: number,
-  placement: LogoPlacement
-) {
-  if (!crestCanvas) return;
-  const logoW = Math.max(18, Math.round(targetW * placement.width));
-  const aspect = crestCanvas.height / crestCanvas.width;
-  const logoH = Math.round(logoW * aspect);
-  const dx = Math.round(targetW * placement.x - logoW / 2);
-  const dy = Math.round(targetH * placement.y - logoH / 2);
-
-  ctx.save();
-  ctx.globalAlpha = 0.96;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-  ctx.shadowBlur = 4;
-  ctx.shadowOffsetY = 1;
-  ctx.drawImage(crestCanvas, dx, dy, logoW, logoH);
-  ctx.restore();
+function canvasToUrl(canvas: HTMLCanvasElement): Promise<string> {
+  return new Promise((resolve) => {
+    if (typeof canvas.toBlob === 'function') {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(URL.createObjectURL(blob));
+          } else {
+            resolve(canvas.toDataURL('image/png'));
+          }
+        },
+        'image/webp',
+        0.96
+      );
+    } else {
+      resolve(canvas.toDataURL('image/png'));
+    }
+  });
 }
 
 function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
@@ -157,7 +106,8 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 
 /**
  * Gradient-aware studio background removal:
- * Removes neutral/bright studio cyclorama gradients cleanly without leaving rectangular box edges.
+ * Samples median neutral studio wall color (immune to corner light stands/softboxes)
+ * and flood-fills seamlessly without leaving rectangular cutout edges.
  */
 function keyStudioBackdrop(
   data: Uint8ClampedArray,
@@ -170,23 +120,92 @@ function keyStudioBackdrop(
     isPortrait: boolean;
   }
 ) {
-  const sampleOffsets = [
-    4 * (4 * width + 4),
-    4 * (4 * width + (width - 5)),
-    4 * (Math.floor(height * 0.25) * width + 4),
-    4 * (Math.floor(height * 0.25) * width + (width - 5)),
-  ];
-  let bgR = 0;
-  let bgG = 0;
-  let bgB = 0;
-  for (const off of sampleOffsets) {
-    bgR += data[off];
-    bgG += data[off + 1];
-    bgB += data[off + 2];
+  let bgR = 205;
+  let bgG = 205;
+  let bgB = 202;
+
+  const leftR = new Float32Array(height);
+  const leftG = new Float32Array(height);
+  const leftB = new Float32Array(height);
+  const rightR = new Float32Array(height);
+  const rightG = new Float32Array(height);
+  const rightB = new Float32Array(height);
+
+  const sampleWallSide = (
+    cols: number[],
+    outR: Float32Array,
+    outG: Float32Array,
+    outB: Float32Array
+  ) => {
+    let lastR = 205;
+    let lastG = 204;
+    let lastB = 200;
+
+    for (let y = 0; y < height; y++) {
+      const rVals: number[] = [];
+      const gVals: number[] = [];
+      const bVals: number[] = [];
+
+      for (const xf of cols) {
+        const sx = Math.min(width - 1, Math.max(0, Math.floor(width * xf)));
+        const off = 4 * (y * width + sx);
+        const pr = data[off];
+        const pg = data[off + 1];
+        const pb = data[off + 2];
+        const chroma = Math.max(pr, pg, pb) - Math.min(pr, pg, pb);
+        const lum = (pr + pg + pb) / 3;
+        if (chroma <= 24 && lum >= 115 && lum <= 245) {
+          rVals.push(pr);
+          gVals.push(pg);
+          bVals.push(pb);
+        }
+      }
+
+      if (rVals.length > 0) {
+        rVals.sort((a, b) => a - b);
+        gVals.sort((a, b) => a - b);
+        bVals.sort((a, b) => a - b);
+        const mid = Math.floor(rVals.length / 2);
+        lastR = lastR * 0.65 + rVals[mid] * 0.35;
+        lastG = lastG * 0.65 + gVals[mid] * 0.35;
+        lastB = lastB * 0.65 + bVals[mid] * 0.35;
+      }
+
+      outR[y] = lastR;
+      outG[y] = lastG;
+      outB[y] = lastB;
+    }
+
+    for (let y = height - 2; y >= 0; y--) {
+      outR[y] = outR[y] * 0.6 + outR[y + 1] * 0.4;
+      outG[y] = outG[y] * 0.6 + outG[y + 1] * 0.4;
+      outB[y] = outB[y] * 0.6 + outB[y + 1] * 0.4;
+    }
+  };
+
+  if (options.isPortrait) {
+    // Track left & right studio cyclorama brightness independently so asymmetric lighting keys cleanly
+    sampleWallSide([0.08, 0.13, 0.18], leftR, leftG, leftB);
+    sampleWallSide([0.82, 0.87, 0.92], rightR, rightG, rightB);
+  } else {
+    const sampleOffsets = [
+      4 * (4 * width + 4),
+      4 * (4 * width + (width - 5)),
+      4 * (Math.floor(height * 0.25) * width + 4),
+      4 * (Math.floor(height * 0.25) * width + (width - 5)),
+    ];
+    bgR = 0;
+    bgG = 0;
+    bgB = 0;
+    for (const off of sampleOffsets) {
+      bgR += data[off];
+      bgG += data[off + 1];
+      bgB += data[off + 2];
+    }
+    bgR /= sampleOffsets.length;
+    bgG /= sampleOffsets.length;
+    bgB /= sampleOffsets.length;
   }
-  bgR /= sampleOffsets.length;
-  bgG /= sampleOffsets.length;
-  bgB /= sampleOffsets.length;
 
   const total = width * height;
   const visited = new Uint8Array(total);
@@ -194,10 +213,6 @@ function keyStudioBackdrop(
   const queue = new Int32Array(total);
   let head = 0;
   let tail = 0;
-
-  const maxFloodY = options.preserveBottomShadow
-    ? Math.floor(height * 0.97)
-    : height;
 
   const classifyBg = (idx: number, x: number, y: number): number | null => {
     const p = idx * 4;
@@ -215,30 +230,50 @@ function keyStudioBackdrop(
       const nx = x / width;
       const ny = y / height;
 
-      // Cleanly remove outer margins (protects against studio softbox corners)
-      if (nx < 0.22 || nx > 0.78) {
+      // Strip 2px outer edge hairlines & extreme corner studio light rigs
+      if (x < 2 || x >= width - 2 || y < 2 || y >= height - 2) {
+        return 0;
+      }
+      if (nx < 0.03 || (nx > 0.89 && ny < 0.24)) {
         return 0;
       }
 
-      // Protect white sneakers & central body silhouette
-      const inShoeZone = ny > 0.85 && nx > 0.37 && nx < 0.63;
-      if (inShoeZone && lum > 195) return null;
+      // Linearly interpolate studio wall reference from left shadow to right lit wall
+      const tx = Math.max(0, Math.min(1, (nx - 0.13) / 0.74));
+      const refR = leftR[y] * (1 - tx) + rightR[y] * tx;
+      const refG = leftG[y] * (1 - tx) + rightG[y] * tx;
+      const refB = leftB[y] * (1 - tx) + rightB[y] * tx;
+      const refLum = (refR + refG + refB) / 3;
 
-      const dr = r - bgR;
-      const dg = g - bgG;
-      const db = b - bgB;
-      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      const dr = r - refR;
+      const dg = g - refG;
+      const db = b - refB;
+      const diffLum = lum - refLum;
+      // Color-tint shift independent of pure lighting brightness falloff
+      const tintShift = Math.max(
+        Math.abs(dr - diffLum),
+        Math.abs(dg - diffLum),
+        Math.abs(db - diffLum)
+      );
 
-      // Floor horizon region at bottom outside narrow ankle/shoe silhouette
-      const inOuterFloor = ny > 0.79 && (nx < 0.39 || nx > 0.61);
-      if (inOuterFloor && chroma <= 28 && lum >= 92) {
-        return 0;
-      }
+      // Protect bright white garments/sneakers & dark trousers/skin while cleanly
+      // keying all neutral studio wall & floor shadow gradients (including leg shadows)
+      const inModelCorridor = nx >= 0.22 && nx <= 0.78 && ny >= 0.12;
+      const maxBrightShift = inModelCorridor ? 11 : 26;
+      const minLum = ny < 0.72 && inModelCorridor ? 118 : 102;
 
-      // Main studio cyclorama wall: handles studio vignette smoothly
-      if (chroma <= 22 && lum >= 164) {
-        if (dist <= 52) return 0;
-        if (dist <= 74) return (dist - 52) / 22;
+      if (
+        chroma <= 22 &&
+        tintShift <= 11 &&
+        diffLum <= maxBrightShift &&
+        diffLum >= -58 &&
+        lum >= minLum
+      ) {
+        const lumPenalty = Math.max(0, -diffLum - 40) / 18;
+        const tintPenalty = Math.max(0, tintShift - 6.5) / 4.5;
+        const edge = Math.max(lumPenalty, tintPenalty);
+        if (edge <= 0) return 0;
+        if (edge < 1) return edge;
       }
       return null;
     }
@@ -264,15 +299,25 @@ function keyStudioBackdrop(
     }
   };
 
+  // Seed all 4 outer borders so floor between calves/ankles cleans out from bottom too
   for (let x = 0; x < width; x++) {
     tryPush(x, x, 0);
-    if (!options.preserveBottomShadow) {
-      tryPush((height - 1) * width + x, x, height - 1);
-    }
+    tryPush((height - 1) * width + x, x, height - 1);
   }
-  for (let y = 0; y < maxFloodY; y++) {
+  for (let y = 0; y < height; y++) {
     tryPush(y * width, 0, y);
     tryPush(y * width + (width - 1), width - 1, y);
+  }
+
+  // Also seed along clean interior studio wall columns so corner studio lamps never block flood-fill
+  if (options.isPortrait) {
+    const seedCols = [0.09, 0.15, 0.85, 0.91];
+    for (const sf of seedCols) {
+      const sx = Math.floor(width * sf);
+      for (let y = 4; y < height - 4; y += 6) {
+        tryPush(y * width + sx, sx, y);
+      }
+    }
   }
 
   while (head < tail) {
@@ -283,7 +328,7 @@ function keyStudioBackdrop(
     if (cx > 0) tryPush(cur - 1, cx - 1, cy);
     if (cx < width - 1) tryPush(cur + 1, cx + 1, cy);
     if (cy > 0) tryPush(cur - width, cx, cy - 1);
-    if (cy < maxFloodY - 1) tryPush(cur + width, cx, cy + 1);
+    if (cy < height - 1) tryPush(cur + width, cx, cy + 1);
   }
 
   for (let i = 0; i < total; i++) {
@@ -292,20 +337,14 @@ function keyStudioBackdrop(
     }
   }
 
+  // Ultra-subtle feather only on bottom 2.5% frame edge so sole shadow melts cleanly
   if (options.preserveBottomShadow) {
-    const fadeStartY = Math.floor(height * 0.80);
+    const fadeStartY = Math.floor(height * 0.975);
     for (let y = fadeStartY; y < height; y++) {
-      const vy = (y - fadeStartY) / Math.max(1, height - 1 - fadeStartY);
+      const factor = 1 - (y - fadeStartY) / Math.max(1, height - fadeStartY);
       for (let x = 0; x < width; x++) {
-        const idx = y * width + x;
-        const p = idx * 4;
-        if (data[p + 3] === 0) continue;
-        const edgeDist = Math.abs(x / width - 0.5) * 2;
-        if (edgeDist > 0.24 || vy > 0.85) {
-          const factor = Math.max(
-            0,
-            1 - Math.max((edgeDist - 0.24) * 3.4, (vy - 0.82) * 5.5)
-          );
+        const p = (y * width + x) * 4;
+        if (data[p + 3] > 0) {
           data[p + 3] = Math.round(data[p + 3] * factor);
         }
       }
@@ -403,7 +442,7 @@ export async function renderStudioModelPortrait(
     return renderProductCutout(item, swatch);
   }
 
-  const key = `ca_euro_model_v3::${item.id}::${swatch.id}`;
+  const key = `ca_euro_model_v10::${item.id}::${swatch.id}`;
   const cached = resultCache.get(key);
   if (cached) return cached;
 
@@ -412,12 +451,9 @@ export async function renderStudioModelPortrait(
 
   const promise = (async () => {
     try {
-      const [img, crest] = await Promise.all([
-        loadImage(item.modelPhoto!.imageUrl),
-        loadBrandCrestCanvas(),
-      ]);
+      const img = await loadImage(item.modelPhoto!.imageUrl);
 
-      const targetH = 920;
+      const targetH = 1440;
       const targetW = Math.round((img.naturalWidth / img.naturalHeight) * targetH);
 
       const canvas = document.createElement('canvas');
@@ -426,29 +462,34 @@ export async function renderStudioModelPortrait(
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, 0, 0, targetW, targetH);
 
-      const imgData = ctx.getImageData(0, 0, targetW, targetH);
-      keyStudioBackdrop(imgData.data, targetW, targetH, {
-        preserveBottomShadow: true,
-        tolLow: 18,
-        tolHigh: 52,
-        isPortrait: true,
-      });
+      const isPreCutPng = item.modelPhoto!.imageUrl.toLowerCase().endsWith('.png');
+      const needsRecolor = swatch.id !== item.defaultColorId;
 
-      if (swatch.id !== item.defaultColorId) {
-        applySelectiveRecolor(
-          imgData.data,
-          targetW,
-          targetH,
-          item.modelPhoto!.maskRegion,
-          item.modelPhoto!.sourceTone,
-          swatch
-        );
+      if (!isPreCutPng || needsRecolor) {
+        const imgData = ctx.getImageData(0, 0, targetW, targetH);
+        if (!isPreCutPng) {
+          keyStudioBackdrop(imgData.data, targetW, targetH, {
+            preserveBottomShadow: true,
+            tolLow: 18,
+            tolHigh: 52,
+            isPortrait: true,
+          });
+        }
+
+        if (needsRecolor) {
+          applySelectiveRecolor(
+            imgData.data,
+            targetW,
+            targetH,
+            item.modelPhoto!.maskRegion,
+            item.modelPhoto!.sourceTone,
+            swatch
+          );
+        }
+        ctx.putImageData(imgData, 0, 0);
       }
 
-      ctx.putImageData(imgData, 0, 0);
-      stampBrandLogo(ctx, crest, targetW, targetH, item.modelPhoto!.logoPlacement);
-
-      const outUrl = canvas.toDataURL('image/png');
+      const outUrl = await canvasToUrl(canvas);
       resultCache.set(key, outUrl);
       return outUrl;
     } catch {
@@ -463,13 +504,16 @@ export async function renderStudioModelPortrait(
 }
 
 /**
- * Renders background-free product cutout with Custom Apparel logo stamped directly on every product.
+ * Renders background-free product cutout. Stamps the Custom Apparel brand logo on storefront
+ * cards/modals by default, or leaves the garment 100% blank when `includeBrandLogo: false`
+ * (e.g. inside the Customizer Studio so visitors can upload and test their own logo cleanly).
  */
 export async function renderProductCutout(
   item: ApparelProduct,
-  swatch: SwatchColor
+  swatch: SwatchColor,
+  _options: { includeBrandLogo?: boolean } = {}
 ): Promise<string> {
-  const key = `ca_prod_card_v3::${item.id}::${swatch.id}`;
+  const key = `ca_prod_card_v8::${item.id}::${swatch.id}`;
   const cached = resultCache.get(key);
   if (cached) return cached;
 
@@ -478,10 +522,7 @@ export async function renderProductCutout(
 
   const promise = (async () => {
     try {
-      const [img, crest] = await Promise.all([
-        loadImage(item.productCrop.sheetUrl),
-        loadBrandCrestCanvas(),
-      ]);
+      const img = await loadImage(item.productCrop.sheetUrl);
 
       const [rx, ry, rw, rh] = item.productCrop.rect;
       const sx = Math.floor(rx * img.naturalWidth);
@@ -489,7 +530,7 @@ export async function renderProductCutout(
       const sw = Math.floor(rw * img.naturalWidth);
       const sh = Math.floor(rh * img.naturalHeight);
 
-      const outSize = 320;
+      const outSize = 1024;
       const scale = Math.min(outSize / sw, outSize / sh);
       const dw = Math.round(sw * scale);
       const dh = Math.round(sh * scale);
@@ -500,29 +541,40 @@ export async function renderProductCutout(
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
 
-      const imgData = ctx.getImageData(0, 0, dw, dh);
-      keyStudioBackdrop(imgData.data, dw, dh, {
-        preserveBottomShadow: false,
-        tolLow: 18,
-        tolHigh: 52,
-        isPortrait: false,
-      });
+      const isPreCutPng =
+        item.productCrop.sheetUrl.toLowerCase().endsWith('.png') &&
+        rx <= 0.01 &&
+        ry <= 0.01 &&
+        rw >= 0.99 &&
+        rh >= 0.99;
+      const needsRecolor =
+        swatch.id !== item.defaultColorId || Boolean(item.productCrop.recolorDefault);
 
-      if (swatch.id !== item.defaultColorId || item.productCrop.recolorDefault) {
-        applySelectiveRecolor(
-          imgData.data,
-          dw,
-          dh,
-          [0.05, 0.05, 0.95, 0.95],
-          item.productCrop.sourceTone,
-          swatch
-        );
+      if (!isPreCutPng || needsRecolor) {
+        const imgData = ctx.getImageData(0, 0, dw, dh);
+        if (!isPreCutPng) {
+          keyStudioBackdrop(imgData.data, dw, dh, {
+            preserveBottomShadow: false,
+            tolLow: 18,
+            tolHigh: 52,
+            isPortrait: false,
+          });
+        }
+
+        if (needsRecolor) {
+          applySelectiveRecolor(
+            imgData.data,
+            dw,
+            dh,
+            [0.02, 0.02, 0.98, 0.98],
+            item.productCrop.sourceTone,
+            swatch
+          );
+        }
+        ctx.putImageData(imgData, 0, 0);
       }
 
-      ctx.putImageData(imgData, 0, 0);
-      stampBrandLogo(ctx, crest, dw, dh, item.productCrop.logoPlacement);
-
-      const outUrl = canvas.toDataURL('image/png');
+      const outUrl = await canvasToUrl(canvas);
       resultCache.set(key, outUrl);
       return outUrl;
     } catch {

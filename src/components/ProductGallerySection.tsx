@@ -2,34 +2,35 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApparelProduct,
   BRAND_INFO,
+  CATALOG_PRODUCTS,
   MAIN_CATEGORIES,
+  SUB_CATEGORIES,
   SwatchColor,
-  getShowcaseProductsForCategory,
-  getSubCategoriesForMain,
+  getProductsForMainCategory,
+  getSubCategoryShowcaseItems,
 } from '../data/catalog';
 import { CategoryVfxChapter, VfxThemeKind } from './CategoryVfxChapter';
 
 interface ProductGallerySectionProps {
   thumbnails: Record<string, string>;
   selectedColors: Record<string, SwatchColor>;
+  onOpenFullCategory: (mainCategoryId: string, subCategoryId?: string) => void;
   onOpenProduct: (product: ApparelProduct) => void;
   onCustomizeProduct: (product: ApparelProduct) => void;
 }
 
 const CHAPTER_THEMES: VfxThemeKind[] = [
-  'orbital',   // 01 Outerwear & Jackets
-  'filmstrip', // 02 Hoodies & Sweatshirts
-  'coverflow', // 03 T-Shirts & Casual Wear
-  'velocity',  // 04 Performance Sportswear
-  'prism',     // 05 Fitness & Activewear
-  'stadium',   // 06 Team Uniforms
+  'orbital',   // 01 JACKETS (6 sub-categories: 3D Orbital Carousel)
+  'filmstrip', // 02 CASUAL WEAR (9 sub-categories: Swiss Archway Lookbook)
+  'coverflow', // 03 FITNESS APPAREL (5 Scroll-Driven Women Bra + Legging Looks)
+  'velocity',  // 04 SPORTSWEAR (3 sub-categories: Diagonal Velocity Tunnel)
+  'prism',     // 05 READY TO SHIP (2 sub-categories: Architectural Drafting Scissor)
 ];
-
-const VISIBLE_CHAPTER_COUNT = 2;
 
 export function ProductGallerySection({
   thumbnails,
   selectedColors,
+  onOpenFullCategory,
   onOpenProduct,
   onCustomizeProduct,
 }: ProductGallerySectionProps) {
@@ -39,60 +40,90 @@ export function ProductGallerySection({
     MAIN_CATEGORIES.map(() => 0)
   );
 
-  // Precompute 5 showcase products and sub-categories per division
+  // Each category carries 1 representative product per Sub-Category inside that Shop Menu category
   const divisionsData = useMemo(
     () =>
-      MAIN_CATEGORIES.map((category, idx) => ({
-        category,
-        theme: CHAPTER_THEMES[idx] ?? 'orbital',
-        subCategories: getSubCategoriesForMain(category.id),
-        products: getShowcaseProductsForCategory(category.id),
-      })),
+      MAIN_CATEGORIES.map((category, idx) => {
+        const subItems = getSubCategoryShowcaseItems(category.id);
+        const totalCategoryCount = getProductsForMainCategory(category.id).length;
+        return {
+          category,
+          theme: CHAPTER_THEMES[idx] ?? 'orbital',
+          subItems,
+          totalCategoryCount,
+        };
+      }),
     []
   );
 
-  // Track continuous scroll progress across visible sticky VFX chapters
+  const targetProgressesRef = useRef<number[]>(MAIN_CATEGORIES.map(() => 0));
+  const smoothProgressesRef = useRef<number[]>(MAIN_CATEGORIES.map(() => 0));
+
   useEffect(() => {
     let rafId = 0;
+    let animating = false;
 
-    const updateChapters = () => {
+    const readTargets = () => {
       const vh = window.innerHeight || 900;
-      const nextProgresses: number[] = [];
       let currentBestIdx = 0;
 
       divisionsData.forEach((_, idx) => {
-        if (idx >= VISIBLE_CHAPTER_COUNT) {
-          nextProgresses.push(0);
-          return;
-        }
         const el = chapterRefs.current[idx];
         if (!el) {
-          nextProgresses.push(0);
+          targetProgressesRef.current[idx] = 0;
           return;
         }
         const rect = el.getBoundingClientRect();
         const span = Math.max(1, el.offsetHeight - vh);
         const scrolled = Math.max(0, Math.min(span, -rect.top));
-        const p = scrolled / span;
-        nextProgresses.push(p);
+        targetProgressesRef.current[idx] = scrolled / span;
 
-        if (rect.top <= vh * 0.45 && rect.bottom >= vh * 0.35) {
-          currentBestIdx = idx;
-        } else if (rect.top <= vh * 0.45) {
+        if (rect.top <= vh * 0.45) {
           currentBestIdx = idx;
         }
       });
 
-      setChapterProgresses(nextProgresses);
-      setActiveCategoryIdx(currentBestIdx);
+      setActiveCategoryIdx((prev) => (prev === currentBestIdx ? prev : currentBestIdx));
+    };
+
+    const tick = () => {
+      let maxDelta = 0;
+      const next = [...smoothProgressesRef.current];
+
+      for (let i = 0; i < divisionsData.length; i++) {
+        const cur = next[i] ?? 0;
+        const target = targetProgressesRef.current[i] ?? 0;
+        const diff = target - cur;
+        if (Math.abs(diff) > 0.00025) {
+          next[i] = cur + diff * 0.12;
+          maxDelta = Math.max(maxDelta, Math.abs(diff));
+        } else {
+          next[i] = target;
+        }
+      }
+
+      smoothProgressesRef.current = next;
+      setChapterProgresses(next);
+
+      if (maxDelta > 0.0003) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        animating = false;
+      }
     };
 
     const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateChapters);
+      readTargets();
+      if (!animating) {
+        animating = true;
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
-    updateChapters();
+    readTargets();
+    smoothProgressesRef.current = [...targetProgressesRef.current];
+    setChapterProgresses([...smoothProgressesRef.current]);
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -102,116 +133,103 @@ export function ProductGallerySection({
     };
   }, [divisionsData]);
 
-  // Smooth scroll directly to a category chapter using document coordinates
   const scrollToCategory = useCallback((catIdx: number) => {
-    if (catIdx >= VISIBLE_CHAPTER_COUNT) return;
     const el = chapterRefs.current[catIdx];
     if (!el) return;
     const docTop = el.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: docTop + 4, behavior: 'smooth' });
   }, []);
 
-  // Smooth scroll to a specific product slide (0..4) inside a category chapter
-  const scrollToCategorySlide = useCallback((catIdx: number, slideIdx: number) => {
-    if (catIdx >= VISIBLE_CHAPTER_COUNT) return;
-    const el = chapterRefs.current[catIdx];
-    if (!el) return;
-    const vh = window.innerHeight || 900;
-    const span = Math.max(1, el.offsetHeight - vh);
-    const docTop = el.getBoundingClientRect().top + window.scrollY;
-    const clamped = Math.max(0, Math.min(4, slideIdx));
-    const targetProgress = clamped / 4;
-    const targetY =
-      clamped === 0
-        ? docTop + 4
-        : clamped === 4
-        ? docTop + span - 4
-        : docTop + targetProgress * span;
-
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }, []);
+  const scrollToStepInChapter = useCallback(
+    (catIdx: number, stepIdx: number, stepCount: number) => {
+      const el = chapterRefs.current[catIdx];
+      if (!el) return;
+      const vh = window.innerHeight || 900;
+      const span = Math.max(1, el.offsetHeight - vh);
+      const docTop = el.getBoundingClientRect().top + window.scrollY;
+      const targetProgress = stepCount > 1 ? stepIdx / (stepCount - 1) : 0;
+      window.scrollTo({
+        top: docTop + targetProgress * span,
+        behavior: 'smooth',
+      });
+    },
+    []
+  );
 
   return (
     <section
       id="product-gallery"
-      aria-label="Custom Apparel VFX Scroll Categories"
+      aria-label="Shop Menu Sub-Categories Scroll Showcase"
       className="relative z-20 bg-[#090a0d]"
     >
-      {/* Compact Intro Banner introducing the visible Scrollable Divisions */}
+      {/* Intro Banner */}
       <div className="bg-[#0f1012] text-white border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e11d24]">
-              {BRAND_INFO.domain} · Scroll-Driven VFX Catalog
+              {BRAND_INFO.domain} · {MAIN_CATEGORIES.length} Categories · {SUB_CATEGORIES.length} Sub-Categories
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
-              {VISIBLE_CHAPTER_COUNT} DIVISIONS ·{' '}
-              <span className="text-[#e11d24]">{VISIBLE_CHAPTER_COUNT * 5} LOOKS</span>
+              EVERY SUB-CATEGORY{' '}
+              <span className="text-[#e11d24]">IN MOTION</span>
             </h2>
           </div>
           <p className="max-w-md text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            Keep scrolling through each division below: every category transforms with its
-            own 3D VFX scroll stage across 5 signature garments before advancing to the next.
+            Scroll through each division to preview every sub-category in 3D, or hit{' '}
+            <strong className="text-white">Open Full Category</strong> to unlock all{' '}
+            {CATALOG_PRODUCTS.length} styles.
           </p>
         </div>
       </div>
 
-      {/* Sticky Category Menu Bar (Tracks active visible category & allows one-click scroll jump) */}
-      <div className="sticky top-[62px] sm:top-[68px] z-[35] border-y border-white/10 bg-[#0f1012]/95 text-white shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
+      {/* Sticky 5-Category Navigation Bar */}
+      <div className="sticky top-[60px] sm:top-[66px] z-[35] border-y border-white/10 bg-[#0f1012]/95 text-white shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-8">
           {divisionsData.map((div, idx) => {
-            const isHidden = idx >= VISIBLE_CHAPTER_COUNT;
             const active = idx === activeCategoryIdx;
-            const p = chapterProgresses[idx] ?? 0;
-            const slideNum = Math.min(5, Math.max(1, Math.round(p * 4) + 1));
-
             return (
               <button
                 key={div.category.id}
                 type="button"
                 onClick={() => scrollToCategory(idx)}
-                className={`relative shrink-0 overflow-hidden rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                  isHidden ? 'hidden ' : ''
-                }${
+                className={`relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#e11d24] text-white'
                     : 'bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white'
                 }`}
               >
-                <span>
-                  {div.category.indexLabel} · {div.category.name}
-                </span>
-                {active && (
-                  <span className="ml-1.5 text-[10px] text-white/85 tabular-nums">
-                    ({slideNum}/5)
-                  </span>
-                )}
+                {div.category.indexLabel} · {div.category.shortName} ({div.subItems.length})
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => onOpenFullCategory('all', 'all')}
+            className="ml-auto shrink-0 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+          >
+            Browse All {CATALOG_PRODUCTS.length} Products
+          </button>
         </div>
       </div>
 
-      {/* Category VFX Chapters (all 6 kept intact; divisions 03-06 hidden below without deletion) */}
+      {/* 5 Scroll Chapters: 1 Product per Sub-Category + Fitness Virtual Try-On */}
       {divisionsData.map((div, idx) => {
-        const p = chapterProgresses[idx] ?? 0;
-        const floatIndex = p * 4; // 0.0 .. 4.0 across the 5 products
-        const activeIndex = Math.min(4, Math.max(0, Math.round(floatIndex)));
-
+        const totalSteps =
+          div.theme === 'coverflow' ? 5 : div.subItems.length;
         return (
           <CategoryVfxChapter
             key={div.category.id}
             category={div.category}
-            subCategories={div.subCategories}
-            products={div.products}
+            subItems={div.subItems}
+            totalCategoryCount={div.totalCategoryCount}
             theme={div.theme}
-            floatIndex={floatIndex}
-            activeIndex={activeIndex}
-            scrollProgress={p}
+            scrollProgress={chapterProgresses[idx] ?? 0}
             thumbnails={thumbnails}
             selectedColors={selectedColors}
-            hidden={idx >= VISIBLE_CHAPTER_COUNT}
-            onStepSlide={(slideIdx) => scrollToCategorySlide(idx, slideIdx)}
+            onFocusSubIndex={(subIdx) =>
+              scrollToStepInChapter(idx, subIdx, totalSteps)
+            }
+            onOpenFullCategory={onOpenFullCategory}
             onOpenProduct={onOpenProduct}
             onCustomizeProduct={onCustomizeProduct}
             registerRef={(el) => {
