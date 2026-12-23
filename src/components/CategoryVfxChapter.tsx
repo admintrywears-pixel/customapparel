@@ -90,7 +90,7 @@ function JacketsOrbitalStage({
   if (!activeEntry) return null;
 
   return (
-    <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#090a0d] text-white pt-[122px] pb-5 px-5 sm:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#090a0d] text-white pt-[70px] sm:pt-[94px] lg:pt-[118px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
       {/* 3D Perspective Red Grid Floor */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-[-14%] h-[58%] opacity-40"
@@ -104,7 +104,7 @@ function JacketsOrbitalStage({
       />
       {/* Rotating Precision Orbital Ring */}
       <div
-        className="pointer-events-none absolute left-1/2 top-[53%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#e11d24]/30"
+        className="pointer-events-none absolute left-1/2 top-[53%] h-[250px] w-[250px] sm:h-[420px] sm:w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#e11d24]/30"
         style={{
           transform: `translate(-50%, -50%) rotate(${scrollProgress * 140}deg)`,
         }}
@@ -112,18 +112,18 @@ function JacketsOrbitalStage({
       />
 
       {/* Top Architectural Header */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-3.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d24]">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-4 border-b border-white/10 pb-2.5 sm:pb-3.5">
+        <div className="min-w-0">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#e11d24] truncate">
             01 · Outerwear Atelier · {subItems.length} Silhouettes
           </p>
-          <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h3 className="mt-0.5 font-display text-xl sm:text-4xl font-extrabold tracking-tight text-white">
             {category.name}
           </h3>
         </div>
 
-        {/* Sub-category selector segmented strip */}
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-white/[0.06] p-1">
+        {/* Sub-category selector segmented strip (single-line horizontal scroll on mobile) */}
+        <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-white/[0.06] p-1">
           {subItems.map((entry, idx) => {
             const active = idx === activeIdx;
             return (
@@ -166,7 +166,7 @@ function JacketsOrbitalStage({
           <ChevronRight className="h-5 w-5" />
         </button>
 
-        <div className="relative flex h-[360px] sm:h-[420px] w-full items-center justify-center [transform-style:preserve-3d]">
+        <div className="relative flex h-[280px] sm:h-[420px] w-full items-center justify-center [transform-style:preserve-3d]">
           {subItems.map((entry, idx) => {
             const d = idx - floatIndex;
             const absD = Math.abs(d);
@@ -204,7 +204,7 @@ function JacketsOrbitalStage({
                       ? `Open ${entry.product.name}`
                       : `Focus ${entry.subCategory.name}`
                   }
-                  className={`group relative flex h-[285px] sm:h-[330px] w-[245px] sm:w-[285px] flex-col justify-between overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] p-3.5 text-left transition-shadow duration-300 cursor-pointer [backface-visibility:hidden] focus:outline-none ${
+                  className={`group relative flex h-[250px] sm:h-[330px] w-[210px] sm:w-[285px] flex-col justify-between overflow-hidden rounded-2xl border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] p-3 sm:p-3.5 text-left transition-shadow duration-300 cursor-pointer [backface-visibility:hidden] focus:outline-none ${
                     isCentered
                       ? 'border-white/70 shadow-[0_32px_75px_rgba(0,0,0,0.78),0_0_48px_rgba(225,29,36,0.28)]'
                       : 'border-white/20 shadow-[0_22px_50px_rgba(0,0,0,0.62)]'
@@ -250,33 +250,33 @@ function JacketsOrbitalStage({
       </div>
 
       {/* Bottom Clean Spec & Action Bar */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
-        <div className="flex items-center gap-3 text-xs text-zinc-400">
-          <span className="font-mono font-bold text-white tabular-nums">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-t border-white/10 pt-2.5 sm:pt-3.5">
+        <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-zinc-400 min-w-0">
+          <span className="font-mono font-bold text-white tabular-nums shrink-0">
             {String(activeIdx + 1).padStart(2, '0')} / {String(subItems.length).padStart(2, '0')}
           </span>
           <span aria-hidden="true">·</span>
-          <span className="text-zinc-200 font-semibold">{activeEntry.product.fabricSpec}</span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
-          <span className="font-bold text-white tabular-nums">
+          <span className="text-zinc-200 font-semibold truncate">{activeEntry.product.fabricSpec}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-bold text-white tabular-nums shrink-0">
             {formatUnitPrice(activeEntry.product.price)}
           </span>
           <span aria-hidden="true" className="hidden sm:inline">·</span>
           <span className="hidden sm:inline">{activeEntry.product.moq}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => onOpenProduct(activeEntry.product)}
-            className="rounded-lg border border-white/25 px-3.5 py-2 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+            className="rounded-lg border border-white/25 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Open Product
+            Open
           </button>
           <button
             type="button"
             onClick={() => onCustomizeProduct(activeEntry.product)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-white/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
             <span>Customize</span>
@@ -284,10 +284,10 @@ function JacketsOrbitalStage({
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, 'all')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#e11d24] px-4 py-2 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg bg-[#e11d24] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#c0141b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Open Full Category ({totalCategoryCount})</span>
+            <span>All ({totalCategoryCount})</span>
           </button>
         </div>
       </div>
@@ -318,23 +318,24 @@ function CasualLookbookStage({
   if (!activeEntry) return null;
 
   return (
-    <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#f2f0ec] text-[#0f1012] pt-[122px] pb-5 px-5 sm:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f2f0ec] text-[#0f1012] pt-[70px] sm:pt-[94px] lg:pt-[118px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
       {/* Top Editorial Header */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-end justify-between gap-4 border-b border-black/10 pb-3">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d24]">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-end justify-between gap-2 sm:gap-4 border-b border-black/10 pb-2.5 sm:pb-3">
+        <div className="min-w-0">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#e11d24] truncate">
             02 · Everyday Essentials · {subItems.length} Categories
           </p>
-          <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h3 className="mt-0.5 font-display text-xl sm:text-4xl font-extrabold tracking-tight">
             {category.name}
           </h3>
         </div>
         <button
           type="button"
           onClick={() => onOpenFullCategory(category.id, 'all')}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f1012] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0f1012] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#e11d24] transition-colors whitespace-nowrap cursor-pointer"
         >
-          <span>Open Full Category ({totalCategoryCount})</span>
+          <span className="sm:hidden">All ({totalCategoryCount})</span>
+          <span className="hidden sm:inline">Open Full Category ({totalCategoryCount})</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -376,13 +377,13 @@ function CasualLookbookStage({
         </div>
 
         {/* LEFT COLUMN (8 cols): Kinetic Archway Lookbook Wave (Scrolls Left -> Right) */}
-        <div className="relative lg:col-span-8 lg:order-1 flex h-[360px] sm:h-[430px] items-center justify-center overflow-hidden">
+        <div className="relative lg:col-span-8 lg:order-1 flex h-[285px] sm:h-[430px] items-center justify-center overflow-hidden">
           <button
             type="button"
             onClick={() => onFocusSubIndex(Math.max(0, activeIdx - 1))}
             disabled={activeIdx === 0}
             aria-label="Previous casual category"
-            className="lg:hidden absolute left-1 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white/90 text-[#0f1012] disabled:opacity-30 cursor-pointer"
+            className="lg:hidden absolute left-0.5 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white/92 text-[#0f1012] disabled:opacity-30 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -391,7 +392,7 @@ function CasualLookbookStage({
             onClick={() => onFocusSubIndex(Math.min(maxIdx, activeIdx + 1))}
             disabled={activeIdx === maxIdx}
             aria-label="Next casual category"
-            className="lg:hidden absolute right-1 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white/90 text-[#0f1012] disabled:opacity-30 cursor-pointer"
+            className="lg:hidden absolute right-0.5 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white/92 text-[#0f1012] disabled:opacity-30 cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -431,7 +432,7 @@ function CasualLookbookStage({
                   onClick={() =>
                     isCentered ? onOpenProduct(entry.product) : onFocusSubIndex(idx)
                   }
-                  className={`group relative flex h-[285px] sm:h-[325px] w-[235px] sm:w-[270px] flex-col items-center justify-between overflow-hidden border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] p-5 transition-shadow cursor-pointer ${frameShape} ${
+                  className={`group relative flex h-[250px] sm:h-[325px] w-[205px] sm:w-[270px] flex-col items-center justify-between overflow-hidden border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] p-3.5 sm:p-5 transition-shadow cursor-pointer ${frameShape} ${
                     isCentered
                       ? 'border-[#0f1012]/30 shadow-[0_28px_60px_rgba(15,16,18,0.18)]'
                       : 'border-black/10 shadow-md'
@@ -467,25 +468,25 @@ function CasualLookbookStage({
       </div>
 
       {/* Bottom Controls for Active Casual Item */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3">
-        <div className="flex items-center gap-2 text-xs text-zinc-600">
-          <span className="font-bold text-[#0f1012]">{activeEntry.subCategory.name}</span>
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-t border-black/10 pt-2.5 sm:pt-3">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs text-zinc-600 min-w-0">
+          <span className="font-bold text-[#0f1012] shrink-0">{activeEntry.subCategory.name}</span>
           <span aria-hidden="true">·</span>
-          <span>{activeEntry.product.fabricSpec}</span>
+          <span className="truncate">{activeEntry.product.fabricSpec}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => onOpenProduct(activeEntry.product)}
-            className="rounded-lg border border-black/20 bg-white px-3.5 py-2 text-xs font-bold text-[#0f1012] hover:bg-[#0f1012] hover:text-white transition-colors cursor-pointer"
+            className="rounded-lg border border-black/20 bg-white px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-[#0f1012] hover:bg-[#0f1012] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Open Product
+            Open
           </button>
           <button
             type="button"
             onClick={() => onCustomizeProduct(activeEntry.product)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f1012] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f1012] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#e11d24] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Paintbrush className="h-3.5 w-3.5" />
             <span>Customize</span>
@@ -493,7 +494,7 @@ function CasualLookbookStage({
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, activeEntry.subCategory.id)}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#e11d24] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+            className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1 rounded-lg bg-[#e11d24] px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#c0141b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Browse {activeEntry.subCategory.name}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -624,27 +625,27 @@ function FitnessMonolithStage({
   );
 
   return (
-    <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#111215] text-white pt-[118px] pb-4 px-5 sm:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#111215] text-white pt-[70px] sm:pt-[92px] lg:pt-[114px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
       {/* Header */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-2.5">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d24]">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-3 border-b border-white/10 pb-2 sm:pb-2.5">
+        <div className="min-w-0">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#e11d24] truncate">
             03 · Scroll Try-On · {FITNESS_TRYON_SETS.length} Gym &amp; Fitness Outfits
           </p>
-          <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h3 className="mt-0.5 font-display text-xl sm:text-4xl font-extrabold tracking-tight">
             {category.name}
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-white/[0.06] p-1">
+        <div className="flex w-full sm:w-auto items-center gap-2 min-w-0">
+          <div className="flex flex-1 sm:flex-initial flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-white/[0.06] p-1">
             {FITNESS_TRYON_SETS.map((setItem, idx) => (
               <button
                 key={setItem.id}
                 type="button"
                 title={setItem.label}
                 onClick={() => onFocusSubIndex(idx)}
-                className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer tabular-nums ${
+                className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors shrink-0 cursor-pointer tabular-nums ${
                   activeIdx === idx
                     ? 'bg-[#e11d24] text-white'
                     : 'text-zinc-300 hover:bg-white/10 hover:text-white'
@@ -657,21 +658,22 @@ function FitnessMonolithStage({
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, 'all')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#e11d24] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#e11d24] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#c0141b] transition-colors whitespace-nowrap cursor-pointer"
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Open Full Category ({totalCategoryCount})</span>
+            <span className="sm:hidden">({totalCategoryCount})</span>
+            <span className="hidden sm:inline">Open Full Category ({totalCategoryCount})</span>
           </button>
         </div>
       </div>
 
       {/* Main 3-Column Try-On Arena */}
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 py-2 lg:grid-cols-12 min-h-0 items-center">
+      <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 sm:gap-5 py-2 lg:grid-cols-12 min-h-0 items-center">
         {/* Left: 5 Sports Bras */}
         {renderGarmentList(bras, '5 Sports Bras', 'sports-bras')}
 
         {/* Center: Standing Athletic Woman Model (Changes Bra & Legging as you scroll!) */}
-        <div className="relative lg:col-span-4 flex h-full min-h-[290px] max-h-[540px] flex-col items-center justify-center">
+        <div className="relative lg:col-span-4 flex h-full min-h-[210px] max-h-[540px] flex-col items-center justify-center">
           {/* Warm Studio Spotlight Halo behind Standing Model */}
           <div
             className="pointer-events-none absolute top-1/2 left-1/2 h-[330px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e11d24]/20 blur-[85px]"
@@ -863,7 +865,7 @@ function SportswearStadiumStage({
     activeSubKits.find((p) => p.id === activeKitOverrideId) ?? activeEntry.product;
 
   return (
-    <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#06070a] text-white pt-[118px] pb-4 px-5 sm:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#06070a] text-white pt-[70px] sm:pt-[92px] lg:pt-[114px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
       {/* FULL-BLEED SPORT-SPECIFIC ARENA PHOTOGRAPH LAYERS (Diagonal Shutter Wipe on Scroll!) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {subItems.map((entry, idx) => {
@@ -931,18 +933,18 @@ function SportswearStadiumStage({
       </div>
 
       {/* Top Match-Day Broadcast Channel Bar */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-3">
-        <div className="flex items-center gap-3">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-b border-white/20 pb-2 sm:pb-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <span
-            className="inline-block h-6 w-1.5 -skew-x-12"
+            className="inline-block h-5 sm:h-6 w-1.5 -skew-x-12 shrink-0"
             style={{ backgroundColor: activeArena.accent }}
           />
-          <div>
-            <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-300">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-zinc-300 truncate">
               04 · Match-Day Broadcast · {category.name}
             </p>
             <p
-              className="font-mono text-[11px] font-bold uppercase tracking-[0.16em]"
+              className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] truncate"
               style={{ color: activeArena.accent }}
             >
               {activeArena.venue}
@@ -950,8 +952,8 @@ function SportswearStadiumStage({
           </div>
         </div>
 
-        {/* Angular Sport Channel Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Angular Sport Channel Tabs (single-line horizontal scroll on mobile) */}
+        <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1">
           {subItems.map((entry, idx) => {
             const arena = SPORT_ARENA_MAP[entry.subCategory.id] ?? DEFAULT_ARENA;
             const isActive = idx === activeIdx;
@@ -960,7 +962,7 @@ function SportswearStadiumStage({
                 key={entry.subCategory.id}
                 type="button"
                 onClick={() => onFocusSubIndex(idx)}
-                className={`relative px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer -skew-x-12 border ${
+                className={`relative shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer -skew-x-12 border ${
                   isActive
                     ? 'border-white bg-white text-[#090a0d] shadow-lg'
                     : 'border-white/20 bg-black/50 text-zinc-200 hover:bg-black/75 hover:border-white/45'
@@ -980,10 +982,10 @@ function SportswearStadiumStage({
       </div>
 
       {/* Main Asymmetric Broadcast Arena Workspace */}
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 py-3 lg:grid-cols-12 min-h-0 items-center">
+      <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-2.5 sm:gap-6 py-2 sm:py-3 lg:grid-cols-12 min-h-0 items-center content-center">
         {/* Giant Rising Jersey Number Watermark Behind Text */}
         <div
-          className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 font-display text-[210px] sm:text-[290px] font-black italic leading-none text-white/[0.06] select-none will-change-transform"
+          className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 font-display text-[130px] sm:text-[290px] font-black italic leading-none text-white/[0.06] select-none will-change-transform"
           style={{
             transform: `translate3d(${(floatIndex - activeIdx) * -60}px, -50%, 0)`,
           }}
@@ -993,9 +995,9 @@ function SportswearStadiumStage({
         </div>
 
         {/* LEFT (7 cols): Bold Sports Broadcast Scoreboard & Live Alternate Kit Picker */}
-        <div className="relative z-10 lg:col-span-7 flex flex-col justify-center gap-4">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.22em]">
+        <div className="relative z-10 order-2 lg:order-1 lg:col-span-7 flex flex-col justify-center gap-2 sm:gap-4 min-w-0">
+          <div className="flex flex-col gap-0.5 sm:gap-1.5">
+            <div className="flex items-center gap-2 sm:gap-3 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em]">
               <span style={{ color: activeArena.accent }}>
                 {activeArena.leagueTag}
               </span>
@@ -1005,38 +1007,38 @@ function SportswearStadiumStage({
               </span>
             </div>
 
-            <h3 className="font-display text-4xl sm:text-6xl font-black uppercase italic leading-[0.94] tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
+            <h3 className="font-display text-2xl sm:text-5xl lg:text-6xl font-black uppercase italic leading-[0.94] tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
               {activeEntry.subCategory.name}
             </h3>
 
-            <p className="mt-1 max-w-xl text-sm sm:text-base font-medium text-zinc-200">
+            <p className="hidden sm:block mt-1 max-w-xl text-sm sm:text-base font-medium text-zinc-200">
               {activeArena.headlineNote}
             </p>
           </div>
 
           {/* Hairline-Ruled Pro Telemetry / Spec Strip */}
           <div className="grid max-w-xl grid-cols-3 divide-x divide-white/20 border-y border-white/20 bg-black/45 backdrop-blur-sm">
-            <div className="px-3.5 py-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-                Fit Profile
+            <div className="px-2 py-1.5 sm:px-3.5 sm:py-2.5 min-w-0">
+              <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] text-zinc-400">
+                Fit
               </p>
-              <p className="mt-0.5 font-display text-xs sm:text-sm font-extrabold text-white">
+              <p className="mt-0.5 truncate font-display text-[11px] sm:text-sm font-extrabold text-white">
                 {activeProduct.fit}
               </p>
             </div>
-            <div className="px-3.5 py-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-                Fabric Spec
+            <div className="px-2 py-1.5 sm:px-3.5 sm:py-2.5 min-w-0">
+              <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] text-zinc-400">
+                Fabric
               </p>
-              <p className="mt-0.5 truncate font-display text-xs sm:text-sm font-extrabold text-zinc-100">
+              <p className="mt-0.5 truncate font-display text-[11px] sm:text-sm font-extrabold text-zinc-100">
                 {activeProduct.fabricSpec}
               </p>
             </div>
-            <div className="px-3.5 py-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-                Rate &amp; Minimum
+            <div className="px-2 py-1.5 sm:px-3.5 sm:py-2.5 min-w-0">
+              <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] text-zinc-400">
+                Rate
               </p>
-              <p className="mt-0.5 font-display text-xs sm:text-sm font-extrabold text-zinc-100 tabular-nums">
+              <p className="mt-0.5 truncate font-display text-[11px] sm:text-sm font-extrabold text-zinc-100 tabular-nums">
                 {formatUnitPrice(activeProduct.price)} · {activeProduct.moq}
               </p>
             </div>
@@ -1044,11 +1046,11 @@ function SportswearStadiumStage({
 
           {/* Alternate Jerseys Selector Inside This Sport's Arena */}
           {activeSubKits.length > 1 && (
-            <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
+            <div className="flex flex-col gap-1 sm:gap-1.5">
+              <span className="hidden sm:inline font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
                 Switch Kit In This Sport
               </span>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
                 {activeSubKits.map((kit) => {
                   const isSel = kit.id === activeProduct.id;
                   const kitThumb = getThumbForProduct(kit, thumbnails, selectedColors).src;
@@ -1065,11 +1067,11 @@ function SportswearStadiumStage({
                       style={{
                         borderColor: isSel ? activeArena.accent : 'rgba(255,255,255,0.2)',
                       }}
-                      className={`group flex items-center gap-2 border-2 bg-black/55 pr-3 pl-1.5 py-1 backdrop-blur-sm transition-all cursor-pointer ${
-                        isSel ? 'scale-[1.03] bg-black/80' : 'opacity-80 hover:opacity-100'
+                      className={`group flex shrink-0 items-center gap-1.5 sm:gap-2 border-2 bg-black/55 pr-2 sm:pr-3 pl-1 sm:pl-1.5 py-0.5 sm:py-1 backdrop-blur-sm transition-all cursor-pointer ${
+                        isSel ? 'scale-[1.02] bg-black/80' : 'opacity-80 hover:opacity-100'
                       }`}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center bg-[#f4f2ec] p-1">
+                      <span className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center bg-[#f4f2ec] p-0.5 sm:p-1">
                         <img
                           src={kitThumb}
                           alt={kit.name}
@@ -1078,10 +1080,10 @@ function SportswearStadiumStage({
                         />
                       </span>
                       <span className="text-left">
-                        <span className="block max-w-[120px] truncate text-[11px] font-bold text-white">
+                        <span className="block max-w-[92px] sm:max-w-[120px] truncate text-[10px] sm:text-[11px] font-bold text-white">
                           {kit.name.split(' ').slice(0, 2).join(' ')}
                         </span>
-                        <span className="block font-mono text-[10px] text-zinc-300">
+                        <span className="hidden sm:block font-mono text-[10px] text-zinc-300">
                           {kit.fit}
                         </span>
                       </span>
@@ -1093,23 +1095,23 @@ function SportswearStadiumStage({
           )}
 
           {/* Action Row */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5 sm:pt-1">
             <button
               type="button"
               onClick={() => onOpenProduct(activeProduct)}
-              className="-skew-x-12 border border-white/60 bg-black/45 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-sm hover:bg-white hover:text-[#090a0d] transition-colors cursor-pointer"
+              className="-skew-x-12 border border-white/60 bg-black/45 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-sm hover:bg-white hover:text-[#090a0d] transition-colors cursor-pointer"
             >
-              <span className="inline-block skew-x-12">Open Kit Specs</span>
+              <span className="inline-block skew-x-12">Specs</span>
             </button>
             <button
               type="button"
               onClick={() => onCustomizeProduct(activeProduct)}
               style={{ backgroundColor: activeArena.accent }}
-              className="-skew-x-12 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#090a0d] hover:brightness-110 transition-all cursor-pointer"
+              className="-skew-x-12 px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-[#090a0d] hover:brightness-110 transition-all cursor-pointer"
             >
               <span className="inline-flex items-center gap-1.5 skew-x-12">
                 <Paintbrush className="h-3.5 w-3.5" />
-                Add Team Logo
+                Add Logo
               </span>
             </button>
             <button
@@ -1117,7 +1119,7 @@ function SportswearStadiumStage({
               onClick={() =>
                 onOpenFullCategory(category.id, activeEntry.subCategory.id)
               }
-              className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold uppercase tracking-wider text-white underline underline-offset-4 hover:text-zinc-200 cursor-pointer"
+              className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white underline underline-offset-4 hover:text-zinc-200 cursor-pointer"
             >
               <span>All {totalCategoryCount} Kits</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -1126,7 +1128,7 @@ function SportswearStadiumStage({
         </div>
 
         {/* RIGHT (5 cols): Sharp Chamfered-Corner Metallic Locker Showcase Box (Vertical Tunnel Drop!) */}
-        <div className="relative z-10 lg:col-span-5 flex h-[320px] sm:h-[430px] items-center justify-center">
+        <div className="relative z-10 order-1 lg:order-2 lg:col-span-5 flex h-[210px] sm:h-[340px] lg:h-[430px] items-center justify-center">
           {/* Sport-Tinted Ambient Halo Behind Locker Box */}
           <div
             className="pointer-events-none absolute inset-6 blur-[65px] transition-colors duration-300"
@@ -1338,7 +1340,7 @@ function ReadyToShipDraftingStage({
     return (
       <div
         style={{ transform: `translate3d(0, ${scissorY}px, 0)` }}
-        className={`relative flex flex-col justify-between border bg-white p-4 sm:p-5 ${
+        className={`relative flex flex-col justify-between border bg-white p-3 sm:p-5 ${
           isActive
             ? 'border-[#0f1012] shadow-[0_24px_56px_rgba(15,16,18,0.14)]'
             : 'border-black/15 shadow-[0_12px_28px_rgba(15,16,18,0.08)]'
@@ -1370,7 +1372,7 @@ function ReadyToShipDraftingStage({
         <button
           type="button"
           onClick={() => onOpenProduct(featuredProduct)}
-          className="group relative my-2.5 flex h-[155px] sm:h-[205px] lg:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_68%,#e7e3da_100%)] p-3 cursor-pointer focus:outline-none"
+          className="group relative my-2 flex h-[150px] sm:h-[205px] lg:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_68%,#e7e3da_100%)] p-2.5 sm:p-3 cursor-pointer focus:outline-none"
           aria-label={`Open ${featuredProduct.name}`}
         >
           <img
@@ -1450,7 +1452,7 @@ function ReadyToShipDraftingStage({
 
   return (
     <div
-      className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[82px] sm:pt-[92px] pb-4 px-5 sm:px-10"
+      className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[70px] sm:pt-[90px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10"
       style={{
         backgroundImage:
           'linear-gradient(to right, rgba(15,16,18,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,16,18,0.045) 1px, transparent 1px)',
@@ -1458,16 +1460,16 @@ function ReadyToShipDraftingStage({
       }}
     >
       {/* Header with Wave 01 / 02 / 03 Selector */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3 border-b border-black/15 pb-2.5">
-        <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#e11d24]">
-            05 · Fast-Dispatch Blank Stock · 6 Featured Blanks · Zero Minimum Order
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-3 border-b border-black/15 pb-2 sm:pb-2.5">
+        <div className="min-w-0">
+          <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24] truncate">
+            05 · Fast-Dispatch Blank Stock · Zero MOQ
           </p>
-          <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h3 className="mt-0.5 font-display text-xl sm:text-4xl font-extrabold tracking-tight truncate">
             {category.name}
           </h3>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2">
           <div className="flex items-center gap-0.5 rounded-lg border border-black/15 bg-white p-0.5">
             {waves.map((w, idx) => (
               <button
@@ -1487,10 +1489,11 @@ function ReadyToShipDraftingStage({
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, 'all')}
-            className="inline-flex items-center gap-1.5 bg-[#0f1012] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-[#0f1012] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Open Full Category ({totalCategoryCount})</span>
+            <span className="sm:hidden">All ({totalCategoryCount})</span>
+            <span className="hidden sm:inline">Open Full Category ({totalCategoryCount})</span>
           </button>
         </div>
       </div>
@@ -1543,11 +1546,12 @@ function ReadyToShipDraftingStage({
       </div>
 
       {/* Bottom Summary & Scroll Indicator */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/15 pt-2.5 text-xs text-zinc-600">
-        <span>
-          Scroll down to reveal more ready-to-ship blanks · click <strong className="text-[#0f1012]">Add Logo</strong> to customize.
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 border-t border-black/15 pt-2 sm:pt-2.5 text-[11px] sm:text-xs text-zinc-600">
+        <span className="truncate">
+          <span className="sm:hidden">Scroll for more · tap <strong className="text-[#0f1012]">Add Logo</strong></span>
+          <span className="hidden sm:inline">Scroll down to reveal more ready-to-ship blanks · click <strong className="text-[#0f1012]">Add Logo</strong> to customize.</span>
         </span>
-        <span className="font-mono font-bold text-[#0f1012] tabular-nums whitespace-nowrap">
+        <span className="font-mono font-bold text-[#0f1012] tabular-nums whitespace-nowrap shrink-0">
           Pair 0{activeWaveIdx + 1} / 0{waves.length}
         </span>
       </div>

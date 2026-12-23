@@ -488,7 +488,7 @@ export function AboutUsPage({
         aria-label="About Custom Apparel hero"
         className="relative h-[165vh] w-full bg-[#0d0e11]"
       >
-        <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-[84px] sm:pt-[96px] pb-8 sm:pb-12 px-5 sm:px-10">
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden pt-[72px] sm:pt-[96px] pb-5 sm:pb-12 px-4 sm:px-10">
           {/* Parallax Real Factory Background */}
           <div
             className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -516,43 +516,43 @@ export function AboutUsPage({
           </div>
 
           {/* Top Quiet Breadcrumb & Back Link */}
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 sm:gap-4">
             <button
               type="button"
               onClick={onGoHome}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1em] uppercase text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.1em] uppercase text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Home</span>
             </button>
-            <p className="text-xs font-medium tracking-[0.14em] text-zinc-300">
-              Sialkot, Pakistan · Herndon, USA · Cepoy, France
+            <p className="text-[10px] sm:text-xs font-medium tracking-[0.08em] sm:tracking-[0.14em] text-zinc-300 truncate">
+              Pakistan · USA · France
             </p>
           </div>
 
           {/* Center Kinetic Wordmark + Headline */}
           <div
-            className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start gap-5 will-change-transform"
+            className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start gap-3 sm:gap-5 will-change-transform"
             style={{ transform: `translate3d(0, ${heroTextY}px, 0)` }}
           >
             <div className="w-full overflow-hidden">
               <p
-                className="font-display text-[clamp(3.2rem,10vw,8.6rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-white/95 will-change-transform"
+                className="font-display text-[clamp(2.4rem,10.5vw,8.6rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-white/95 will-change-transform"
                 style={{ transform: `translate3d(${heroWordX}px, 0, 0)` }}
               >
                 OUR JOURNEY
               </p>
               <p
-                className="font-display text-[clamp(2rem,5.5vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] text-[#e11d24] will-change-transform"
+                className="font-display text-[clamp(1.65rem,6vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.02em] text-[#e11d24] will-change-transform"
                 style={{ transform: `translate3d(${heroWordX2}px, 0, 0)` }}
               >
                 CUSTOM APPAREL
               </p>
             </div>
 
-            <div className="max-w-2xl space-y-4">
+            <div className="max-w-2xl space-y-2.5 sm:space-y-4">
               <h1
-                className="font-display text-[clamp(1.6rem,3vw,2.5rem)] font-extrabold leading-tight text-white"
+                className="font-display text-[clamp(1.25rem,3vw,2.5rem)] font-extrabold leading-tight text-white"
                 style={{ textWrap: 'balance' }}
               >
                 Legacy of Quality and Excellence in Custom Clothing Manufacturing
@@ -687,25 +687,25 @@ export function AboutUsPage({
         aria-label="In-house embroidery, screen-printing, and digital services"
         className="relative h-[250vh] w-full bg-[#0d0e11] text-white"
       >
-        <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-[84px] sm:pt-[94px] pb-6 px-5 sm:px-10">
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden pt-[72px] sm:pt-[94px] pb-3 sm:pb-6 px-4 sm:px-10">
           {/* Header & Step Controls */}
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-4 border-b border-white/12 pb-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
+          <div className="mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-4 border-b border-white/12 pb-2 sm:pb-3">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24] truncate">
                 02. In-House Manufacturing Craft
               </p>
-              <h2 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-                Embroidery, Screen-Printing &amp; Digital Production
+              <h2 className="mt-0.5 sm:mt-1 font-display text-lg sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white truncate">
+                Embroidery, Printing &amp; Digital
               </h2>
             </div>
 
-            <div className="flex items-center gap-1 rounded-lg bg-white/10 p-1">
+            <div className="flex w-full sm:w-auto flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-white/10 p-1">
               {PILLAR_SLIDES.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => scrollToPillar(idx)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-md px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     idx === activePillarIdx
                       ? 'bg-[#e11d24] text-white'
                       : 'text-zinc-300 hover:bg-white/10 hover:text-white'
@@ -718,9 +718,9 @@ export function AboutUsPage({
           </div>
 
           {/* Main Split Stage: Crossfading Full-Bleed Craft Photo + Editorial Copy */}
-          <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 py-4 lg:grid-cols-12 min-h-0">
-            {/* Left Photo Frame (dead-center smooth crossfade, zero seam) */}
-            <div className="relative lg:col-span-6 h-[270px] sm:h-[380px] lg:h-[460px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[#16181d] shadow-[0_30px_70px_rgba(0,0,0,0.45)]">
+          <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center content-center gap-3 sm:gap-8 py-2 sm:py-4 lg:grid-cols-12 min-h-0">
+            {/* Left Photo Frame */}
+            <div className="relative lg:col-span-6 h-[175px] sm:h-[360px] lg:h-[460px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[#16181d] shadow-[0_30px_70px_rgba(0,0,0,0.45)]">
               {PILLAR_SLIDES.map((slide, idx) => {
                 const isActive = idx === activePillarIdx;
                 return (
@@ -745,29 +745,29 @@ export function AboutUsPage({
             </div>
 
             {/* Right Active Capability Details */}
-            <div className="lg:col-span-6 flex flex-col justify-center gap-5">
-              <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
+            <div className="lg:col-span-6 flex flex-col justify-center gap-2.5 sm:gap-5">
+              <div className="space-y-1.5 sm:space-y-3">
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24]">
                   {activePillar.index} · {activePillar.kicker}
                 </p>
                 <h3
-                  className="font-display text-2xl sm:text-4xl font-extrabold text-white"
+                  className="font-display text-lg sm:text-3xl lg:text-4xl font-extrabold text-white"
                   style={{ textWrap: 'balance' }}
                 >
                   {activePillar.title}
                 </h3>
-                <p className="text-sm sm:text-base leading-relaxed text-zinc-300 max-w-[60ch]">
+                <p className="text-xs sm:text-base leading-relaxed text-zinc-300 max-w-[60ch] line-clamp-3 sm:line-clamp-none">
                   {activePillar.body}
                 </p>
               </div>
 
-              <ul className="space-y-2.5 border-t border-white/12 pt-5">
+              <ul className="space-y-1.5 sm:space-y-2.5 border-t border-white/12 pt-2.5 sm:pt-5">
                 {activePillar.highlights.map((h, i) => (
                   <li
                     key={h}
-                    className="flex items-center gap-3 text-sm font-medium text-zinc-100"
+                    className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-medium text-zinc-100"
                   >
-                    <span className="font-mono text-xs font-bold text-[#e11d24] tabular-nums">
+                    <span className="font-mono text-[10px] sm:text-xs font-bold text-[#e11d24] tabular-nums">
                       0{i + 1}
                     </span>
                     <span>{h}</span>
@@ -775,7 +775,7 @@ export function AboutUsPage({
                 ))}
               </ul>
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-zinc-400">
+              <div className="hidden sm:flex flex-wrap items-center gap-2 pt-2 text-xs text-zinc-400">
                 <span>Workflow:</span>
                 {MANUFACTURING_PROCESS_BANNER.steps.slice(0, 4).map((step, i) => (
                   <span key={step} className="inline-flex items-center gap-2">
@@ -788,12 +788,13 @@ export function AboutUsPage({
           </div>
 
           {/* Bottom Progress Strip */}
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-t border-white/12 pt-3 text-xs text-zinc-400">
-            <span className="font-mono tabular-nums font-semibold text-white">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 border-t border-white/12 pt-2 sm:pt-3 text-[11px] sm:text-xs text-zinc-400">
+            <span className="font-mono tabular-nums font-semibold text-white shrink-0">
               {activePillar.index} / 0{PILLAR_SLIDES.length}
             </span>
-            <span>
-              At Custom Apparel, we combine experience, innovation, and craftsmanship to bring your brand to life.
+            <span className="truncate">
+              <span className="sm:hidden">Scroll to explore craft stages</span>
+              <span className="hidden sm:inline">At Custom Apparel, we combine experience, innovation, and craftsmanship to bring your brand to life.</span>
             </span>
           </div>
         </div>

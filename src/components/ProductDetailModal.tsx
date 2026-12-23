@@ -107,14 +107,14 @@ export function ProductDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
       onClick={onClose}
     >
       <div
-        className="relative grid w-full max-w-5xl overflow-hidden rounded-2xl border border-[#0f1012]/15 bg-white shadow-[0_28px_80px_rgba(15,16,18,0.35)] md:grid-cols-12 max-h-[92vh] overflow-y-auto"
+        className="relative grid w-full max-w-5xl overflow-hidden rounded-2xl border border-[#0f1012]/15 bg-white shadow-[0_28px_80px_rgba(15,16,18,0.35)] md:grid-cols-12 max-h-[94dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -122,14 +122,14 @@ export function ProductDetailModal({
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#0f1012]/10 bg-white text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
+          className="absolute right-3 top-3 sm:right-4 sm:top-4 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#0f1012]/10 bg-white text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* Left: Branded Studio Garment Cutout Stage */}
-        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-6 sm:p-8 md:col-span-5">
-          <div className="flex w-full items-center justify-between">
+        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-4 sm:p-8 md:col-span-5">
+          <div className="flex w-full items-center justify-between pr-9 sm:pr-0">
             <img
               src={BRAND_INFO.logoUrl}
               alt={BRAND_INFO.name}
@@ -141,7 +141,7 @@ export function ProductDetailModal({
             </span>
           </div>
 
-          <div className="my-6 flex h-[260px] sm:h-[330px] w-full items-center justify-center">
+          <div className="my-3 sm:my-6 flex h-[195px] sm:h-[330px] w-full items-center justify-center">
             {cutoutUrl ? (
               <img
                 src={cutoutUrl}
@@ -176,7 +176,7 @@ export function ProductDetailModal({
         </div>
 
         {/* Right: Pricing, Volume Tier Table, Sizes, Branding Method & Bag CTA */}
-        <div className="flex flex-col justify-between p-6 sm:p-7 md:col-span-7 space-y-4">
+        <div className="flex flex-col justify-between p-4 sm:p-7 md:col-span-7 space-y-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
               {BRAND_INFO.name} Manufacturing
@@ -326,7 +326,7 @@ export function ProductDetailModal({
               <span className="text-xs font-semibold text-[#0f1012]">
                 Custom Logo Branding Method
               </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
+              <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
                 {BRANDING_METHODS.map((method) => {
                   const active = brandingMethod === method;
                   return (
@@ -360,7 +360,7 @@ export function ProductDetailModal({
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
               <div className="flex items-center rounded-full border border-zinc-300 bg-white">
                 <button
                   type="button"

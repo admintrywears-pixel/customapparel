@@ -796,27 +796,29 @@ export function ProductCustomizerModal({
       onClick={onClose}
     >
       <div
-        className="flex h-[94vh] w-full max-w-[1380px] flex-col overflow-hidden rounded-2xl border border-[#0f1012]/25 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.48)]"
+        className="flex h-[96dvh] md:h-[94vh] w-full max-w-[1380px] flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-[#0f1012]/25 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.48)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* TOP BLACK TOOLBAR (Matches customiseapparels.biz customizer bar) */}
-        <header className="flex flex-wrap items-center justify-between gap-2 bg-[#0f1012] px-3 py-2.5 text-white sm:px-5">
+        <header className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-[#0f1012] px-2.5 py-2 text-white sm:px-5 sm:py-2.5">
           {/* Left: Download, Print, Preview */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2">
             <button
               type="button"
               onClick={handleDownloadPng}
               disabled={exporting}
-              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap cursor-pointer disabled:opacity-50"
+              aria-label="Download PNG"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 sm:px-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Download</span>
+              <span className="hidden sm:inline">Download</span>
             </button>
             <button
               type="button"
               onClick={handlePrintSheet}
               disabled={exporting}
-              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap cursor-pointer disabled:opacity-50"
+              aria-label="Print sheet"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 sm:px-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/10 hover:text-white whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
               <Printer className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Print</span>
@@ -827,32 +829,32 @@ export function ProductCustomizerModal({
                 setPreviewMode((p) => !p);
                 setSelectedLayerId(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-md px-2 py-1.5 sm:px-2.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 previewMode
                   ? 'bg-[#e11d24] text-white'
                   : 'text-zinc-200 hover:bg-white/10 hover:text-white'
               }`}
             >
               <Eye className="h-3.5 w-3.5" />
-              <span>{previewMode ? 'Edit Mode' : 'Preview'}</span>
+              <span>{previewMode ? 'Edit' : 'Preview'}</span>
             </button>
           </div>
 
           {/* Center: Product Name + Undo / Redo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden lg:inline text-xs font-bold text-zinc-300 truncate max-w-[240px]">
               {product.name}
             </span>
-            <div className="flex items-center gap-1 border-l border-white/15 pl-3">
+            <div className="flex items-center gap-0.5 sm:gap-1 border-l border-white/15 pl-2 sm:pl-3">
               <button
                 type="button"
                 onClick={handleUndo}
                 disabled={historyPast.length === 0}
                 aria-label="Undo"
                 title="Undo"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-35 cursor-pointer"
+                className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-35 cursor-pointer"
               >
-                <Undo2 className="h-4 w-4" />
+                <Undo2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
               <button
                 type="button"
@@ -860,27 +862,27 @@ export function ProductCustomizerModal({
                 disabled={historyFuture.length === 0}
                 aria-label="Redo"
                 title="Redo"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-35 cursor-pointer"
+                className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-35 cursor-pointer"
               >
-                <Redo2 className="h-4 w-4" />
+                <Redo2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             </div>
           </div>
 
           {/* Right: Zoom Controls + Close */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.15).toFixed(2))))}
               aria-label="Zoom out"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
             >
-              <ZoomOut className="h-4 w-4" />
+              <ZoomOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
             <button
               type="button"
               onClick={() => setZoom(1)}
-              className="min-w-[46px] rounded-md px-1.5 py-1 text-center text-xs font-bold tabular-nums text-zinc-200 hover:bg-white/10 cursor-pointer"
+              className="min-w-[38px] sm:min-w-[46px] rounded-md px-1 py-1 text-center text-[11px] sm:text-xs font-bold tabular-nums text-zinc-200 hover:bg-white/10 cursor-pointer"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -888,28 +890,28 @@ export function ProductCustomizerModal({
               type="button"
               onClick={() => setZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
               aria-label="Zoom in"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+              className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
             >
-              <ZoomIn className="h-4 w-4" />
+              <ZoomIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
 
             <button
               type="button"
               onClick={onClose}
               aria-label="Close Customizer"
-              className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
+              className="ml-1 sm:ml-2 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </div>
         </header>
 
-        {/* MAIN WORKSPACE: LEFT RAIL + TOOL PANEL + INTERACTIVE CANVAS */}
+        {/* MAIN WORKSPACE: ON MOBILE -> CANVAS, RAIL, TOOL PANEL; ON DESKTOP -> RAIL, TOOL PANEL, CANVAS */}
         <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
           {/* 1. LEFT VERTICAL ICON RAIL (Layers, Images, Add Text, Designs) */}
           <nav
             aria-label="Customizer tools"
-            className="flex md:flex-col items-center justify-around md:justify-start gap-1 border-b md:border-b-0 md:border-r border-zinc-200 bg-white px-2 py-2 md:w-[78px] md:py-3 shrink-0"
+            className="order-2 md:order-1 flex md:flex-col items-center justify-around md:justify-start gap-1 border-y md:border-y-0 md:border-r border-zinc-200 bg-white px-2 py-1.5 md:w-[78px] md:py-3 shrink-0"
           >
             {(
               [
@@ -926,7 +928,7 @@ export function ProductCustomizerModal({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-2.5 md:w-full text-[11px] font-bold transition-colors cursor-pointer ${
+                  className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl px-2.5 py-1.5 sm:py-2.5 md:w-full text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#e11d24]/10 text-[#e11d24]'
                       : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#0f1012]'
@@ -940,8 +942,8 @@ export function ProductCustomizerModal({
           </nav>
 
           {/* 2. ACTIVE TOOL PANEL */}
-          <aside className="flex w-full md:w-[300px] lg:w-[320px] flex-col border-b md:border-b-0 md:border-r border-zinc-200 bg-[#fafaf9] overflow-y-auto shrink-0">
-            <div className="p-4 space-y-4">
+          <aside className="order-3 md:order-2 flex flex-1 md:flex-none w-full md:w-[300px] lg:w-[320px] min-h-0 flex-col border-t md:border-t-0 md:border-r border-zinc-200 bg-[#fafaf9] overflow-y-auto shrink md:shrink-0">
+            <div className="p-3 sm:p-4 space-y-3.5 sm:space-y-4">
               {/* ADD TEXT PANEL */}
               {activeTab === 'text' && (
                 <div className="space-y-3.5">
@@ -1680,10 +1682,10 @@ export function ProductCustomizerModal({
           </aside>
 
           {/* 3. INTERACTIVE GARMENT STUDIO CANVAS STAGE */}
-          <div className="relative flex flex-1 flex-col bg-[#f3f2ef] min-h-0 overflow-hidden">
+          <div className="order-1 md:order-3 relative flex h-[43dvh] min-h-[255px] md:h-auto shrink-0 md:shrink md:flex-1 flex-col bg-[#f3f2ef] md:min-h-0 overflow-hidden">
             {/* Subtle Studio Workspace Grid & Interactive Canvas */}
             <div
-              className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-6"
+              className="relative flex flex-1 items-center justify-center overflow-auto p-2 sm:p-6"
               onClick={() => setSelectedLayerId(null)}
             >
               <div
@@ -1692,7 +1694,7 @@ export function ProductCustomizerModal({
                   transform: `scale(${zoom})`,
                   transformOrigin: 'center center',
                 }}
-                className="relative h-[380px] w-[380px] sm:h-[460px] sm:w-[460px] lg:h-[510px] lg:w-[510px] shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_18px_48px_rgba(15,16,18,0.10)] transition-transform duration-150"
+                className="relative h-[220px] w-[220px] sm:h-[460px] sm:w-[460px] lg:h-[510px] lg:w-[510px] shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_18px_48px_rgba(15,16,18,0.10)] transition-transform duration-150"
               >
                 {/* Product Base Garment Studio Photo */}
                 <div
@@ -1883,9 +1885,9 @@ export function ProductCustomizerModal({
             </div>
 
             {/* Bottom Strip: 3 Angle Thumbnails + Size/Branding + Add Custom Design to Bag */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-t border-zinc-200 bg-white px-2.5 py-2 sm:px-4 sm:py-3">
               {/* 3 Thumbnail Switchers (Front / Chest / Back) */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
                 {VIEWS.map((v) => {
                   const active = v.id === activeView;
                   const countForView = layers.filter(
@@ -1896,7 +1898,7 @@ export function ProductCustomizerModal({
                       key={v.id}
                       type="button"
                       onClick={() => setActiveView(v.id)}
-                      className={`relative flex h-12 w-12 flex-col items-center justify-center rounded-lg border p-1 transition-colors cursor-pointer ${
+                      className={`relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 flex-col items-center justify-center rounded-lg border p-1 transition-colors cursor-pointer ${
                         active
                           ? 'border-[#e11d24] bg-[#e11d24]/5'
                           : 'border-zinc-200 bg-[#fafaf9] hover:border-zinc-400'
@@ -1915,7 +1917,7 @@ export function ProductCustomizerModal({
                                 ? 'scaleX(-1)'
                                 : 'none',
                           }}
-                          className="h-8 w-8 object-contain"
+                          className="h-7 w-7 sm:h-8 sm:w-8 object-contain"
                         />
                       )}
                       {countForView > 0 && (
@@ -1929,12 +1931,12 @@ export function ProductCustomizerModal({
               </div>
 
               {/* Order Specs (Garment Size in Inches + DTF Rate + Qty + Dynamic Save CTA) */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
                 <select
                   aria-label="Select garment size in inches"
                   value={size}
                   onChange={(e) => setSize(e.target.value)}
-                  className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-bold text-[#0f1012] cursor-pointer"
+                  className="h-8 sm:h-9 max-w-[125px] sm:max-w-none rounded-lg border border-zinc-300 bg-white px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-[#0f1012] cursor-pointer"
                 >
                   {SIZES.map((s) => (
                     <option key={s} value={s}>
@@ -1947,7 +1949,7 @@ export function ProductCustomizerModal({
                   aria-label="Select branding method"
                   value={brandingMethod}
                   onChange={(e) => setBrandingMethod(e.target.value)}
-                  className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-semibold text-[#0f1012] cursor-pointer"
+                  className="h-8 sm:h-9 max-w-[130px] sm:max-w-none rounded-lg border border-zinc-300 bg-white px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold text-[#0f1012] cursor-pointer"
                 >
                   {BRANDING_METHODS.map((m) => (
                     <option key={m} value={m}>

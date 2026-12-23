@@ -134,7 +134,7 @@ export function TopCategoryBar({
         className="fixed inset-x-0 top-0 z-[45] bg-white border-b border-zinc-200/90 shadow-[0_2px_16px_rgba(15,16,18,0.05)]"
       >
         {/* PRIMARY 3-ZONE TOP STORE BAR */}
-        <div className="mx-auto flex h-[60px] sm:h-[66px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-8">
+        <div className="mx-auto flex h-[60px] sm:h-[66px] max-w-[1440px] items-center justify-between gap-1 sm:gap-2 px-2.5 sm:px-8">
           {/* LEFT NAVIGATION LINKS: HOME, SHOP, ABOUT US */}
           <nav
             aria-label="Primary store navigation"
@@ -225,12 +225,12 @@ export function TopCategoryBar({
               src={BRAND_INFO.logoUrl}
               alt={BRAND_INFO.name}
               referrerPolicy="no-referrer"
-              className="h-9 sm:h-10 w-auto object-contain"
+              className="h-8 sm:h-10 w-auto object-contain"
             />
           </button>
 
           {/* RIGHT NAVIGATION + UTILITY ICONS */}
-          <div className="flex flex-1 items-center justify-end gap-2.5 sm:gap-3 lg:gap-5">
+          <div className="flex flex-1 items-center justify-end gap-0.5 sm:gap-3 lg:gap-5">
             <button
               type="button"
               onClick={() => {
@@ -430,7 +430,7 @@ export function TopCategoryBar({
 
         {/* MOBILE DRAWER MENU */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-zinc-200 bg-white max-h-[82vh] overflow-y-auto px-5 py-5 space-y-5">
+          <div className="md:hidden border-t border-zinc-200 bg-white max-h-[calc(100dvh-60px)] overflow-y-auto px-4 py-5 space-y-5">
             <div className="flex flex-wrap gap-2 border-b border-zinc-100 pb-4">
               <button
                 type="button"

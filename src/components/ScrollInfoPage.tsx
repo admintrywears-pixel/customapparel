@@ -277,24 +277,24 @@ function WhyUsView({
         aria-label="Custom Apparel factory tour chapters"
         className="relative h-[420vh] w-full bg-[#f5f3ee] text-[#0f1012]"
       >
-        <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-[84px] sm:pt-[94px] pb-6 px-5 sm:px-10">
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3 border-b border-black/12 pb-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
+        <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden pt-[72px] sm:pt-[94px] pb-3 sm:pb-6 px-4 sm:px-10">
+          <div className="mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-3 border-b border-black/12 pb-2 sm:pb-3">
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24]">
                 Inside Custom Apparel · {active.index} / 0{WHY_US_CHAPTERS.length}
               </p>
-              <h2 className="mt-0.5 font-display text-2xl sm:text-3xl font-extrabold text-[#0f1012]">
+              <h2 className="mt-0.5 font-display text-lg sm:text-3xl font-extrabold text-[#0f1012] truncate">
                 {active.label}
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#0f1012]/90 p-1">
+            <div className="flex w-full sm:w-auto flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-[#0f1012]/90 p-1">
               {WHY_US_CHAPTERS.map((ch, idx) => (
                 <button
                   key={ch.id}
                   type="button"
                   onClick={() => scrollToChapter(idx)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                     idx === activeIdx
                       ? 'bg-[#e11d24] text-white'
                       : 'text-zinc-300 hover:bg-white/10 hover:text-white'
@@ -306,9 +306,9 @@ function WhyUsView({
             </div>
           </div>
 
-          <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 py-4 lg:grid-cols-12 min-h-0">
+          <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center content-center gap-3 sm:gap-8 py-2 sm:py-4 lg:grid-cols-12 min-h-0">
             {/* Crossfading New-Logo Photo Frame */}
-            <div className="relative lg:col-span-7 h-[270px] sm:h-[390px] lg:h-[470px] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#0d0e11] shadow-[0_28px_65px_rgba(15,16,18,0.16)]">
+            <div className="relative lg:col-span-7 h-[180px] sm:h-[360px] lg:h-[470px] w-full overflow-hidden rounded-2xl border border-black/10 bg-[#0d0e11] shadow-[0_28px_65px_rgba(15,16,18,0.16)]">
               {WHY_US_CHAPTERS.map((ch, idx) => {
                 const isActive = idx === activeIdx;
                 return (
@@ -333,27 +333,27 @@ function WhyUsView({
             </div>
 
             {/* Active Chapter Copy */}
-            <div className="lg:col-span-5 flex flex-col justify-center gap-5">
-              <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e11d24]">
+            <div className="lg:col-span-5 flex flex-col justify-center gap-2.5 sm:gap-5">
+              <div className="space-y-1.5 sm:space-y-3">
+                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#e11d24]">
                   {active.index} · {active.label}
                 </p>
                 <h3
-                  className="font-display text-2xl sm:text-3xl font-extrabold text-[#0f1012]"
+                  className="font-display text-lg sm:text-3xl font-extrabold text-[#0f1012]"
                   style={{ textWrap: 'balance' }}
                 >
                   {active.title}
                 </h3>
-                <p className="text-sm font-semibold text-zinc-800">{active.subtitle}</p>
-                <p className="text-sm sm:text-base leading-relaxed text-zinc-600">
+                <p className="text-xs sm:text-sm font-semibold text-zinc-800">{active.subtitle}</p>
+                <p className="text-xs sm:text-base leading-relaxed text-zinc-600 line-clamp-3 sm:line-clamp-none">
                   {active.body}
                 </p>
               </div>
 
-              <ul className="space-y-2.5 border-t border-black/12 pt-4">
+              <ul className="space-y-1.5 sm:space-y-2.5 border-t border-black/12 pt-2.5 sm:pt-4">
                 {active.bullets.map((b, i) => (
-                  <li key={b} className="flex items-start gap-3 text-sm text-zinc-800">
-                    <span className="mt-0.5 font-mono text-xs font-bold text-[#e11d24] tabular-nums">
+                  <li key={b} className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm text-zinc-800">
+                    <span className="mt-0.5 font-mono text-[10px] sm:text-xs font-bold text-[#e11d24] tabular-nums shrink-0">
                       0{i + 1}
                     </span>
                     <span>{b}</span>
@@ -363,14 +363,14 @@ function WhyUsView({
             </div>
           </div>
 
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-t border-black/12 pt-3 text-xs text-zinc-600">
-            <span className="font-medium">Scroll to step through every production stage</span>
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 border-t border-black/12 pt-2 sm:pt-3 text-[11px] sm:text-xs text-zinc-600">
+            <span className="font-medium truncate">Scroll to step through production stages</span>
             <button
               type="button"
               onClick={() => onNavigatePage('contact')}
-              className="font-bold text-[#e11d24] hover:underline cursor-pointer"
+              className="font-bold text-[#e11d24] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Request a Quote →
+              Get Quote →
             </button>
           </div>
         </div>

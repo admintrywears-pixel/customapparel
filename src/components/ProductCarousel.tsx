@@ -171,7 +171,7 @@ export function ProductCarousel({
       </div>
 
       {/* Mobile Compact Strip */}
-      <div className="pointer-events-auto absolute inset-x-0 bottom-[86px] z-20 flex items-center gap-2 overflow-x-auto px-4 py-1 md:hidden">
+      <div className="pointer-events-auto absolute inset-x-0 bottom-[66px] z-20 flex items-center gap-2 overflow-x-auto no-scrollbar px-3 py-1 md:hidden">
         {mobileUnworn.map(({ item, i }) => {
           const color = selectedColors[item.id] ?? item.colors[0];
           const thumbUrl = thumbnails[`${item.id}::${color.id}`];
@@ -180,21 +180,21 @@ export function ProductCarousel({
               key={item.id}
               type="button"
               onClick={() => onSelectIndex(i)}
-              className="flex shrink-0 items-center gap-2.5 rounded-xl border border-[#0f1012]/10 bg-white/85 px-3 py-2 text-left transition-colors hover:border-[#e11d24]"
+              className="flex shrink-0 items-center gap-2 rounded-xl border border-[#0f1012]/10 bg-white/92 px-2.5 py-1.5 text-left shadow-sm transition-colors hover:border-[#e11d24]"
             >
               {thumbUrl && (
                 <img
                   src={thumbUrl}
                   alt={item.name}
                   referrerPolicy="no-referrer"
-                  className="h-9 w-9 object-contain"
+                  className="h-8 w-8 object-contain"
                 />
               )}
               <div>
-                <p className="text-xs font-bold text-[#0f1012] whitespace-nowrap">
+                <p className="text-[11px] font-bold text-[#0f1012] whitespace-nowrap">
                   {item.name}
                 </p>
-                <p className="text-[11px] font-semibold text-zinc-500 tabular-nums">
+                <p className="text-[10px] font-semibold text-zinc-500 tabular-nums whitespace-nowrap">
                   {formatUnitPrice(item.price)} · {item.moq}
                 </p>
               </div>

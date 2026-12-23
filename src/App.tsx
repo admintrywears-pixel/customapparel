@@ -549,7 +549,7 @@ export default function App() {
       >
         <div
           ref={heroStickyStageRef}
-          className="sticky top-0 h-screen w-full overflow-hidden studio-backdrop"
+          className="sticky top-0 h-[100dvh] w-full overflow-hidden studio-backdrop"
         >
           {/* Studio Floor Cyclorama Gradient */}
           <div
@@ -570,9 +570,9 @@ export default function App() {
           </div>
 
           {/* Slim Hero Top Process Ribbon: YOUR BRAND, YOUR DESIGN */}
-          <div className="pointer-events-none absolute inset-x-0 top-[69px] sm:top-[76px] z-20 flex justify-center px-3">
-            <div className="pointer-events-auto flex max-w-6xl items-center gap-2.5 overflow-x-auto no-scrollbar rounded-full border border-black/10 bg-white/80 px-3.5 py-1.5 shadow-[0_6px_22px_rgba(15,16,18,0.06)] backdrop-blur-md">
-              <span className="shrink-0 rounded-full bg-[#e11d24] px-2.5 py-0.5 font-display text-[10px] font-extrabold tracking-[0.12em] text-white uppercase">
+          <div className="pointer-events-none absolute inset-x-0 top-[68px] sm:top-[76px] z-20 flex justify-center px-2.5 sm:px-3">
+            <div className="pointer-events-auto flex max-w-full sm:max-w-6xl items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar rounded-full border border-black/10 bg-white/85 px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-[0_6px_22px_rgba(15,16,18,0.06)] backdrop-blur-md">
+              <span className="shrink-0 rounded-full bg-[#e11d24] px-2 sm:px-2.5 py-0.5 font-display text-[9px] sm:text-[10px] font-extrabold tracking-[0.12em] text-white uppercase">
                 {MANUFACTURING_PROCESS_BANNER.headline}
               </span>
               <div className="flex shrink-0 items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold tracking-wide text-[#0f1012]/80">
@@ -590,17 +590,17 @@ export default function App() {
 
           {/* Giant Studio Wall Typography ("CUSTOM" + "APPAREL" underneath) behind Model */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-[18%] sm:top-[18.5%] z-0 flex flex-col items-center justify-center overflow-hidden transition-transform duration-300 ease-out will-change-transform"
+            className="pointer-events-none absolute inset-x-0 top-[15%] sm:top-[18.5%] z-0 flex flex-col items-center justify-center overflow-hidden transition-transform duration-300 ease-out will-change-transform"
             style={{
               transform:
                 'translate3d(calc(var(--hero-px, 0) * -6px), calc(var(--hero-py, 0) * -4px), 0)',
             }}
             aria-hidden="true"
           >
-            <span className="font-display text-[clamp(4.6rem,14.5vw,13.2rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-white drop-shadow-[0_12px_32px_rgba(15,16,18,0.04)]">
+            <span className="font-display text-[clamp(3.6rem,16vw,13.2rem)] font-extrabold leading-[0.84] tracking-[-0.04em] text-white drop-shadow-[0_12px_32px_rgba(15,16,18,0.04)]">
               CUSTOM
             </span>
-            <span className="mt-1 sm:mt-2 font-display text-[clamp(2.6rem,8.4vw,7.5rem)] font-extrabold leading-[0.9] tracking-[0.04em] text-[#e11d24] drop-shadow-[0_10px_28px_rgba(225,29,36,0.12)]">
+            <span className="mt-1 sm:mt-2 font-display text-[clamp(2.1rem,9.2vw,7.5rem)] font-extrabold leading-[0.9] tracking-[0.04em] text-[#e11d24] drop-shadow-[0_10px_28px_rgba(225,29,36,0.12)]">
               APPAREL
             </span>
           </div>

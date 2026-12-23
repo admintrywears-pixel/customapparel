@@ -31,21 +31,22 @@ export function BottomControlDock({
   const stepText = `${String(activeIndex + 1).padStart(2, '0')} / ${String(totalHeroCount).padStart(2, '0')}`;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex flex-col items-center gap-2 px-4 sm:bottom-6">
-      <div className="pointer-events-auto flex max-w-[96vw] items-center gap-2.5 rounded-full border border-[#0f1012]/12 bg-white/94 px-4 py-2 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-5">
+    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex flex-col items-center gap-2 px-2.5 sm:bottom-6 sm:px-4">
+      <div className="pointer-events-auto flex max-w-full sm:max-w-[96vw] items-center gap-1.5 rounded-full border border-[#0f1012]/12 bg-white/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-5 sm:py-2">
         {/* Active worn item label (no flat duplicate image, no color switcher) */}
         <button
           type="button"
           onClick={onInspectProduct}
           title="View product specs"
-          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group focus-visible:outline-none"
+          className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial text-left cursor-pointer group focus-visible:outline-none pl-1"
         >
           <div className="min-w-0">
-            <p className="max-w-[180px] sm:max-w-[220px] truncate text-xs font-bold text-[#0f1012] group-hover:text-[#e11d24] transition-colors">
+            <p className="max-w-[126px] sm:max-w-[220px] truncate text-[11px] sm:text-xs font-bold text-[#0f1012] group-hover:text-[#e11d24] transition-colors">
               {activeItem.name}
             </p>
-            <p className="text-[11px] text-zinc-500 truncate tabular-nums">
-              {stepText} · <span className="font-bold text-[#0f1012]">{formatUnitPrice(activeItem.price)}</span> · {activeItem.moq}
+            <p className="text-[10px] sm:text-[11px] text-zinc-500 truncate tabular-nums">
+              {stepText} · <span className="font-bold text-[#0f1012]">{formatUnitPrice(activeItem.price)}</span>
+              <span className="hidden sm:inline"> · {activeItem.moq}</span>
             </p>
           </div>
         </button>
@@ -56,7 +57,8 @@ export function BottomControlDock({
         <button
           type="button"
           onClick={onToggleCameraMode}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] ${
+          aria-label={cameraMode === 'focus' ? 'Full body view' : 'Close-up view'}
+          className={`flex items-center gap-1.5 rounded-full px-2 sm:px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] ${
             cameraMode === 'focus'
               ? 'bg-[#0f1012] text-white'
               : 'bg-zinc-100 text-[#0f1012] hover:bg-zinc-200/80'
@@ -84,7 +86,8 @@ export function BottomControlDock({
           type="button"
           onClick={onCustomizeProduct}
           title="Add custom text & logo on this garment"
-          className="flex items-center gap-1.5 rounded-full bg-[#0f1012] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
+          aria-label="Customize text and logo"
+          className="flex items-center gap-1.5 rounded-full bg-[#0f1012] px-2 sm:px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
         >
           <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
           <span className="hidden md:inline">Customize</span>
@@ -94,7 +97,7 @@ export function BottomControlDock({
         <button
           type="button"
           onClick={onAddActiveToBag}
-          className="flex items-center gap-1.5 rounded-full bg-[#e11d24] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#c0141b] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1012]"
+          className="flex items-center gap-1 rounded-full bg-[#e11d24] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold text-white transition-colors hover:bg-[#c0141b] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1012]"
         >
           {justAdded ? (
             <>
@@ -114,7 +117,8 @@ export function BottomControlDock({
           type="button"
           onClick={onJumpToGallery}
           title="Scroll down to Product Gallery"
-          className="flex items-center gap-1 rounded-full bg-[#0f1012] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
+          aria-label="Scroll down to Product Gallery"
+          className="flex items-center gap-1 rounded-full bg-[#0f1012] px-2 sm:px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
         >
           <span className="hidden sm:inline">Catalog</span>
           <ArrowDown className="h-3.5 w-3.5" />

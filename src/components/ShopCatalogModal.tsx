@@ -488,7 +488,7 @@ export function ShopCatalogModal({
         {/* FULL-HEIGHT SCROLLABLE PRODUCT GRID */}
         <div
           ref={gridScrollRef}
-          className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5"
+          className="flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5"
         >
           {filteredProducts.length === 0 ? (
             <div className="mx-auto mt-10 max-w-md rounded-2xl border border-zinc-200 bg-white p-10 text-center">
@@ -507,7 +507,7 @@ export function ShopCatalogModal({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {filteredProducts.map((product) => {
                 const color =
                   selectedColors[product.id] ??
@@ -521,17 +521,17 @@ export function ShopCatalogModal({
                 return (
                   <article
                     key={product.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0f1012]/35 hover:shadow-[0_14px_30px_rgba(15,16,18,0.09)]"
+                    className="group flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0f1012]/35 hover:shadow-[0_14px_30px_rgba(15,16,18,0.09)]"
                   >
                     {/* Transparent PNG Studio Frame — clicking opens Product Detail */}
-                    <div className="relative flex h-[230px] items-center justify-center bg-[#f4f3f0] p-4 overflow-hidden">
-                      <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
-                        <span className="rounded bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-600 border border-black/5 truncate max-w-[140px]">
+                    <div className="relative flex h-[155px] sm:h-[230px] items-center justify-center bg-[#f4f3f0] p-2.5 sm:p-4 overflow-hidden">
+                      <div className="absolute inset-x-2 top-2 sm:inset-x-3 sm:top-3 z-10 flex items-center justify-between gap-1 sm:gap-2">
+                        <span className="rounded bg-white/90 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-600 border border-black/5 truncate max-w-[92px] sm:max-w-[140px]">
                           {subName}
                         </span>
                         <div className="flex items-center gap-1 shrink-0">
                           {product.isSpecialOffer && (
-                            <span className="inline-flex items-center gap-1 rounded bg-[#e11d24] px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-[#e11d24] px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
                               <Tag className="h-2.5 w-2.5" />
                               Offer
                             </span>
@@ -545,14 +545,14 @@ export function ShopCatalogModal({
                                 : `Save ${product.name} to wishlist`
                             }
                             aria-pressed={isSaved}
-                            className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                            className={`flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border transition-colors cursor-pointer ${
                               isSaved
                                 ? 'border-[#e11d24] bg-[#e11d24] text-white'
                                 : 'border-black/10 bg-white/90 text-zinc-600 hover:text-[#e11d24]'
                             }`}
                           >
                             <Heart
-                              className="h-3.5 w-3.5"
+                              className="h-3 w-3 sm:h-3.5 sm:w-3.5"
                               fill={isSaved ? 'currentColor' : 'none'}
                             />
                           </button>
@@ -562,91 +562,91 @@ export function ShopCatalogModal({
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product)}
-                        className="flex h-full w-full items-center justify-center pt-4 cursor-pointer focus:outline-none"
+                        className="flex h-full w-full items-center justify-center pt-5 sm:pt-4 cursor-pointer focus:outline-none"
                         aria-label={`Open ${product.name}`}
                       >
                         <img
                           src={thumbUrl || product.productCrop.sheetUrl}
                           alt={`${product.name} — ${color.name}`}
                           referrerPolicy="no-referrer"
-                          className="h-full max-h-[185px] w-full object-contain transition-transform duration-300 group-hover:scale-105 select-none"
+                          className="h-full max-h-[120px] sm:max-h-[185px] w-full object-contain transition-transform duration-300 group-hover:scale-105 select-none"
                         />
                       </button>
 
-                      <span className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1 rounded bg-[#0f1012]/85 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                      <span className="pointer-events-none hidden sm:inline-flex absolute bottom-2 right-2.5 items-center gap-1 rounded bg-[#0f1012]/85 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                         Open Product
                         <ArrowUpRight className="h-2.5 w-2.5 text-[#e11d24]" />
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-3.5">
+                    <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3.5">
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product)}
                         className="text-left cursor-pointer focus:outline-none"
                       >
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500">
-                          <span>{product.fit}</span>
-                          <span>{product.moq}</span>
+                        <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-semibold text-zinc-500">
+                          <span className="truncate">{product.fit}</span>
+                          <span className="shrink-0">{product.moq}</span>
                         </div>
-                        <h3 className="mt-1 font-display text-sm font-extrabold text-[#0f1012] line-clamp-1 group-hover:text-[#e11d24] transition-colors">
+                        <h3 className="mt-1 font-display text-xs sm:text-sm font-extrabold text-[#0f1012] line-clamp-1 group-hover:text-[#e11d24] transition-colors">
                           {product.name}
                         </h3>
-                        <p className="mt-0.5 text-xs text-zinc-500 line-clamp-1">
+                        <p className="mt-0.5 text-[11px] sm:text-xs text-zinc-500 line-clamp-1">
                           {product.subtitle}
                         </p>
 
                         {(() => {
                           const q = calculateBulkQuote(product, 1);
                           return (
-                            <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-zinc-100 pt-1.5">
-                              <div className="flex items-baseline gap-1.5 min-w-0">
-                                <span className="font-display text-base font-extrabold text-[#0f1012] tabular-nums">
+                            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 border-t border-zinc-100 pt-1.5">
+                              <div className="flex items-baseline gap-1 min-w-0">
+                                <span className="font-display text-sm sm:text-base font-extrabold text-[#0f1012] tabular-nums">
                                   {formatUnitPrice(product.price)}
                                 </span>
                                 {product.originalPrice && product.originalPrice > product.price && (
-                                  <span className="text-[11px] text-zinc-400 line-through tabular-nums">
+                                  <span className="text-[10px] sm:text-[11px] text-zinc-400 line-through tabular-nums">
                                     {formatUnitPrice(product.originalPrice)}
                                   </span>
                                 )}
-                                <span className="text-[10px] font-semibold text-zinc-500">
+                                <span className="text-[9px] sm:text-[10px] font-semibold text-zinc-500">
                                   /{q.unitLabel}
                                 </span>
                               </div>
-                              <span className="text-[10px] font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                              <span className="text-[9px] sm:text-[10px] font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
                                 Bulk {formatUnitPrice(q.floorPrice)}
                               </span>
                             </div>
                           );
                         })()}
 
-                        <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-zinc-500">
                           <span
-                            className="inline-block h-2.5 w-2.5 rounded-full border border-black/15"
+                            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-black/15"
                             style={{ backgroundColor: color.hex }}
                           />
                           <span className="truncate">{color.name}</span>
                         </div>
                       </button>
 
-                      <div className="mt-3 flex items-center gap-2 border-t border-zinc-100 pt-2.5">
+                      <div className="mt-2.5 sm:mt-3 flex items-center gap-1.5 sm:gap-2 border-t border-zinc-100 pt-2 sm:pt-2.5">
                         <button
                           type="button"
                           onClick={() => onOpenProduct(product)}
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0f1012] px-2.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#e11d24] cursor-pointer"
+                          className="flex flex-1 items-center justify-center gap-1 sm:gap-1.5 rounded-lg bg-[#0f1012] px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white transition-colors hover:bg-[#e11d24] cursor-pointer"
                         >
                           <span>Open</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onCustomizeProduct(product)}
                           title="Customize Logo (Blank Garment)"
                           aria-label={`Customize ${product.name} logo`}
-                          className="flex h-[34px] items-center justify-center gap-1 rounded-lg border border-zinc-300 px-2.5 text-xs font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:text-[#e11d24] cursor-pointer"
+                          className="flex h-[30px] sm:h-[34px] items-center justify-center gap-1 rounded-lg border border-zinc-300 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:text-[#e11d24] cursor-pointer"
                         >
-                          <Paintbrush className="h-3.5 w-3.5" />
-                          <span>Customize</span>
+                          <Paintbrush className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                          <span className="hidden sm:inline">Customize</span>
                         </button>
                       </div>
                     </div>

@@ -77,7 +77,7 @@ export function OutfitBagDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-[#0f1012] px-6 py-4 text-white">
+        <div className="flex items-center justify-between bg-[#0f1012] px-4 sm:px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <img
               src={BRAND_INFO.logoDarkBgUrl}
@@ -108,7 +108,7 @@ export function OutfitBagDrawer({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
           {/* Currently Worn Hero Piece */}
           <section className="rounded-xl border border-[#0f1012]/12 bg-[#f7f6f3] p-4">
             <div className="flex items-center justify-between">
@@ -291,7 +291,7 @@ export function OutfitBagDrawer({
 
         {/* Footer */}
         {bagItems.length > 0 && (
-          <div className="border-t border-zinc-200 px-6 py-4 space-y-2.5">
+          <div className="border-t border-zinc-200 px-4 sm:px-6 py-4 space-y-2.5">
             <div className="space-y-1 text-xs">
               <div className="flex items-center justify-between text-zinc-600">
                 <span>Garments Subtotal</span>

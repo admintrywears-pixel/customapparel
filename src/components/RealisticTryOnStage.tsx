@@ -66,12 +66,12 @@ export function RealisticTryOnStage({
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center overflow-hidden">
       <div
-        className="relative flex h-[86vh] max-h-[820px] w-full max-w-[580px] items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform pb-[74px] sm:pb-[64px]"
+        className="relative flex h-[80dvh] md:h-[86dvh] max-h-[820px] w-full max-w-[580px] items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform pb-[140px] md:pb-[64px]"
         style={{ transform: getTransform() }}
       >
         {/* Studio floor contact shadow */}
         <div
-          className="pointer-events-none absolute bottom-[62px] sm:bottom-[54px] h-7 w-[240px] rounded-full bg-black/22 blur-md"
+          className="pointer-events-none absolute bottom-[132px] md:bottom-[54px] h-6 w-[180px] md:h-7 md:w-[240px] rounded-full bg-black/22 blur-md"
           aria-hidden="true"
         />
 
