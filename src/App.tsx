@@ -14,6 +14,9 @@ import {
   RealisticTryOnStage,
 } from './components/RealisticTryOnStage';
 import { ShopCatalogModal } from './components/ShopCatalogModal';
+import { AboutUsPage } from './components/AboutUsPage';
+import { ScrollInfoPage } from './components/ScrollInfoPage';
+import { SiteFooter } from './components/SiteFooter';
 import {
   CatalogSpecialFilter,
   TopCategoryBar,
@@ -22,12 +25,12 @@ import {
   ALL_PRODUCTS,
   ApparelProduct,
   BRANDING_METHODS,
-  BRAND_INFO,
   HERO_PRODUCTS,
   MANUFACTURING_PROCESS_BANNER,
   SwatchColor,
   getColorForItem,
 } from './data/catalog';
+import { SitePageId } from './data/sitePages';
 import { renderProductCutout, renderStudioModelPortrait } from './utils/studioImageEngine';
 
 export default function App() {
@@ -38,6 +41,24 @@ export default function App() {
   const targetHeroProgressRef = useRef(0);
   const smoothHeroProgressRef = useRef(0);
 
+  const VALID_PAGES: SitePageId[] = [
+    'home',
+    'about',
+    'why-us',
+    'contact',
+    'delivery',
+    'refund',
+    'service-policy',
+    'privacy',
+    'terms',
+    'complaints',
+    'track-order',
+  ];
+
+  const [activePage, setActivePage] = useState<SitePageId>(() => {
+    const hash = window.location.hash.replace(/^#\/?/, '') as SitePageId;
+    return VALID_PAGES.includes(hash) ? hash : 'home';
+  });
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const [activeSection, setActiveSection] = useState<'hero' | 'gallery'>('hero');
   const [cameraMode, setCameraMode] = useState<CameraFocusMode>('full');
@@ -228,7 +249,7 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [activePage]);
 
   // Scroll smoothly to a given Hero product stop so click controls align squarely on integer stop k
   const scrollToHeroIndex = useCallback((targetIndex: number) => {
@@ -266,14 +287,18 @@ export default function App() {
 
   const handleTryOnHeroFromModal = useCallback(
     (product: ApparelProduct, color: SwatchColor) => {
+      setActivePage('home');
+      setShopCatalogOpen(false);
       setSelectedColors((prev) => ({ ...prev, [product.id]: color }));
       ensureProductCutout(product, color);
       const heroIdx = HERO_PRODUCTS.findIndex((p) => p.id === product.id);
-      if (heroIdx >= 0) {
-        scrollToHeroIndex(heroIdx);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      window.setTimeout(() => {
+        if (heroIdx >= 0) {
+          scrollToHeroIndex(heroIdx);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 20);
     },
     [ensureProductCutout, scrollToHeroIndex]
   );
@@ -305,7 +330,7 @@ export default function App() {
       size?: string;
       brandingMethod?: string;
       quantity?: number;
-      unitPrice?: number;
+      dtfCost?: number;
       customPreviewUrl?: string;
       customSummary?: string;
     }) => {
@@ -336,7 +361,7 @@ export default function App() {
             size,
             brandingMethod,
             quantity,
-            unitPrice: payload.unitPrice,
+            dtfCost: payload.dtfCost,
             customPreviewUrl: payload.customPreviewUrl,
             customSummary: payload.customSummary,
           },
@@ -425,12 +450,50 @@ export default function App() {
     setSearchQuery('');
   }, []);
 
+  const handleNavigatePage = useCallback((page: SitePageId) => {
+    setShopCatalogOpen(false);
+    setActivePage(page);
+    const nextHash = page === 'home' ? '' : `#/${page}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash || window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const hash = window.location.hash.replace(/^#\/?/, '') as SitePageId;
+      const next: SitePageId = (
+        [
+          'home',
+          'about',
+          'why-us',
+          'contact',
+          'delivery',
+          'refund',
+          'service-policy',
+          'privacy',
+          'terms',
+          'complaints',
+          'track-order',
+        ] as SitePageId[]
+      ).includes(hash)
+        ? hash
+        : 'home';
+      setActivePage(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const bagCount = bagItems.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
     <div className="min-h-screen w-full bg-[#efeeec] text-[#0f1012]">
       {/* Fixed Storefront Mega-Menu Header matching Store Layout */}
       <TopCategoryBar
+        activePage={activePage}
         activeSection={activeSection}
         selectedMainCategoryId={selectedMainCategoryId}
         selectedSubCategoryId={selectedSubCategoryId}
@@ -438,10 +501,8 @@ export default function App() {
         searchQuery={searchQuery}
         wishlistCount={wishlistIds.length}
         bagCount={bagCount}
-        onSelectHome={() => {
-          setShopCatalogOpen(false);
-          handleNavigateSection('hero');
-        }}
+        onSelectHome={() => handleNavigatePage('home')}
+        onSelectAbout={() => handleNavigatePage('about')}
         onSelectCategory={handleSelectCategory}
         onSelectSpecialOffer={handleSelectSpecialOffer}
         onSelectWholesale={handleSelectWholesale}
@@ -455,14 +516,29 @@ export default function App() {
         }}
         onOpenBag={() => setBagOpen(true)}
         onResetView={() => {
-          setShopCatalogOpen(false);
           setCameraMode('full');
           heroStickyStageRef.current?.style.setProperty('--hero-px', '0');
           heroStickyStageRef.current?.style.setProperty('--hero-py', '0');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          handleNavigatePage('home');
         }}
       />
 
+      {activePage === 'about' ? (
+        <AboutUsPage
+          onBrowseCatalog={handleSelectWholesale}
+          onGoHome={() => handleNavigatePage('home')}
+          onNavigatePage={handleNavigatePage}
+          onSelectCategory={(mainId) => handleSelectCategory(mainId, 'all')}
+        />
+      ) : activePage !== 'home' ? (
+        <ScrollInfoPage
+          pageId={activePage}
+          onNavigatePage={handleNavigatePage}
+          onSelectCategory={(mainId) => handleSelectCategory(mainId, 'all')}
+          onBrowseCatalog={handleSelectWholesale}
+        />
+      ) : (
+        <>
       {/* SCROLL-DRIVEN TRY-ON HERO (380vh runway across all 10 custom apparel looks) */}
       <section
         id="tryon-hero"
@@ -662,25 +738,14 @@ export default function App() {
         onCustomizeProduct={(product) => setCustomizedProduct(product)}
       />
 
-      {/* Brand Footer */}
-      <footer className="bg-[#0f1012] border-t border-white/10 text-zinc-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 py-8 sm:flex-row sm:items-center sm:px-8">
-          <div className="flex items-center gap-3">
-            <img
-              src={BRAND_INFO.logoDarkBgUrl}
-              alt={BRAND_INFO.name}
-              referrerPolicy="no-referrer"
-              className="h-7 w-auto object-contain"
-            />
-            <span className="font-display text-sm font-bold text-white">
-              CUSTOM <span className="text-[#e11d24]">APPAREL</span>
-            </span>
-          </div>
-          <p className="text-xs text-zinc-400">
-            {BRAND_INFO.domain} · Custom Outerwear, Fleece, Streetwear &amp; Performance Manufacturing
-          </p>
-        </div>
-      </footer>
+      {/* Full Brand Footer linking all categories, company pages, policies & offices */}
+      <SiteFooter
+        onNavigatePage={handleNavigatePage}
+        onSelectCategory={(mainId) => handleSelectCategory(mainId, 'all')}
+        onSelectWholesale={handleSelectWholesale}
+      />
+        </>
+      )}
 
       {/* SHOP MENU OVERLAY: All 5 Main Categories, 22 Sub-Categories & 44 Transparent PNG Products */}
       <ShopCatalogModal

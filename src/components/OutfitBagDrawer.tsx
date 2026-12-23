@@ -1,6 +1,11 @@
-import { CheckCircle2, Minus, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Lock, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { ApparelProduct, BRAND_INFO, SwatchColor } from '../data/catalog';
+import {
+  calculateBulkQuote,
+  formatCurrency,
+  formatUnitPrice,
+} from '../utils/pricingEngine';
 
 export interface BagLineItem {
   key: string;
@@ -9,7 +14,7 @@ export interface BagLineItem {
   size: string;
   brandingMethod: string;
   quantity: number;
-  unitPrice?: number;
+  dtfCost?: number;
   customPreviewUrl?: string;
   customSummary?: string;
 }
@@ -43,10 +48,18 @@ export function OutfitBagDrawer({
 
   if (!open) return null;
 
-  const subtotal = bagItems.reduce(
-    (sum, entry) => sum + (entry.unitPrice ?? entry.item.price) * entry.quantity,
+  const lineQuotes = bagItems.map((entry) => ({
+    entry,
+    quote: calculateBulkQuote(entry.item, entry.quantity),
+  }));
+
+  const garmentSubtotal = lineQuotes.reduce((sum, l) => sum + l.quote.lineTotal, 0);
+  const totalBulkSavings = lineQuotes.reduce((sum, l) => sum + l.quote.totalSavings, 0);
+  const dtfSubtotal = lineQuotes.reduce(
+    (sum, l) => sum + (l.entry.dtfCost ?? 0) * l.entry.quantity,
     0
   );
+  const grandTotal = garmentSubtotal + dtfSubtotal;
 
   const heroThumb = thumbnails[`${activeHeroProduct.id}::${activeHeroColor.id}`];
 
@@ -102,8 +115,8 @@ export function OutfitBagDrawer({
               <span className="text-xs font-bold text-[#0f1012]">
                 Currently Worn on Model
               </span>
-              <span className="text-xs font-bold text-[#e11d24] tabular-nums">
-                ${activeHeroProduct.price}
+              <span className="text-xs font-extrabold text-[#0f1012] tabular-nums">
+                {formatUnitPrice(activeHeroProduct.price)}
               </span>
             </div>
 
@@ -129,7 +142,7 @@ export function OutfitBagDrawer({
                     {activeHeroProduct.name}
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    {activeHeroProduct.fit} · {activeHeroColor.name}
+                    {activeHeroProduct.fit} · {activeHeroProduct.moq}
                   </p>
                 </div>
               </div>
@@ -168,17 +181,18 @@ export function OutfitBagDrawer({
           ) : (
             <section className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                Items in Bag ({bagItems.reduce((s, b) => s + b.quantity, 0)})
+                Items in Bag ({bagItems.reduce((s, b) => s + b.quantity, 0)} pcs)
               </h3>
-              {bagItems.map((entry) => {
+              {lineQuotes.map(({ entry, quote }) => {
                 const thumb =
                   entry.customPreviewUrl ?? thumbnails[`${entry.item.id}::${entry.color.id}`];
+                const lineDtf = (entry.dtfCost ?? 0) * entry.quantity;
                 return (
                   <div
                     key={entry.key}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 p-3"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-zinc-200 p-3"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-start gap-3 min-w-0">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#f7f6f3] border border-zinc-200/70">
                         {thumb ? (
                           <img
@@ -201,12 +215,24 @@ export function OutfitBagDrawer({
                         <p className="text-[11px] text-zinc-500 truncate">
                           Size {entry.size} · {entry.brandingMethod}
                         </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                          <span className="font-bold text-[#0f1012]">
+                            {formatUnitPrice(quote.unitPrice)}/{quote.unitLabel}
+                          </span>
+                          {quote.discountPct > 0 && (
+                            <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700">
+                              {quote.isAtFloor && <Lock className="h-2.5 w-2.5" />}
+                              -{quote.discountPct}%
+                              {quote.isAtFloor ? ' floor' : ''}
+                            </span>
+                          )}
+                        </div>
                         {entry.customSummary && (
                           <p className="text-[10px] font-semibold text-[#e11d24] truncate">
                             {entry.customSummary}
                           </p>
                         )}
-                        <div className="mt-1.5 flex items-center gap-2">
+                        <div className="mt-1.5 flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(entry.key, -1)}
@@ -215,7 +241,7 @@ export function OutfitBagDrawer({
                           >
                             <Minus className="h-3 w-3" />
                           </button>
-                          <span className="text-xs font-semibold tabular-nums">
+                          <span className="min-w-[24px] text-center text-xs font-semibold tabular-nums">
                             {entry.quantity}
                           </span>
                           <button
@@ -226,19 +252,32 @@ export function OutfitBagDrawer({
                           >
                             <Plus className="h-3 w-3" />
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQty(entry.key, 10)}
+                            aria-label="Add 10 units"
+                            className="rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 hover:border-[#0f1012] hover:text-[#0f1012] cursor-pointer"
+                          >
+                            +10
+                          </button>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className="text-xs font-bold text-[#0f1012] tabular-nums">
-                        ${(entry.unitPrice ?? entry.item.price) * entry.quantity}
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      <span className="text-xs font-extrabold text-[#0f1012] tabular-nums">
+                        {formatCurrency(quote.lineTotal + lineDtf)}
                       </span>
+                      {lineDtf > 0 ? (
+                        <span className="text-[10px] font-semibold text-[#e11d24] tabular-nums">
+                          incl. {formatCurrency(lineDtf)} DTF
+                        </span>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => onRemoveItem(entry.key)}
                         aria-label={`Remove ${entry.item.name}`}
-                        className="text-zinc-400 hover:text-[#e11d24] cursor-pointer"
+                        className="mt-1 text-zinc-400 hover:text-[#e11d24] cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -252,10 +291,34 @@ export function OutfitBagDrawer({
 
         {/* Footer */}
         {bagItems.length > 0 && (
-          <div className="border-t border-zinc-200 px-6 py-4 space-y-3">
-            <div className="flex items-center justify-between text-sm font-bold text-[#0f1012]">
-              <span>Subtotal</span>
-              <span className="tabular-nums">${subtotal}</span>
+          <div className="border-t border-zinc-200 px-6 py-4 space-y-2.5">
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center justify-between text-zinc-600">
+                <span>Garments Subtotal</span>
+                <span className="font-semibold text-[#0f1012] tabular-nums">
+                  {formatCurrency(garmentSubtotal)}
+                </span>
+              </div>
+              {totalBulkSavings > 0 && (
+                <div className="flex items-center justify-between text-emerald-700">
+                  <span>Volume Discount Savings</span>
+                  <span className="font-bold tabular-nums">
+                    -{formatCurrency(totalBulkSavings)}
+                  </span>
+                </div>
+              )}
+              {dtfSubtotal > 0 && (
+                <div className="flex items-center justify-between text-zinc-600">
+                  <span>DTF Artwork Add-on</span>
+                  <span className="font-semibold text-[#e11d24] tabular-nums">
+                    {formatCurrency(dtfSubtotal)}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between border-t border-zinc-200 pt-2 text-sm font-extrabold text-[#0f1012]">
+                <span>Estimated Total</span>
+                <span className="tabular-nums">{formatCurrency(grandTotal)}</span>
+              </div>
             </div>
             <button
               type="button"

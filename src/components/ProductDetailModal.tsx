@@ -1,5 +1,5 @@
-import { Check, Minus, Paintbrush, Plus, Sparkles, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, Lock, Minus, Paintbrush, Plus, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ApparelProduct,
   BRANDING_METHODS,
@@ -8,6 +8,12 @@ import {
   SwatchColor,
   getColorForItem,
 } from '../data/catalog';
+import {
+  calculateBulkQuote,
+  formatCurrency,
+  formatUnitPrice,
+  parseMoqNumber,
+} from '../utils/pricingEngine';
 import { renderProductCutout } from '../utils/studioImageEngine';
 
 interface ProductDetailModalProps {
@@ -47,7 +53,7 @@ export function ProductDetailModal({
     if (!product) return;
     setSize('M');
     setBrandingMethod(BRANDING_METHODS[0]);
-    setQuantity(1);
+    setQuantity(parseMoqNumber(product.moq));
     setAddedFeedback(false);
   }, [product]);
 
@@ -71,7 +77,21 @@ export function ProductDetailModal({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [product, onClose]);
 
-  if (!product || !selectedColor) return null;
+  const quote = useMemo(
+    () => (product ? calculateBulkQuote(product, quantity) : null),
+    [product, quantity]
+  );
+
+  if (!product || !selectedColor || !quote) return null;
+
+  const handleQtyInput = (raw: string) => {
+    const parsed = parseInt(raw.replace(/[^\d]/g, ''), 10);
+    if (Number.isNaN(parsed)) {
+      setQuantity(1);
+      return;
+    }
+    setQuantity(Math.min(50000, Math.max(1, parsed)));
+  };
 
   const handleAdd = () => {
     onAddToBag({
@@ -94,7 +114,7 @@ export function ProductDetailModal({
       onClick={onClose}
     >
       <div
-        className="relative grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#0f1012]/15 bg-white shadow-[0_28px_80px_rgba(15,16,18,0.35)] md:grid-cols-12 max-h-[92vh] overflow-y-auto"
+        className="relative grid w-full max-w-5xl overflow-hidden rounded-2xl border border-[#0f1012]/15 bg-white shadow-[0_28px_80px_rgba(15,16,18,0.35)] md:grid-cols-12 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -108,7 +128,7 @@ export function ProductDetailModal({
         </button>
 
         {/* Left: Branded Studio Garment Cutout Stage */}
-        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-6 sm:p-8 md:col-span-6">
+        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-6 sm:p-8 md:col-span-5">
           <div className="flex w-full items-center justify-between">
             <img
               src={BRAND_INFO.logoUrl}
@@ -121,7 +141,7 @@ export function ProductDetailModal({
             </span>
           </div>
 
-          <div className="my-6 flex h-[280px] sm:h-[340px] w-full items-center justify-center">
+          <div className="my-6 flex h-[260px] sm:h-[330px] w-full items-center justify-center">
             {cutoutUrl ? (
               <img
                 src={cutoutUrl}
@@ -134,14 +154,29 @@ export function ProductDetailModal({
             )}
           </div>
 
-          <div className="flex w-full items-center justify-between border-t border-[#0f1012]/10 pt-3 text-xs text-zinc-600">
-            <span>{product.fabricSpec}</span>
-            <span className="font-semibold text-[#0f1012]">{product.moq}</span>
+          <div className="w-full space-y-2 border-t border-[#0f1012]/10 pt-3">
+            <div className="flex items-center justify-between text-xs text-zinc-600">
+              <span className="truncate pr-2">{product.fabricSpec}</span>
+              <span className="font-semibold text-[#0f1012] whitespace-nowrap">
+                {product.moq}
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500">
+              FOB Sialkot direct-factory rates include woven neck/care labels &amp; customization setup. Bulk discount caps at{' '}
+              <span className="font-bold text-[#0f1012]">
+                {quote.maxDiscountPct}% off
+              </span>{' '}
+              (floor{' '}
+              <span className="font-bold text-[#0f1012] tabular-nums">
+                {formatUnitPrice(quote.floorPrice)}/{quote.unitLabel}
+              </span>
+              ).
+            </p>
           </div>
         </div>
 
-        {/* Right: Specifications, Swatches, Sizes, Branding Method & Bag CTA */}
-        <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-6 space-y-5">
+        {/* Right: Pricing, Volume Tier Table, Sizes, Branding Method & Bag CTA */}
+        <div className="flex flex-col justify-between p-6 sm:p-7 md:col-span-7 space-y-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
               {BRAND_INFO.name} Manufacturing
@@ -149,21 +184,123 @@ export function ProductDetailModal({
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#0f1012]">
               {product.name}
             </h2>
-            <p className="mt-1 text-sm text-zinc-600">{product.subtitle}</p>
+            <p className="mt-0.5 text-sm text-zinc-600">{product.subtitle}</p>
 
-            <div className="mt-3 flex items-baseline gap-3">
-              <span className="font-display text-2xl font-extrabold tabular-nums text-[#0f1012]">
-                ${product.price}
-              </span>
-              <span className="text-xs text-zinc-500">
-                Unit wholesale price · {product.moq}
-              </span>
+            {/* Live Unit Rate Display */}
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#0f1012]/12 bg-[#f7f6f3] px-4 py-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+                  {quote.discountPct > 0
+                    ? `Volume Rate (${quote.activeTier.label} ${quote.unitLabelPlural})`
+                    : `Custom Rate (${product.moq})`}
+                </p>
+                <div className="mt-0.5 flex items-baseline gap-2">
+                  <span className="font-display text-3xl font-extrabold text-[#0f1012] tabular-nums leading-none">
+                    {formatUnitPrice(quote.unitPrice)}
+                  </span>
+                  <span className="text-xs font-semibold text-zinc-500">
+                    / {quote.unitLabel}
+                  </span>
+                  {quote.discountPct > 0 ? (
+                    <span className="text-xs text-zinc-400 line-through tabular-nums">
+                      {formatUnitPrice(quote.baseUnitPrice)}
+                    </span>
+                  ) : (
+                    product.originalPrice &&
+                    product.originalPrice > product.price && (
+                      <span className="text-xs text-zinc-400 line-through tabular-nums">
+                        {formatUnitPrice(product.originalPrice)}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+
+              <div className="text-right">
+                {quote.isAtFloor ? (
+                  <span className="inline-flex items-center gap-1 rounded bg-[#0f1012] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <Lock className="h-3 w-3 text-[#e11d24]" />
+                    Floor Cap -{quote.maxDiscountPct}%
+                  </span>
+                ) : quote.discountPct > 0 ? (
+                  <span className="inline-block rounded bg-emerald-700 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white tabular-nums">
+                    Save {quote.discountPct}% ({formatCurrency(quote.totalSavings)})
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-zinc-500">
+                    {quote.isBelowMoq
+                      ? `Below MOQ (${quote.moqNumber} ${quote.unitLabelPlural})`
+                      : 'Base custom rate'}
+                  </span>
+                )}
+                {quote.nextTier && (
+                  <p className="mt-1 text-[11px] text-zinc-600 tabular-nums">
+                    Add{' '}
+                    <span className="font-bold text-[#0f1012]">
+                      {quote.unitsToNextTier}
+                    </span>{' '}
+                    more for{' '}
+                    <span className="font-bold text-emerald-700">
+                      {formatUnitPrice(quote.nextTier.unitPrice)}/{quote.unitLabel}
+                    </span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Interactive Volume Discount Tiers (Click any tier to jump quantity) */}
+            <div className="mt-3">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#0f1012] mb-1.5">
+                <span>Volume Discount Tiers (Click to select qty)</span>
+                <span className="text-zinc-500 font-semibold">
+                  Max {quote.maxDiscountPct}% off floor
+                </span>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                {quote.tiers.map((tier) => {
+                  const isActive = quote.activeTier.minQty === tier.minQty;
+                  return (
+                    <button
+                      key={tier.minQty}
+                      type="button"
+                      onClick={() => setQuantity(tier.minQty)}
+                      className={`flex flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#e11d24] bg-[#e11d24]/6 text-[#0f1012]'
+                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#0f1012]/40'
+                      }`}
+                    >
+                      <span className="text-[10px] font-bold tabular-nums text-zinc-500">
+                        {tier.label}
+                      </span>
+                      <span className="mt-0.5 font-display text-xs font-extrabold tabular-nums text-[#0f1012]">
+                        {formatUnitPrice(tier.unitPrice)}
+                      </span>
+                      <span
+                        className={`text-[9px] font-bold uppercase tracking-wider tabular-nums ${
+                          tier.isFloorCap
+                            ? 'text-[#e11d24]'
+                            : tier.discountPct > 0
+                              ? 'text-emerald-700'
+                              : 'text-zinc-400'
+                        }`}
+                      >
+                        {tier.isFloorCap
+                          ? `-${tier.discountPct}% Floor`
+                          : tier.discountPct > 0
+                            ? `-${tier.discountPct}%`
+                            : 'Base'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Size Selector */}
-            <div className="mt-5">
+            <div className="mt-4">
               <span className="text-xs font-semibold text-[#0f1012]">Size</span>
-              <div className="mt-2 grid grid-cols-6 gap-1.5">
+              <div className="mt-1.5 grid grid-cols-6 gap-1.5">
                 {SIZES.map((s) => {
                   const active = size === s;
                   return (
@@ -185,11 +322,11 @@ export function ProductDetailModal({
             </div>
 
             {/* Branding Technique */}
-            <div className="mt-5">
+            <div className="mt-4">
               <span className="text-xs font-semibold text-[#0f1012]">
                 Custom Logo Branding Method
               </span>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
                 {BRANDING_METHODS.map((method) => {
                   const active = brandingMethod === method;
                   return (
@@ -197,7 +334,7 @@ export function ProductDetailModal({
                       key={method}
                       type="button"
                       onClick={() => setBrandingMethod(method)}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
+                      className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${
                         active
                           ? 'border-[#e11d24] bg-[#e11d24]/5 text-[#0f1012] font-semibold'
                           : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
@@ -213,25 +350,40 @@ export function ProductDetailModal({
           </div>
 
           {/* Quantity + Action CTAs */}
-          <div className="pt-4 border-t border-zinc-200 space-y-2.5">
+          <div className="pt-3 border-t border-zinc-200 space-y-2.5">
+            <div className="flex items-center justify-between text-xs text-zinc-600">
+              <span>
+                Est. Total ({quantity} × {formatCurrency(quote.unitPrice)})
+              </span>
+              <span className="font-display text-base font-extrabold text-[#0f1012] tabular-nums">
+                {formatCurrency(quote.lineTotal)}
+              </span>
+            </div>
+
             <div className="flex items-center gap-3">
               <div className="flex items-center rounded-full border border-zinc-300 bg-white">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="flex h-10 w-10 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
+                  className="flex h-10 w-9 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="w-8 text-center text-xs font-bold tabular-nums text-[#0f1012]">
-                  {quantity}
-                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={50000}
+                  value={quantity}
+                  onChange={(e) => handleQtyInput(e.target.value)}
+                  aria-label="Order quantity"
+                  className="w-14 bg-transparent text-center text-xs font-bold tabular-nums text-[#0f1012] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={() => setQuantity((q) => Math.min(50000, q + 1))}
                   aria-label="Increase quantity"
-                  className="flex h-10 w-10 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
+                  className="flex h-10 w-9 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -248,36 +400,39 @@ export function ProductDetailModal({
                     <span>Added to Bag</span>
                   </>
                 ) : (
-                  <span>
-                    Add to Bag — <span className="tabular-nums">${product.price * quantity}</span>
+                  <span className="tabular-nums">
+                    Add {quantity} {quantity === 1 ? quote.unitLabel : quote.unitLabelPlural} ·{' '}
+                    {formatCurrency(quote.lineTotal)}
                   </span>
                 )}
               </button>
             </div>
 
-            {onOpenCustomizer && (
-              <button
-                type="button"
-                onClick={() => onOpenCustomizer(product)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0f1012] py-2.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 cursor-pointer"
-              >
-                <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
-                <span>Customize This Product (Add Text &amp; Logo)</span>
-              </button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {onOpenCustomizer && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCustomizer(product)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0f1012] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 cursor-pointer"
+                >
+                  <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+                  <span>Customize Text &amp; Logo</span>
+                </button>
+              )}
 
-            {product.modelPhoto && onTryOnHero && (
-              <button
-                type="button"
-                onClick={() => {
-                  onTryOnHero(product, selectedColor);
-                  onClose();
-                }}
-                className="w-full rounded-full border border-[#0f1012] bg-white py-2.5 text-xs font-bold text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
-              >
-                Try This Garment on Hero Model
-              </button>
-            )}
+              {product.modelPhoto && onTryOnHero && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTryOnHero(product, selectedColor);
+                    onClose();
+                  }}
+                  className="flex-1 rounded-full border border-[#0f1012] bg-white px-4 py-2.5 text-xs font-bold text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
+                >
+                  Try on Hero Model
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

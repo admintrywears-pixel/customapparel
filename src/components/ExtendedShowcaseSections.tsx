@@ -14,6 +14,7 @@ import {
   getColorForItem,
   getProductById,
 } from '../data/catalog';
+import { formatUnitPrice } from '../utils/pricingEngine';
 
 interface ExtendedShowcaseProps {
   thumbnails: Record<string, string>;
@@ -65,8 +66,8 @@ const SECTION_06_SLIDES: PairedLookSlide[] = [
     tag: 'Heavyweight Collegiate',
     title: 'Boxy & Heritage Varsity Jackets',
     subtitle: '24oz Melton wool paired with suede sleeves & zigzag geometric knit ribs.',
-    modelUrl: STUDIO_ASSETS.maleVarsity,
-    modelAlt: 'Model wearing Varsity Jacket',
+    modelUrl: STUDIO_ASSETS.ext01OxbloodVarsity,
+    modelAlt: 'Model wearing Oxblood Burgundy & Camel Suede-Sleeve Varsity Jacket',
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
     productIds: ['ext-v2-oxblood-camel-varsity', 'ext-navy-cream-varsity'],
@@ -76,8 +77,8 @@ const SECTION_06_SLIDES: PairedLookSlide[] = [
     tag: 'Selvedge & Chore Utility',
     title: 'Camo-Pocket Chore & Indigo Denim',
     subtitle: '13oz herringbone workwear & 14oz raw selvedge trucker cuts.',
-    modelUrl: STUDIO_ASSETS.extVarsityAlt,
-    modelAlt: 'Model wearing Designer Outerwear',
+    modelUrl: STUDIO_ASSETS.ext02CamoChore,
+    modelAlt: 'Model wearing Olive & Mustard Chore Coat with Indigo Jeans',
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
     productIds: ['ext-v2-olive-camo-chore', 'ext-indigo-selvedge-denim'],
@@ -87,8 +88,8 @@ const SECTION_06_SLIDES: PairedLookSlide[] = [
     tag: 'Thermal Down Loft',
     title: 'Wavy Bubble & Sandstone Puffers',
     subtitle: 'Sculpted matte velvet baffles & high-loft recycled ripstop shells.',
-    modelUrl: STUDIO_ASSETS.femalePuffer,
-    modelAlt: 'Model wearing Quilted Puffer Jacket',
+    modelUrl: STUDIO_ASSETS.ext03SandPuffer,
+    modelAlt: 'Model wearing Sandstone Wavy Quilted Bubble Puffer Jacket',
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
     productIds: ['ext-v2-maroon-rose-puffer', 'ext-camel-down-puffer'],
@@ -98,8 +99,8 @@ const SECTION_06_SLIDES: PairedLookSlide[] = [
     tag: 'Anorak & Flight Bomber',
     title: 'Topo-Print Anorak & Stealth Bomber',
     subtitle: 'Contour-printed storm shells & matte brass-zip MA-1 silhouettes.',
-    modelUrl: STUDIO_ASSETS.femaleSatinBomber,
-    modelAlt: 'Model wearing Bomber Jacket',
+    modelUrl: STUDIO_ASSETS.ext04TopoAnorak,
+    modelAlt: 'Model wearing Charcoal & Off-White Topo-Print Anorak',
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
     productIds: ['ext-v2-sage-topo-anorak', 'ext-stealth-gold-bomber'],
@@ -112,8 +113,8 @@ const SECTION_07_SLIDES: PairedLookSlide[] = [
     tag: 'Streetwear Foundation',
     title: 'Acid-Wash Tees & Utility Cargos',
     subtitle: '280 GSM enzyme-washed boxy jerseys matched with articulated ripstop cargos.',
-    modelUrl: STUDIO_ASSETS.extShirtShort,
-    modelAlt: 'Model wearing Casual Streetwear Set',
+    modelUrl: STUDIO_ASSETS.ext05AcidCargo,
+    modelAlt: 'Model wearing Acid-Wash Charcoal Boxy Tee & Khaki Cargo Pants',
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
     productIds: ['ext-acid-charcoal-tee', 'ext-slate-utility-cargo'],
@@ -123,8 +124,8 @@ const SECTION_07_SLIDES: PairedLookSlide[] = [
     tag: 'Heavyweight Fleece Drop',
     title: '460 GSM Espresso & Cobalt Hoodies',
     subtitle: 'Double-lined structured hoods in rich pigment-dyed organic fleece.',
-    modelUrl: STUDIO_ASSETS.maleCargoHoodie,
-    modelAlt: 'Model wearing Heavyweight Hoodie',
+    modelUrl: STUDIO_ASSETS.ext06EspressoHoodie,
+    modelAlt: 'Model wearing Espresso Heavyweight Hoodie & Cream Sweatpants',
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
     productIds: ['ext-espresso-heavy-hoodie', 'ext-cobalt-heavy-hoodie'],
@@ -134,8 +135,8 @@ const SECTION_07_SLIDES: PairedLookSlide[] = [
     tag: 'Layered Technical Fleece',
     title: 'Tech Zip Hoodies & Sherpa Half-Zip',
     subtitle: 'Bonded pocket interlock zips paired with plush polar fleece pullovers.',
-    modelUrl: STUDIO_ASSETS.femaleHoodie,
-    modelAlt: 'Model wearing Oversized Hoodie',
+    modelUrl: STUDIO_ASSETS.ext07SherpaHalfzip,
+    modelAlt: 'Model wearing Cream & Forest Sherpa Half-Zip Pullover',
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
     productIds: ['ext-charcoal-zip-hoodie', 'ext-cream-halfzip-fleece'],
@@ -145,8 +146,8 @@ const SECTION_07_SLIDES: PairedLookSlide[] = [
     tag: 'Club & Layering Capsule',
     title: 'Tipped Pique Polo & Quilted Gilet',
     subtitle: '230 GSM combed cotton pique matched with insulated studio vests.',
-    modelUrl: STUDIO_ASSETS.extPiquePolo,
-    modelAlt: 'Model wearing Tipped Pique Polo',
+    modelUrl: STUDIO_ASSETS.ext08PoloGilet,
+    modelAlt: 'Model wearing Emerald Pique Polo & Olive Quilted Gilet Vest',
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
     productIds: ['ext-black-tipped-polo', 'ext-crimson-puffer-vest'],
@@ -159,8 +160,8 @@ const SECTION_08_SLIDES: PairedLookSlide[] = [
     tag: 'Cold-Weather & Travel Goods',
     title: 'Terracotta Winter Kit & Leather Tote',
     subtitle: 'Coordinated merino knit accessories & full-grain pebble weekender totes.',
-    modelUrl: STUDIO_ASSETS.extToteWinter,
-    modelAlt: 'Model carrying Weekender Tote Bag',
+    modelUrl: STUDIO_ASSETS.ext09TerracottaTote,
+    modelAlt: 'Model wearing Terracotta Winter Kit with Cognac Leather Weekender Tote',
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
     productIds: ['ext-terracotta-winter-kit', 'ext-sand-leather-tote'],
@@ -170,8 +171,8 @@ const SECTION_08_SLIDES: PairedLookSlide[] = [
     tag: 'Expedition & Luggage',
     title: 'Storm Parka & Hard-Shell Carry-On',
     subtitle: '3-layer waterproof alpine outerwear paired with matte polycarbonate luggage.',
-    modelUrl: STUDIO_ASSETS.extParkaCase,
-    modelAlt: 'Model with Expedition Parka and Travel Case',
+    modelUrl: STUDIO_ASSETS.ext10ParkaSuitcase,
+    modelAlt: 'Model wearing Alpine Storm Parka with Hard-Shell Carry-On Suitcase',
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
     productIds: ['ext-violet-expedition-parka', 'ext-crimson-carryon-case'],
@@ -181,8 +182,8 @@ const SECTION_08_SLIDES: PairedLookSlide[] = [
     tag: 'Enzyme-Washed Terry',
     title: 'Forest Pine & Ember Crewnecks',
     subtitle: '420–430 GSM vintage loopback sweatshirts ready for puff print & embroidery.',
-    modelUrl: STUDIO_ASSETS.femaleCrewneck,
-    modelAlt: 'Model wearing Crewneck Sweatshirt',
+    modelUrl: STUDIO_ASSETS.ext11PineCrewneck,
+    modelAlt: 'Model wearing Forest Pine Vintage Crewneck Sweatshirt',
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
     productIds: ['ext-forest-studio-crewneck', 'ext-ember-washed-crewneck'],
@@ -195,8 +196,8 @@ const SECTION_09_SLIDES: PairedLookSlide[] = [
     tag: 'Club Track & Training',
     title: 'Obsidian Pro Tracksuit Components',
     subtitle: '260–280 GSM tricot interlock zip tops & zippered tapered joggers.',
-    modelUrl: STUDIO_ASSETS.femaleTracksuit,
-    modelAlt: 'Athlete wearing Pro Tracksuit',
+    modelUrl: STUDIO_ASSETS.ext12ObsidianTracksuit,
+    modelAlt: 'Model wearing All-Black Matte Technical Tracksuit',
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
     productIds: ['ext-obsidian-womens-track', 'ext-obsidian-track-joggers'],
@@ -206,8 +207,8 @@ const SECTION_09_SLIDES: PairedLookSlide[] = [
     tag: 'Track & Alpine Protection',
     title: 'Gunmetal Moto Suit & Storm Shell',
     subtitle: '1.3mm full-grain armored racing leather & breathable ripstop team shells.',
-    modelUrl: STUDIO_ASSETS.extTracksuitPro,
-    modelAlt: 'Athlete wearing Performance Outerwear',
+    modelUrl: STUDIO_ASSETS.ext13GunmetalMoto,
+    modelAlt: 'Model wearing Gunmetal & Crimson Full-Body Leather Moto Suit',
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
     productIds: ['ext-gunmetal-moto-suit', 'ext-sage-stone-windbreaker'],
@@ -217,8 +218,8 @@ const SECTION_09_SLIDES: PairedLookSlide[] = [
     tag: 'Match-Day Football',
     title: 'Mint & Crimson Sublimated Kits',
     subtitle: '165–170 GSM aero-cool dry-fit match jerseys engineered for full crests.',
-    modelUrl: STUDIO_ASSETS.extSoccerPro,
-    modelAlt: 'Athlete wearing Sublimated Soccer Kit',
+    modelUrl: STUDIO_ASSETS.ext14MintSoccer,
+    modelAlt: 'Model wearing Mint & Obsidian Sublimated Soccer Kit',
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
     productIds: ['ext-mint-obsidian-soccer', 'ext-crimson-stripe-soccer'],
@@ -228,8 +229,8 @@ const SECTION_09_SLIDES: PairedLookSlide[] = [
     tag: 'Court Mesh Uniforms',
     title: 'Forest Gold & Cobalt Court Kits',
     subtitle: 'Micro-perforated pinhole mesh uniforms & quick-dry performance singlets.',
-    modelUrl: STUDIO_ASSETS.extBasketballPro,
-    modelAlt: 'Athlete wearing Basketball Uniform',
+    modelUrl: STUDIO_ASSETS.ext15ForestBasketball,
+    modelAlt: 'Model wearing Forest Green & Gold Mesh Basketball Uniform',
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
     productIds: ['ext-forest-gold-basketball', 'ext-cobalt-court-singlet'],
@@ -242,8 +243,8 @@ const SECTION_10_SLIDES: PairedLookSlide[] = [
     tag: 'Active Capsule · Look 01',
     title: 'Terracotta Bra & Burgundy Flares',
     subtitle: 'Ribbed seamless square-neck bra paired with sculpted V-waist kick-flare tights.',
-    modelUrl: STUDIO_ASSETS.extFitTerracotta,
-    modelAlt: 'Fitness model in Terracotta and Burgundy Activewear',
+    modelUrl: STUDIO_ASSETS.ext16TerracottaFlare,
+    modelAlt: 'Model wearing Terracotta Ribbed Bra & Burgundy Flared Yoga Leggings',
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sports-bras',
     productIds: ['ext-terracotta-ribbed-bra', 'ext-burgundy-flare-leggings'],
@@ -253,8 +254,8 @@ const SECTION_10_SLIDES: PairedLookSlide[] = [
     tag: 'Active Capsule · Look 02',
     title: 'Midnight Strappy Bra & Petrol Tights',
     subtitle: 'Crisscross studio support top matched with dual-pocket compression leggings.',
-    modelUrl: STUDIO_ASSETS.extFitMidnight,
-    modelAlt: 'Fitness model in Midnight Navy and Petrol Activewear',
+    modelUrl: STUDIO_ASSETS.ext17MidnightPetrol,
+    modelAlt: 'Model wearing Midnight Navy Strappy Bra & Petrol Compression Leggings',
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
     productIds: ['ext-midnight-strappy-bra', 'ext-petrol-pocket-tights'],
@@ -264,8 +265,8 @@ const SECTION_10_SLIDES: PairedLookSlide[] = [
     tag: 'Express Ready Stock',
     title: 'Burgundy Satin & Sapphire Varsity',
     subtitle: 'Laminated glossy team bombers & classic 24oz wool letterman jackets.',
-    modelUrl: STUDIO_ASSETS.extSatinBomber,
-    modelAlt: 'Model wearing Express Satin Bomber Jacket',
+    modelUrl: STUDIO_ASSETS.ext18BurgundySatin,
+    modelAlt: 'Model wearing Deep Burgundy Satin Bomber Jacket',
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
     productIds: ['ext-burgundy-satin-bomber', 'ext-sapphire-white-varsity'],
@@ -275,8 +276,8 @@ const SECTION_10_SLIDES: PairedLookSlide[] = [
     tag: 'Storm & Coaches Edition',
     title: 'Cobalt Storm Shell & Crimson Coaches',
     subtitle: 'Weatherproof technical shells & glossy satin coaches jackets ready to brand.',
-    modelUrl: STUDIO_ASSETS.femaleWindbreaker,
-    modelAlt: 'Model wearing Technical Storm Jacket',
+    modelUrl: STUDIO_ASSETS.ext19CoachesBomber,
+    modelAlt: 'Model wearing Glossy Coaches Satin Jacket',
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
     productIds: ['ext-cobalt-storm-shell', 'ext-crimson-satin-coaches'],
@@ -360,25 +361,24 @@ function DiagonalSplitRunwaySection({
 
       {/* Center Stage: Left Model Frame + Right Synced Garments */}
       <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 py-3 lg:grid-cols-12 min-h-0 items-center">
-        {/* Left: Active Standing Model inside Solid Studio Editorial Frame */}
+        {/* Left: Active Standing Model inside Solid Studio Editorial Frame (dead-center crossfade, zero seam) */}
         <div className="relative lg:col-span-5 flex h-full min-h-[280px] max-h-[500px] items-end justify-center overflow-hidden rounded-3xl border border-black/10 bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] shadow-[0_30px_70px_rgba(0,0,0,0.28)]">
+          <div
+            className="pointer-events-none absolute inset-x-16 bottom-3 h-5 rounded-full bg-black/10 blur-md"
+            aria-hidden="true"
+          />
           {SECTION_06_SLIDES.map((s, idx) => {
-            const d = idx - floatIdx;
-            if (Math.abs(d) > 1.05) return null;
-            const xPct = d * 100;
+            const isActive = idx === activeIdx;
             return (
               <div
                 key={s.id}
                 style={{
-                  transform: `translate3d(${xPct}%, 0, 0)`,
-                  zIndex: Math.abs(d) < 0.5 ? 20 : 10,
+                  opacity: isActive ? 1 : 0,
+                  transform: isActive ? 'scale(1)' : 'scale(0.96)',
+                  zIndex: isActive ? 20 : 10,
                 }}
-                className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] px-4 pt-5 pb-2 will-change-transform"
+                className="pointer-events-none absolute inset-0 flex items-end justify-center px-4 pt-5 pb-2 transition-all duration-500 ease-out will-change-[opacity,transform]"
               >
-                <div
-                  className="pointer-events-none absolute inset-x-14 bottom-3 h-5 rounded-full bg-black/10 blur-md"
-                  aria-hidden="true"
-                />
                 <img
                   src={s.modelUrl}
                   alt={s.modelAlt}
@@ -443,7 +443,7 @@ function DiagonalSplitRunwaySection({
                       {prod.name}
                     </p>
                     <p className="mt-0.5 text-xs text-zinc-400 tabular-nums">
-                      ${prod.price} · {prod.moq}
+                      <span className="font-bold text-white">{formatUnitPrice(prod.price)}</span> · {prod.moq}
                     </p>
                   </div>
                   <div className="mt-3 flex items-center gap-1.5">
@@ -652,8 +652,8 @@ function KineticStackCasualSection({
                     <p className="truncate font-display text-xs font-bold text-white">
                       {prod.name}
                     </p>
-                    <p className="text-[11px] text-zinc-400 tabular-nums">
-                      ${prod.price} · {prod.fabricSpec.split(' ').slice(0, 3).join(' ')}
+                    <p className="text-[11px] text-zinc-400">
+                      {prod.fabricSpec.split(' ').slice(0, 3).join(' ')}
                     </p>
                   </div>
                   <div className="mt-2.5 flex items-center gap-1.5">
@@ -839,7 +839,7 @@ function AtelierMarqueeRailSection({
                               {p.name}
                             </p>
                             <p className="text-[11px] text-zinc-500 tabular-nums">
-                              ${p.price} · {p.moq}
+                              <span className="font-bold text-[#0f1012]">{formatUnitPrice(p.price)}</span> · {p.moq}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
@@ -996,8 +996,8 @@ function CinematicArenaTunnelSection({
                   <p className="truncate font-display text-sm font-bold text-white">
                     {prod.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-400 tabular-nums">
-                    ${prod.price} · {prod.fabricSpec.split(' ').slice(0, 3).join(' ')}
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    {prod.fabricSpec.split(' ').slice(0, 3).join(' ')}
                   </p>
                   <div className="mt-2.5 flex items-center gap-1.5">
                     <button
@@ -1028,23 +1028,22 @@ function CinematicArenaTunnelSection({
             aria-hidden="true"
           />
           <div className="relative h-full w-full max-w-[345px] overflow-hidden rounded-t-[180px] rounded-b-3xl border border-white/25 bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] shadow-[0_32px_80px_rgba(0,0,0,0.75)]">
+            <div
+              className="pointer-events-none absolute inset-x-12 bottom-3 h-4 rounded-full bg-black/10 blur-md"
+              aria-hidden="true"
+            />
             {SECTION_09_SLIDES.map((s, idx) => {
-              const d = idx - floatIdx;
-              if (Math.abs(d) > 1.05) return null;
-              const xPct = d * 100;
+              const isActive = idx === activeIdx;
               return (
                 <div
                   key={s.id}
                   style={{
-                    transform: `translate3d(${xPct}%, 0, 0)`,
-                    zIndex: Math.abs(d) < 0.5 ? 20 : 10,
+                    opacity: isActive ? 1 : 0,
+                    transform: isActive ? 'scale(1)' : 'scale(0.96)',
+                    zIndex: isActive ? 20 : 10,
                   }}
-                  className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] px-3 pt-4 pb-2 will-change-transform"
+                  className="pointer-events-none absolute inset-0 flex items-end justify-center px-3 pt-4 pb-2 transition-all duration-500 ease-out will-change-[opacity,transform]"
                 >
-                  <div
-                    className="pointer-events-none absolute inset-x-12 bottom-3 h-4 rounded-full bg-black/10 blur-md"
-                    aria-hidden="true"
-                  />
                   <img
                     src={s.modelUrl}
                     alt={s.modelAlt}
@@ -1105,7 +1104,7 @@ function CinematicArenaTunnelSection({
                   {products[1].name}
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-400 tabular-nums">
-                  ${products[1].price} · {products[1].moq}
+                  <span className="font-bold text-white">{formatUnitPrice(products[1].price)}</span> · {products[1].moq}
                 </p>
                 <div className="mt-2.5 flex items-center gap-1.5">
                   <button
@@ -1195,25 +1194,24 @@ function AtelierArchiveShowroomSection({
 
       {/* Main Counter-Parallax Split: Left Dark Frame Model | Right Matched Items */}
       <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 py-2 lg:grid-cols-12 min-h-0 items-center">
-        {/* Left: Sleek Warm-Ivory Studio Frame Holding Standing Model (Opaque vertical elevator glide) */}
+        {/* Left: Sleek Warm-Ivory Studio Frame Holding Standing Model (dead-center crossfade, zero seam) */}
         <div className="relative lg:col-span-4 flex h-[280px] sm:h-[420px] items-end justify-center overflow-hidden rounded-2xl border border-black/15 bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] shadow-[0_24px_60px_rgba(15,16,18,0.14)]">
+          <div
+            className="pointer-events-none absolute inset-x-12 bottom-3 h-4 rounded-full bg-black/10 blur-md"
+            aria-hidden="true"
+          />
           {SECTION_10_SLIDES.map((s, idx) => {
-            const d = idx - floatIdx;
-            if (Math.abs(d) > 1.05) return null;
-            const yPct = d * 100;
+            const isActive = idx === activeIdx;
             return (
               <div
                 key={s.id}
                 style={{
-                  transform: `translate3d(0, ${yPct}%, 0)`,
-                  zIndex: Math.abs(d) < 0.5 ? 20 : 10,
+                  opacity: isActive ? 1 : 0,
+                  transform: isActive ? 'scale(1)' : 'scale(0.96)',
+                  zIndex: isActive ? 20 : 10,
                 }}
-                className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] px-3 pt-4 pb-2 will-change-transform"
+                className="pointer-events-none absolute inset-0 flex items-end justify-center px-3 pt-4 pb-2 transition-all duration-500 ease-out will-change-[opacity,transform]"
               >
-                <div
-                  className="pointer-events-none absolute inset-x-12 bottom-3 h-4 rounded-full bg-black/10 blur-md"
-                  aria-hidden="true"
-                />
                 <img
                   src={s.modelUrl}
                   alt={s.modelAlt}
@@ -1279,7 +1277,7 @@ function AtelierArchiveShowroomSection({
                       {prod.name}
                     </p>
                     <p className="mt-0.5 text-xs text-zinc-500 tabular-nums">
-                      ${prod.price} · {prod.moq}
+                      <span className="font-bold text-[#0f1012]">{formatUnitPrice(prod.price)}</span> · {prod.moq}
                     </p>
                   </div>
                   <div className="mt-3 flex items-center gap-1.5">

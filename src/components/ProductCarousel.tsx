@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef } from 'react';
 import { ApparelProduct, SwatchColor } from '../data/catalog';
+import { formatUnitPrice } from '../utils/pricingEngine';
 
 interface ProductCarouselProps {
   items: ApparelProduct[];
@@ -150,11 +151,8 @@ export function ProductCarousel({
                 <p className="truncate text-xs font-bold text-[#0f1012] group-hover:text-[#e11d24] transition-colors">
                   {item.name}
                 </p>
-                <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-                  {item.fit} · {item.moq}
-                </p>
-                <p className="mt-1 text-xs font-bold tabular-nums text-[#0f1012]">
-                  ${item.price}
+                <p className="mt-0.5 truncate text-[11px] font-semibold text-zinc-500 tabular-nums">
+                  {formatUnitPrice(item.price)} · {item.moq}
                 </p>
               </div>
             </button>
@@ -196,8 +194,8 @@ export function ProductCarousel({
                 <p className="text-xs font-bold text-[#0f1012] whitespace-nowrap">
                   {item.name}
                 </p>
-                <p className="text-[11px] text-zinc-500 tabular-nums">
-                  {item.fit} · ${item.price}
+                <p className="text-[11px] font-semibold text-zinc-500 tabular-nums">
+                  {formatUnitPrice(item.price)} · {item.moq}
                 </p>
               </div>
             </button>

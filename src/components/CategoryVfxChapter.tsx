@@ -17,6 +17,7 @@ import {
   getProductById,
   getProductsForSubCategory,
 } from '../data/catalog';
+import { formatUnitPrice } from '../utils/pricingEngine';
 
 export type VfxThemeKind =
   | 'orbital'
@@ -217,9 +218,6 @@ function JacketsOrbitalStage({
                     <span className="truncate text-zinc-500">
                       {entry.subCategory.name}
                     </span>
-                    <span className="font-mono text-[#0f1012] tabular-nums">
-                      ${entry.product.price}
-                    </span>
                   </div>
 
                   {/* Seamless Studio Product Frame */}
@@ -259,6 +257,10 @@ function JacketsOrbitalStage({
           </span>
           <span aria-hidden="true">·</span>
           <span className="text-zinc-200 font-semibold">{activeEntry.product.fabricSpec}</span>
+          <span aria-hidden="true" className="hidden sm:inline">·</span>
+          <span className="font-bold text-white tabular-nums">
+            {formatUnitPrice(activeEntry.product.price)}
+          </span>
           <span aria-hidden="true" className="hidden sm:inline">·</span>
           <span className="hidden sm:inline">{activeEntry.product.moq}</span>
         </div>
@@ -368,9 +370,6 @@ function CasualLookbookStage({
                     {entry.subCategory.name}
                   </span>
                 </div>
-                <span className="font-mono text-xs text-zinc-500 tabular-nums shrink-0">
-                  ${entry.product.price}
-                </span>
               </button>
             );
           })}
@@ -456,7 +455,7 @@ function CasualLookbookStage({
                       {entry.product.name}
                     </p>
                     <p className="text-xs text-zinc-500 tabular-nums">
-                      ${entry.product.price} · {entry.totalSubCount}{' '}
+                      {entry.totalSubCount}{' '}
                       {entry.totalSubCount === 1 ? 'style' : 'styles'}
                     </p>
                   </div>
@@ -521,15 +520,19 @@ function FitnessMonolithStage({
   onOpenProduct,
   onCustomizeProduct,
 }: StageContextProps) {
-  const bras = getProductsForSubCategory('sports-bras').slice(0, 5);
-  const leggings = getProductsForSubCategory('yoga-leggings').slice(0, 5);
+  const bras = FITNESS_TRYON_SETS.slice(0, 5)
+    .map((s) => getProductById(s.braId))
+    .filter((p): p is ApparelProduct => Boolean(p));
+  const leggings = FITNESS_TRYON_SETS.slice(0, 5)
+    .map((s) => getProductById(s.leggingId))
+    .filter((p): p is ApparelProduct => Boolean(p));
   const maxIdx = FITNESS_TRYON_SETS.length - 1;
   const floatIndex = scrollProgress * maxIdx;
   const activeIdx = Math.min(maxIdx, Math.max(0, Math.round(floatIndex)));
   const activeSet = FITNESS_TRYON_SETS[activeIdx] ?? FITNESS_TRYON_SETS[0];
-  const activeBra = getProductById(activeSet.braId) ?? bras[activeIdx] ?? bras[0];
-  const activeLegging =
-    getProductById(activeSet.leggingId) ?? leggings[activeIdx] ?? leggings[0];
+  const activeBra = getProductById(activeSet.braId) ?? bras[0];
+  const activeLegging = getProductById(activeSet.leggingId) ?? leggings[0];
+  const fmtIdx = (n: number) => String(n).padStart(2, '0');
 
   const renderGarmentList = (
     items: ApparelProduct[],
@@ -591,7 +594,7 @@ function FitnessMonolithStage({
                   {item.name}
                 </p>
                 <p className="text-[11px] text-zinc-400 tabular-nums">
-                  ${item.price} · {item.fabricSpec.split(' ').slice(0, 2).join(' ')}
+                  <span className="font-bold text-white">{formatUnitPrice(item.price)}</span> · {item.fabricSpec.split(' ').slice(0, 2).join(' ')}
                 </p>
               </button>
 
@@ -626,27 +629,28 @@ function FitnessMonolithStage({
       <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-2.5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d24]">
-            03 · Scroll Try-On · 5 Sports Bras &amp; 5 Yoga Leggings
+            03 · Scroll Try-On · {FITNESS_TRYON_SETS.length} Gym &amp; Fitness Outfits
           </p>
           <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
             {category.name}
           </h3>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg bg-white/[0.06] p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-white/[0.06] p-1">
             {FITNESS_TRYON_SETS.map((setItem, idx) => (
               <button
                 key={setItem.id}
                 type="button"
+                title={setItem.label}
                 onClick={() => onFocusSubIndex(idx)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer tabular-nums ${
+                className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer tabular-nums ${
                   activeIdx === idx
                     ? 'bg-[#e11d24] text-white'
                     : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                0{idx + 1}
+                {fmtIdx(idx + 1)}
               </button>
             ))}
           </div>
@@ -727,7 +731,7 @@ function FitnessMonolithStage({
               );
             })}
             <span className="pointer-events-none absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-[#0f1012]/88 px-3 py-0.5 font-mono text-[10px] font-bold tracking-[0.18em] text-white tabular-nums">
-              0{activeIdx + 1} / 0{FITNESS_TRYON_SETS.length}
+              {fmtIdx(activeIdx + 1)} / {fmtIdx(FITNESS_TRYON_SETS.length)}
             </span>
           </div>
         </div>
@@ -740,7 +744,7 @@ function FitnessMonolithStage({
       <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-xs">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="font-mono font-bold text-[#e11d24] tabular-nums">
-            0{activeIdx + 1} / 0{FITNESS_TRYON_SETS.length}
+            {fmtIdx(activeIdx + 1)} / {fmtIdx(FITNESS_TRYON_SETS.length)}
           </span>
           <span className="font-bold text-white truncate">{activeSet.label}</span>
           <span className="hidden sm:inline text-zinc-400 truncate">
@@ -755,7 +759,7 @@ function FitnessMonolithStage({
               onClick={() => onOpenProduct(activeBra)}
               className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
             >
-              Open Bra (${activeBra.price})
+              Open Top
             </button>
           )}
           {activeLegging && (
@@ -764,7 +768,7 @@ function FitnessMonolithStage({
               onClick={() => onOpenProduct(activeLegging)}
               className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
             >
-              Open Legging (${activeLegging.price})
+              Open Bottom
             </button>
           )}
         </div>
@@ -789,7 +793,7 @@ interface SportArenaTheme {
 
 const SPORT_ARENA_MAP: Record<string, SportArenaTheme> = {
   'sports-wear-suits': {
-    bgUrl: '/assets/arenas/track_stadium.jpg',
+    bgUrl: '/assets/arenas/track_stadium.webp',
     venue: 'Olympic Running Track · Twilight Arena',
     leagueTag: 'TRACK & TRAINING',
     accent: '#ef4444',
@@ -797,7 +801,7 @@ const SPORT_ARENA_MAP: Record<string, SportArenaTheme> = {
     headlineNote: 'Warm-up poly-interlock suits built for speed & travel squads.',
   },
   'judo-suits': {
-    bgUrl: '/assets/arenas/judo_dojo.jpg',
+    bgUrl: '/assets/arenas/judo_dojo.webp',
     venue: 'Championship Tatami Dojo · Kyoto Hall',
     leagueTag: 'MARTIAL ARTS & GRAPPLING',
     accent: '#f59e0b',
@@ -805,7 +809,7 @@ const SPORT_ARENA_MAP: Record<string, SportArenaTheme> = {
     headlineNote: 'Heavyweight pearl-weave gis reinforced for tournament grip.',
   },
   'baseball-uniforms': {
-    bgUrl: '/assets/arenas/baseball_diamond.jpg',
+    bgUrl: '/assets/arenas/baseball_diamond.webp',
     venue: 'Floodlit Night Diamond · Infield Deck',
     leagueTag: 'DIAMOND & BASEBALL',
     accent: '#38bdf8',
@@ -813,7 +817,7 @@ const SPORT_ARENA_MAP: Record<string, SportArenaTheme> = {
     headlineNote: 'Full-button raglan & piped jerseys engineered for night games.',
   },
   'basketball-uniforms': {
-    bgUrl: '/assets/arenas/basketball_court.jpg',
+    bgUrl: '/assets/arenas/basketball_court.webp',
     venue: 'Pro Hardwood Arena · Center Court',
     leagueTag: 'HARDWOOD & HOOPS',
     accent: '#fb923c',
@@ -821,7 +825,7 @@ const SPORT_ARENA_MAP: Record<string, SportArenaTheme> = {
     headlineNote: 'Pinhole aero-mesh tanks & game shorts made for fast breaks.',
   },
   'soccer-sets': {
-    bgUrl: '/assets/arenas/soccer_pitch.jpg',
+    bgUrl: '/assets/arenas/soccer_pitch.webp',
     venue: 'European Night Pitch · Touchline Lights',
     leagueTag: 'FOOTBALL & PITCH',
     accent: '#34d399',
@@ -1014,10 +1018,10 @@ function SportswearStadiumStage({
           <div className="grid max-w-xl grid-cols-3 divide-x divide-white/20 border-y border-white/20 bg-black/45 backdrop-blur-sm">
             <div className="px-3.5 py-2.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-                Unit Price
+                Fit Profile
               </p>
-              <p className="mt-0.5 font-display text-lg sm:text-xl font-black tabular-nums text-white">
-                ${activeProduct.price}
+              <p className="mt-0.5 font-display text-xs sm:text-sm font-extrabold text-white">
+                {activeProduct.fit}
               </p>
             </div>
             <div className="px-3.5 py-2.5">
@@ -1030,10 +1034,10 @@ function SportswearStadiumStage({
             </div>
             <div className="px-3.5 py-2.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
-                Minimum
+                Rate &amp; Minimum
               </p>
-              <p className="mt-0.5 font-display text-xs sm:text-sm font-extrabold text-zinc-100">
-                {activeProduct.moq}
+              <p className="mt-0.5 font-display text-xs sm:text-sm font-extrabold text-zinc-100 tabular-nums">
+                {formatUnitPrice(activeProduct.price)} · {activeProduct.moq}
               </p>
             </div>
           </div>
@@ -1077,8 +1081,8 @@ function SportswearStadiumStage({
                         <span className="block max-w-[120px] truncate text-[11px] font-bold text-white">
                           {kit.name.split(' ').slice(0, 2).join(' ')}
                         </span>
-                        <span className="block font-mono text-[10px] text-zinc-300 tabular-nums">
-                          ${kit.price}
+                        <span className="block font-mono text-[10px] text-zinc-300">
+                          {kit.fit}
                         </span>
                       </span>
                     </button>
@@ -1214,9 +1218,6 @@ function SportswearStadiumStage({
                         Click to inspect full specs
                       </p>
                     </div>
-                    <span className="font-display text-lg font-black tabular-nums text-[#0f1012] shrink-0">
-                      ${prod.price}
-                    </span>
                   </div>
                 </button>
               );
@@ -1253,8 +1254,9 @@ function SportswearStadiumStage({
 }
 
 /* ============================================================================
-   05. READY TO SHIP — ARCHITECTURAL BLUEPRINT SCISSOR STAGE
-   Light drafting grid · Satin Varsity vs Varsity Team Jackets counter-parallax + logo reticle
+   05. READY TO SHIP — ARCHITECTURAL BLUEPRINT SCISSOR STAGE (3 RISING PAIRS)
+   Light drafting grid · 6 unique jackets in 3 staggered upward-scrolling pairs
+   As you scroll, Pair 01 glides up → Pair 02 rises up → Pair 03 rises up
 ============================================================================ */
 function ReadyToShipDraftingStage({
   category,
@@ -1263,7 +1265,6 @@ function ReadyToShipDraftingStage({
   scrollProgress,
   thumbnails,
   selectedColors,
-  onFocusSubIndex,
   onOpenFullCategory,
   onOpenProduct,
   onCustomizeProduct,
@@ -1272,46 +1273,94 @@ function ReadyToShipDraftingStage({
   const second = subItems[1] ?? subItems[0];
   if (!first || !second) return null;
 
-  const activeIdx = scrollProgress < 0.5 ? 0 : 1;
-  const activeEntry = activeIdx === 0 ? first : second;
-  const scissorOffset = (scrollProgress - 0.5) * 44; // opposing vertical glide
+  const firstStock = getProductsForSubCategory(first.subCategory.id);
+  const secondStock = getProductsForSubCategory(second.subCategory.id);
+
+  const pickItem = (
+    list: ApparelProduct[],
+    fallback: ApparelProduct,
+    idx: number
+  ): ApparelProduct => {
+    if (list.length === 0) return fallback;
+    return list[idx % list.length] ?? fallback;
+  };
+
+  // 3 distinct pairs (6 completely different jackets: 3 Satin Varsity + 3 Varsity Team)
+  const waves = [
+    {
+      index: '01',
+      label: 'Wave 01',
+      left: pickItem(firstStock, first.product, 0),
+      right: pickItem(secondStock, second.product, 0),
+    },
+    {
+      index: '02',
+      label: 'Wave 02',
+      left: pickItem(firstStock, first.product, 1),
+      right: pickItem(secondStock, second.product, 1),
+    },
+    {
+      index: '03',
+      label: 'Wave 03',
+      left: pickItem(firstStock, first.product, 2),
+      right: pickItem(secondStock, second.product, 2),
+    },
+  ];
+
+  const maxWave = waves.length - 1;
+  const waveFloat = scrollProgress * maxWave; // 0 -> 2 continuous
+  const activeWaveIdx = Math.min(maxWave, Math.max(0, Math.round(waveFloat)));
+
+  const scrollToWave = (idx: number) => {
+    const el = document.getElementById(`division-${category.id}`);
+    if (!el) return;
+    const span = Math.max(1, el.offsetHeight - window.innerHeight);
+    const targetP = idx / Math.max(1, maxWave);
+    window.scrollTo({ top: el.offsetTop + targetP * span, behavior: 'smooth' });
+  };
 
   const renderPlinth = (
     entry: SubCategoryShowcaseItem,
-    offsetY: number,
-    focused: boolean
+    featuredProduct: ApparelProduct,
+    allSubStock: ApparelProduct[],
+    scissorY: number,
+    isActive: boolean,
+    waveBadge: string
   ) => {
-    const { src } = getThumbForProduct(entry.product, thumbnails, selectedColors);
-    const subStock = getProductsForSubCategory(entry.subCategory.id);
+    const { src } = getThumbForProduct(featuredProduct, thumbnails, selectedColors);
+    // Show 5 crisp mini swatches per card starting around the featured jacket
+    const featuredIdx = Math.max(
+      0,
+      allSubStock.findIndex((p) => p.id === featuredProduct.id)
+    );
+    const previewStrip = allSubStock.slice(0, 10);
 
     return (
       <div
-        style={{ transform: `translate3d(0, ${offsetY}px, 0)` }}
-        className={`relative ${
-          focused ? 'flex' : 'hidden md:flex'
-        } flex-col justify-between border bg-white p-5 sm:p-6 transition-all duration-200 ${
-          focused
-            ? 'border-[#0f1012] shadow-[0_24px_60px_rgba(15,16,18,0.14)]'
-            : 'border-black/15 shadow-sm opacity-90'
+        style={{ transform: `translate3d(0, ${scissorY}px, 0)` }}
+        className={`relative flex flex-col justify-between border bg-white p-4 sm:p-5 ${
+          isActive
+            ? 'border-[#0f1012] shadow-[0_24px_56px_rgba(15,16,18,0.14)]'
+            : 'border-black/15 shadow-[0_12px_28px_rgba(15,16,18,0.08)]'
         }`}
       >
         {/* Architectural Drafting Corner Crosshairs */}
         <Plus className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 text-[#e11d24]" />
         <Plus className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 text-[#0f1012]" />
 
-        <div className="flex items-start justify-between gap-2 border-b border-black/10 pb-3">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#e11d24]">
-              In-Stock · {entry.totalSubCount} Express Blanks
+        <div className="flex items-start justify-between gap-2 border-b border-black/10 pb-2.5">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#e11d24]">
+              In-Stock · {waveBadge} · {entry.totalSubCount} Express Blanks
             </p>
-            <h4 className="mt-0.5 font-display text-lg sm:text-2xl font-extrabold text-[#0f1012]">
+            <h4 className="mt-0.5 truncate font-display text-base sm:text-xl font-extrabold text-[#0f1012]">
               {entry.subCategory.name}
             </h4>
           </div>
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, entry.subCategory.id)}
-            className="text-xs font-bold text-[#0f1012] underline decoration-[#e11d24] underline-offset-4 hover:text-[#e11d24] cursor-pointer shrink-0"
+            className="text-xs font-bold text-[#0f1012] underline decoration-[#e11d24] underline-offset-4 hover:text-[#e11d24] cursor-pointer shrink-0 whitespace-nowrap"
           >
             All {entry.totalSubCount} Blanks
           </button>
@@ -1320,65 +1369,69 @@ function ReadyToShipDraftingStage({
         {/* Clean Garment on Studio Alabaster Plate with Animated Logo Placement Reticle */}
         <button
           type="button"
-          onClick={() => onOpenProduct(entry.product)}
-          className="group relative my-2 flex h-[200px] sm:h-[245px] w-full items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_68%,#e7e3da_100%)] p-3 cursor-pointer focus:outline-none"
-          aria-label={`Open ${entry.product.name}`}
+          onClick={() => onOpenProduct(featuredProduct)}
+          className="group relative my-2.5 flex h-[155px] sm:h-[205px] lg:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_68%,#e7e3da_100%)] p-3 cursor-pointer focus:outline-none"
+          aria-label={`Open ${featuredProduct.name}`}
         >
           <img
             src={src}
-            alt={entry.product.name}
+            alt={featuredProduct.name}
             referrerPolicy="no-referrer"
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 select-none"
           />
-          {/* Subtle animated chest-logo blueprint bracket */}
           <span
             style={{
-              transform: `scale(${0.92 + Math.sin(scrollProgress * Math.PI) * 0.14})`,
+              transform: `scale(${0.92 + Math.sin(scrollProgress * Math.PI * 2) * 0.1})`,
             }}
-            className="pointer-events-none absolute left-[54%] top-[28%] h-10 w-10 border border-dashed border-[#e11d24]/70"
+            className="pointer-events-none absolute left-[54%] top-[28%] h-9 w-9 border border-dashed border-[#e11d24]/70"
             aria-hidden="true"
           />
         </button>
 
         {/* Bottom Spec + Quick Row of Express Blanks */}
-        <div className="flex flex-col gap-3 border-t border-black/10 pt-3">
+        <div className="flex flex-col gap-2.5 border-t border-black/10 pt-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-extrabold text-[#0f1012]">
-                {entry.product.name}
+              <p className="truncate font-display text-xs sm:text-sm font-extrabold text-[#0f1012]">
+                {featuredProduct.name}
               </p>
-              <p className="text-xs text-zinc-500 tabular-nums">
-                ${entry.product.price} · No MOQ (Ready Stock)
+              <p className="text-[11px] sm:text-xs text-zinc-500 tabular-nums">
+                <span className="font-bold text-[#0f1012]">{formatUnitPrice(featuredProduct.price)}</span> · No MOQ · Ready Stock
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => onOpenProduct(entry.product)}
-                className="border border-[#0f1012] px-3 py-1.5 text-xs font-bold text-[#0f1012] hover:bg-[#0f1012] hover:text-white transition-colors cursor-pointer"
+                onClick={() => onOpenProduct(featuredProduct)}
+                className="border border-[#0f1012] px-2.5 py-1.5 text-xs font-bold text-[#0f1012] hover:bg-[#0f1012] hover:text-white transition-colors cursor-pointer"
               >
                 Open
               </button>
               <button
                 type="button"
-                onClick={() => onCustomizeProduct(entry.product)}
-                className="bg-[#e11d24] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+                onClick={() => onCustomizeProduct(featuredProduct)}
+                className="bg-[#e11d24] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Add Logo
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto">
-            {subStock.map((item) => {
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {previewStrip.map((item, sIdx) => {
               const itemThumb = getThumbForProduct(item, thumbnails, selectedColors).src;
+              const isCurrent = sIdx === featuredIdx;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onOpenProduct(item)}
                   title={item.name}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center border border-black/10 bg-[#f7f6f3] p-1 hover:border-[#e11d24] transition-colors cursor-pointer"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center border bg-[#f7f6f3] p-0.5 transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'border-[#e11d24] ring-1 ring-[#e11d24]/40'
+                      : 'border-black/10 hover:border-[#e11d24]'
+                  }`}
                 >
                   <img
                     src={itemThumb}
@@ -1397,42 +1450,44 @@ function ReadyToShipDraftingStage({
 
   return (
     <div
-      className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[122px] pb-5 px-5 sm:px-10"
+      className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[82px] sm:pt-[92px] pb-4 px-5 sm:px-10"
       style={{
         backgroundImage:
           'linear-gradient(to right, rgba(15,16,18,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,16,18,0.045) 1px, transparent 1px)',
         backgroundSize: '40px 40px',
       }}
     >
-      {/* Header */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-4 border-b border-black/15 pb-3">
+      {/* Header with Wave 01 / 02 / 03 Selector */}
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3 border-b border-black/15 pb-2.5">
         <div>
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#e11d24]">
-            05 · Fast-Dispatch Blank Stock · Zero Minimum Order
+            05 · Fast-Dispatch Blank Stock · 6 Featured Blanks · Zero Minimum Order
           </p>
           <h3 className="mt-0.5 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
             {category.name}
           </h3>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex md:hidden border border-black/15 bg-white p-0.5">
-            {subItems.map((entry, idx) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-0.5 rounded-lg border border-black/15 bg-white p-0.5">
+            {waves.map((w, idx) => (
               <button
-                key={entry.subCategory.id}
+                key={w.index}
                 type="button"
-                onClick={() => onFocusSubIndex(idx)}
-                className={`px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                  activeIdx === idx ? 'bg-[#e11d24] text-white' : 'text-[#0f1012]'
+                onClick={() => scrollToWave(idx)}
+                className={`rounded-md px-2.5 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
+                  activeWaveIdx === idx
+                    ? 'bg-[#e11d24] text-white'
+                    : 'text-[#0f1012] hover:bg-zinc-100'
                 }`}
               >
-                {entry.subCategory.name.split(' ')[0]}
+                {w.index}
               </button>
             ))}
           </div>
           <button
             type="button"
             onClick={() => onOpenFullCategory(category.id, 'all')}
-            className="inline-flex items-center gap-1.5 bg-[#0f1012] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-[#0f1012] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>Open Full Category ({totalCategoryCount})</span>
@@ -1440,19 +1495,60 @@ function ReadyToShipDraftingStage({
         </div>
       </div>
 
-      {/* Opposing Scissor-Scroll Drafting Columns */}
-      <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 py-4 md:grid-cols-2 min-h-0 items-center">
-        {renderPlinth(first, -scissorOffset, activeIdx === 0)}
-        {renderPlinth(second, scissorOffset, activeIdx === 1)}
+      {/* Stacked Rising Waves Viewport — Pair 01 → Pair 02 → Pair 03 glide upward seamlessly */}
+      <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 min-h-0 overflow-hidden my-2">
+        {waves.map((w, idx) => {
+          const d = idx - waveFloat; // 0 = centered, -1 = risen above, +1 = waiting below
+          if (Math.abs(d) > 1.35) return null;
+
+          // Smooth vertical rise: each wave travels from +108% (below) → 0% (center) → -108% (above)
+          const translateYPct = d * 108;
+          // Opposing left/right drafting scissor offset adds lively physical feel while rising
+          const scissorLeft = d * -22;
+          const scissorRight = d * 22;
+          const opacity = Math.max(0, Math.min(1, 1.18 - Math.abs(d) * 0.85));
+          const scale = 1 - Math.min(0.06, Math.abs(d) * 0.05);
+
+          return (
+            <div
+              key={w.index}
+              style={{
+                transform: `translate3d(0, ${translateYPct}%, 0) scale(${scale})`,
+                opacity,
+                zIndex: Math.abs(d) < 0.5 ? 25 : 15,
+              }}
+              className="absolute inset-0 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 items-center px-1 py-2 will-change-[transform,opacity]"
+            >
+              {renderPlinth(
+                first,
+                w.left,
+                firstStock,
+                scissorLeft,
+                idx === activeWaveIdx,
+                `LOOK ${w.index}`
+              )}
+              <div className="hidden md:block">
+                {renderPlinth(
+                  second,
+                  w.right,
+                  secondStock,
+                  scissorRight,
+                  idx === activeWaveIdx,
+                  `LOOK ${w.index}`
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Bottom Summary */}
-      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between border-t border-black/15 pt-3 text-xs text-zinc-600">
+      {/* Bottom Summary & Scroll Indicator */}
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/15 pt-2.5 text-xs text-zinc-600">
         <span>
-          Click any jacket to inspect specs or click <strong className="text-[#0f1012]">Add Logo</strong> to customize on blank stock.
+          Scroll down to reveal more ready-to-ship blanks · click <strong className="text-[#0f1012]">Add Logo</strong> to customize.
         </span>
-        <span className="font-mono font-bold text-[#0f1012]">
-          Active: {activeEntry.subCategory.name}
+        <span className="font-mono font-bold text-[#0f1012] tabular-nums whitespace-nowrap">
+          Pair 0{activeWaveIdx + 1} / 0{waves.length}
         </span>
       </div>
     </div>
@@ -1478,7 +1574,9 @@ export function CategoryVfxChapter({
 }: CategoryVfxChapterProps) {
   const runwayHeightClass =
     theme === 'coverflow'
-      ? 'h-[310vh]'
+      ? 'h-[540vh]'
+      : theme === 'prism'
+      ? 'h-[360vh]'
       : subItems.length <= 2
       ? 'h-[175vh]'
       : subItems.length === 3

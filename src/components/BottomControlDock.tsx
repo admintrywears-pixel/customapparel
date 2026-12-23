@@ -1,5 +1,6 @@
 import { ArrowDown, Eye, Maximize2, Paintbrush, Plus, Sparkles } from 'lucide-react';
 import { ApparelProduct } from '../data/catalog';
+import { formatUnitPrice } from '../utils/pricingEngine';
 import { CameraFocusMode } from './RealisticTryOnStage';
 
 interface BottomControlDockProps {
@@ -44,7 +45,7 @@ export function BottomControlDock({
               {activeItem.name}
             </p>
             <p className="text-[11px] text-zinc-500 truncate tabular-nums">
-              {stepText} · {activeItem.fit} · ${activeItem.price}
+              {stepText} · <span className="font-bold text-[#0f1012]">{formatUnitPrice(activeItem.price)}</span> · {activeItem.moq}
             </p>
           </div>
         </button>

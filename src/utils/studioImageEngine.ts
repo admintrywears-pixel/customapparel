@@ -442,7 +442,7 @@ export async function renderStudioModelPortrait(
     return renderProductCutout(item, swatch);
   }
 
-  const key = `ca_euro_model_v10::${item.id}::${swatch.id}`;
+  const key = `ca_euro_model_v13::${item.id}::${swatch.id}`;
   const cached = resultCache.get(key);
   if (cached) return cached;
 
@@ -462,7 +462,8 @@ export async function renderStudioModelPortrait(
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, 0, 0, targetW, targetH);
 
-      const isPreCutPng = item.modelPhoto!.imageUrl.toLowerCase().endsWith('.png');
+      const modelUrlLower = item.modelPhoto!.imageUrl.toLowerCase();
+      const isPreCutPng = modelUrlLower.endsWith('.png') || modelUrlLower.endsWith('.webp');
       const needsRecolor = swatch.id !== item.defaultColorId;
 
       if (!isPreCutPng || needsRecolor) {
@@ -513,7 +514,7 @@ export async function renderProductCutout(
   swatch: SwatchColor,
   _options: { includeBrandLogo?: boolean } = {}
 ): Promise<string> {
-  const key = `ca_prod_card_v8::${item.id}::${swatch.id}`;
+  const key = `ca_prod_card_v9::${item.id}::${swatch.id}`;
   const cached = resultCache.get(key);
   if (cached) return cached;
 
@@ -541,8 +542,9 @@ export async function renderProductCutout(
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
 
+      const sheetUrlLower = item.productCrop.sheetUrl.toLowerCase();
       const isPreCutPng =
-        item.productCrop.sheetUrl.toLowerCase().endsWith('.png') &&
+        (sheetUrlLower.endsWith('.png') || sheetUrlLower.endsWith('.webp')) &&
         rx <= 0.01 &&
         ry <= 0.01 &&
         rw >= 0.99 &&

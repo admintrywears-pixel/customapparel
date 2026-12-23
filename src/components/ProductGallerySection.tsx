@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApparelProduct,
   BRAND_INFO,
-  CATALOG_PRODUCTS,
+  ALL_PRODUCTS,
+  FITNESS_TRYON_SETS,
   MAIN_CATEGORIES,
   SUB_CATEGORIES,
   SwatchColor,
@@ -177,7 +178,7 @@ export function ProductGallerySection({
           <p className="max-w-md text-xs sm:text-sm text-zinc-300 leading-relaxed">
             Scroll through each division to preview every sub-category in 3D, or hit{' '}
             <strong className="text-white">Open Full Category</strong> to unlock all{' '}
-            {CATALOG_PRODUCTS.length} styles.
+            {ALL_PRODUCTS.length} styles.
           </p>
         </div>
       </div>
@@ -207,7 +208,7 @@ export function ProductGallerySection({
             onClick={() => onOpenFullCategory('all', 'all')}
             className="ml-auto shrink-0 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
           >
-            Browse All {CATALOG_PRODUCTS.length} Products
+            Browse All {ALL_PRODUCTS.length} Products
           </button>
         </div>
       </div>
@@ -215,7 +216,7 @@ export function ProductGallerySection({
       {/* 5 Scroll Chapters: 1 Product per Sub-Category + Fitness Virtual Try-On */}
       {divisionsData.map((div, idx) => {
         const totalSteps =
-          div.theme === 'coverflow' ? 5 : div.subItems.length;
+          div.theme === 'coverflow' ? FITNESS_TRYON_SETS.length : div.subItems.length;
         return (
           <CategoryVfxChapter
             key={div.category.id}

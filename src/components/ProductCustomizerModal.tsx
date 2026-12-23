@@ -10,7 +10,6 @@ import {
   ImagePlus,
   Layers,
   Minus,
-  Palette,
   Plus,
   Printer,
   Redo2,
@@ -34,7 +33,30 @@ import {
   SwatchColor,
   getColorForItem,
 } from '../data/catalog';
+import {
+  CUSTOMIZER_FONTS,
+  CUSTOMIZER_INK_COLORS,
+  DESIGN_ASSETS,
+  DESIGN_CATEGORIES,
+  DesignCategoryId,
+  svgToDataUrl,
+} from '../data/customizerAssets';
 import { renderProductCutout } from '../utils/studioImageEngine';
+import {
+  DEFAULT_BOUNDS,
+  GARMENT_SIZE_LABELS,
+  MIN_PRINT_INCHES,
+  NormalizedBounds,
+  computePixelsPerInch,
+  getGarmentCalibration,
+  measureOpaqueBounds,
+} from '../utils/garmentScale';
+import {
+  calculateBulkQuote,
+  formatCurrency,
+  formatUnitPrice,
+  parseMoqNumber,
+} from '../utils/pricingEngine';
 
 export type CustomizerToolTab = 'layers' | 'images' | 'text' | 'designs';
 export type ViewAngleId = 'front' | 'chest' | 'back';
@@ -68,37 +90,33 @@ export interface CustomDesignExport {
   size: string;
   brandingMethod: string;
   quantity: number;
-  unitPrice: number;
+  dtfCost: number;
   customPreviewUrl: string;
   customSummary: string;
 }
 
 const DTF_RATE_PER_INCH = 3; // $3 per inch
-const MIN_PRINT_INCHES = 2;
-const MAX_PRINT_INCHES = 14;
 const DEFAULT_PRINT_INCHES = 4;
-const QUICK_INCH_PRESETS = [3, 4, 6, 8, 10, 12];
 
-const GARMENT_CHEST_INCHES: Record<string, string> = {
-  XS: '36"',
-  S: '38"',
-  M: '40"',
-  L: '42"',
-  XL: '44"',
-  '2XL': '46"',
-};
-
-function clampInches(val: number): number {
-  const clamped = Math.max(MIN_PRINT_INCHES, Math.min(MAX_PRINT_INCHES, val));
+function clampInchesToRange(val: number, maxInches: number): number {
+  const clamped = Math.max(MIN_PRINT_INCHES, Math.min(maxInches, val));
   return Math.round(clamped * 2) / 2;
 }
 
-function inchesToScale(inches: number): number {
-  return Number((clampInches(inches) / DEFAULT_PRINT_INCHES).toFixed(2));
+function getTextFontSizePx(
+  text: string,
+  targetWidthPx: number,
+  letterSpacing: number
+): number {
+  const lines = (text || 'A').split('\n');
+  const longestLen = Math.max(1, ...lines.map((l) => l.length));
+  const lsTotal = Math.max(0, longestLen - 1) * letterSpacing;
+  const est = (targetWidthPx - lsTotal) / Math.max(1.15, longestLen * 0.6);
+  return Math.max(7, Math.min(180, est));
 }
 
-function scaleToInches(scale: number): number {
-  return clampInches(scale * DEFAULT_PRINT_INCHES);
+function inchesToLegacyScale(inches: number): number {
+  return Number((inches / DEFAULT_PRINT_INCHES).toFixed(2));
 }
 
 interface ProductCustomizerModalProps {
@@ -120,84 +138,19 @@ const VIEWS: ViewConfig[] = [
   { id: 'back', label: 'Back Print View', shortLabel: 'Back' },
 ];
 
-const TEXT_FONTS = [
-  { label: 'Plus Jakarta', value: "'Plus Jakarta Sans', sans-serif" },
-  { label: 'Outfit Bold', value: "'Outfit', sans-serif" },
-  { label: 'Athletic Sans', value: "Impact, 'Arial Black', sans-serif" },
-  { label: 'Editorial Serif', value: "Georgia, 'Times New Roman', serif" },
-  { label: 'Tech Mono', value: "'Courier New', monospace" },
-];
+const TEXT_FONTS = CUSTOMIZER_FONTS;
+const TEXT_COLORS = CUSTOMIZER_INK_COLORS.map((c) => c.hex);
 
-const TEXT_COLORS = [
-  '#0f1012',
-  '#ffffff',
-  '#e11d24',
-  '#1d4ed8',
-  '#f59e0b',
-  '#15803d',
-  '#6d28d9',
-  '#d4d4d8',
-];
-
-function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-const PRESET_DESIGNS: { id: string; title: string; src: string }[] = [
-  {
-    id: 'ca-shield',
-    title: 'Athletic Crest Shield',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-      <path d="M90 14 L156 38 V92 C156 132 126 158 90 170 C54 158 24 132 24 92 V38 Z" fill="#0f1012" stroke="#e11d24" stroke-width="8"/>
-      <path d="M90 30 L140 48 V90 C140 120 116 142 90 152 C64 142 40 120 40 90 V48 Z" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4"/>
-      <text x="90" y="96" text-anchor="middle" fill="#ffffff" font-family="Arial Black, sans-serif" font-size="26" font-weight="900">CUSTOM</text>
-      <text x="90" y="122" text-anchor="middle" fill="#e11d24" font-family="Arial Black, sans-serif" font-size="16" font-weight="900">APPAREL</text>
-    </svg>`),
-  },
-  {
-    id: 'varsity-25',
-    title: 'Varsity Number 25',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140">
-      <text x="90" y="98" text-anchor="middle" fill="#e11d24" stroke="#0f1012" stroke-width="6" paint-order="stroke" font-family="Impact, Arial Black, sans-serif" font-size="94" font-weight="900">25</text>
-      <text x="90" y="126" text-anchor="middle" fill="#0f1012" font-family="Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="4">ATHLETIC DEPT</text>
-    </svg>`),
-  },
-  {
-    id: 'championship-star',
-    title: 'Championship Star',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-      <circle cx="90" cy="90" r="76" fill="none" stroke="#0f1012" stroke-width="8"/>
-      <circle cx="90" cy="90" r="64" fill="none" stroke="#e11d24" stroke-width="3"/>
-      <polygon points="90,34 104,70 142,72 112,96 122,134 90,113 58,134 68,96 38,72 76,70" fill="#e11d24" stroke="#0f1012" stroke-width="3"/>
-    </svg>`),
-  },
-  {
-    id: 'speed-stripes',
-    title: 'Pro Velocity Bars',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90">
-      <polygon points="24,18 200,18 186,34 10,34" fill="#0f1012"/>
-      <polygon points="34,40 190,40 176,56 20,56" fill="#e11d24"/>
-      <polygon points="44,62 180,62 166,76 30,76" fill="#0f1012"/>
-    </svg>`),
-  },
-  {
-    id: 'heritage-stamp',
-    title: 'Heritage Est. Stamp',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120">
-      <rect x="8" y="12" width="204" height="96" rx="14" fill="#ffffff" stroke="#0f1012" stroke-width="6"/>
-      <rect x="16" y="20" width="188" height="80" rx="8" fill="none" stroke="#e11d24" stroke-width="2.5"/>
-      <text x="110" y="58" text-anchor="middle" fill="#0f1012" font-family="Arial Black, sans-serif" font-size="22" font-weight="900">PRO DIVISION</text>
-      <text x="110" y="84" text-anchor="middle" fill="#e11d24" font-family="Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3">EST. 2025</text>
-    </svg>`),
-  },
-  {
-    id: 'crown-badge',
-    title: 'Royal Crown Emblem',
-    src: svgToDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140">
-      <path d="M24 102 L14 42 L58 70 L90 26 L122 70 L166 42 L156 102 Z" fill="#0f1012" stroke="#e11d24" stroke-width="5" stroke-linejoin="round"/>
-      <rect x="24" y="110" width="132" height="14" rx="4" fill="#e11d24"/>
-    </svg>`),
-  },
+const TINT_PRESETS = [
+  { id: 'original', label: 'Original', hex: '' },
+  { id: '#0f1012', label: 'Black', hex: '#0f1012' },
+  { id: '#ffffff', label: 'White', hex: '#ffffff' },
+  { id: '#d4a017', label: 'Gold', hex: '#d4a017' },
+  { id: '#dc2626', label: 'Red', hex: '#dc2626' },
+  { id: '#1e3a8a', label: 'Navy', hex: '#1e3a8a' },
+  { id: '#047857', label: 'Emerald', hex: '#047857' },
+  { id: '#6d28d9', label: 'Purple', hex: '#6d28d9' },
+  { id: '#a1a1aa', label: 'Silver', hex: '#a1a1aa' },
 ];
 
 export function ProductCustomizerModal({
@@ -211,6 +164,8 @@ export function ProductCustomizerModal({
     : null;
 
   const [cutoutUrl, setCutoutUrl] = useState('');
+  const [garmentBounds, setGarmentBounds] = useState<NormalizedBounds>(DEFAULT_BOUNDS);
+  const [stageWidthPx, setStageWidthPx] = useState(510);
   const [activeTab, setActiveTab] = useState<CustomizerToolTab>('text');
   const [activeView, setActiveView] = useState<ViewAngleId>('front');
   const [previewMode, setPreviewMode] = useState(false);
@@ -229,6 +184,11 @@ export function ProductCustomizerModal({
   const [draftColor, setDraftColor] = useState('#0f1012');
   const [draftBold, setDraftBold] = useState(true);
   const [draftItalic, setDraftItalic] = useState(false);
+  const [draftLetterSpacing, setDraftLetterSpacing] = useState(1);
+
+  // Clip Art & Ready-Made Logos Category + Color Tint
+  const [designCatId, setDesignCatId] = useState<DesignCategoryId>('usa-uk');
+  const [designTint, setDesignTint] = useState<string>('original');
 
   // Order Spec inside Customizer (Defaults to DTF Print @ $3/inch)
   const defaultDtfMethod =
@@ -248,10 +208,24 @@ export function ProductCustomizerModal({
     startY: number;
     origX: number;
     origY: number;
-    origScale: number;
+    origInches: number;
     origRot: number;
     snapshot: CustomLayer[];
   } | null>(null);
+
+  // Measure live stage pixel size so inch calibration stays exact on mobile, tablet & desktop
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      if (el.clientWidth > 0) setStageWidthPx(el.clientWidth);
+    };
+    syncSize();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [product, cutoutUrl]);
 
   // Reset editor cleanly when opening a different product
   useEffect(() => {
@@ -265,15 +239,24 @@ export function ProductCustomizerModal({
     setPreviewMode(false);
     setZoom(1);
     setDraftText('');
-    setDraftInches(DEFAULT_PRINT_INCHES);
+    setGarmentBounds(DEFAULT_BOUNDS);
     setSize('M');
     setBrandingMethod(defaultDtfMethod);
-    setQuantity(1);
+    setQuantity(parseMoqNumber(product.moq));
     setAddedFeedback(false);
 
     let cancelled = false;
-    renderProductCutout(product, activeColor, { includeBrandLogo: false }).then((url) => {
-      if (!cancelled) setCutoutUrl(url);
+    renderProductCutout(product, activeColor, { includeBrandLogo: false }).then(async (url) => {
+      if (cancelled) return;
+      setCutoutUrl(url);
+      if (url) {
+        const measured = await measureOpaqueBounds(url);
+        if (!cancelled) {
+          setGarmentBounds(measured);
+          const cal = getGarmentCalibration(product, measured);
+          setDraftInches(cal.defaultPrintInches);
+        }
+      }
     });
     return () => {
       cancelled = true;
@@ -364,20 +347,62 @@ export function ProductCustomizerModal({
     [commitLayers]
   );
 
-  // Live DTF Inches & Pricing Computation ($3 per inch)
+  // Real-world physical garment calibration (single tee vs moto suit vs pants vs 2-piece set)
+  const calibration = useMemo(() => {
+    if (!product) return null;
+    return getGarmentCalibration(product, garmentBounds);
+  }, [product, garmentBounds]);
+
+  const maxPrintInches = calibration?.maxPrintInches ?? 14;
+  const quickPresets = calibration?.quickPresets ?? [1, 2, 3, 4, 6, 8, 10, 12];
+  const stagePaddingPx = Math.round(stageWidthPx * 0.047); // Matches p-6 on 510px stage
+  const activeViewZoom =
+    activeView === 'chest' ? calibration?.chestZoomScale ?? 1.48 : 1;
+
+  const pxPerInch = useMemo(() => {
+    if (!calibration) return 14;
+    return computePixelsPerInch({
+      calibration,
+      stagePx: stageWidthPx,
+      stagePaddingPx,
+      sizeCode: size,
+      viewZoom: activeViewZoom,
+    });
+  }, [calibration, stageWidthPx, stagePaddingPx, size, activeViewZoom]);
+
+  const clampInches = useCallback(
+    (val: number) => clampInchesToRange(val, maxPrintInches),
+    [maxPrintInches]
+  );
+
+  // Live DTF Inches & Pricing Computation ($3 per real physical inch)
   const visibleLayers = useMemo(
     () => layers.filter((l) => l.visible),
     [layers]
   );
-  const activePrintInches = selectedLayer ? selectedLayer.printInches : draftInches;
+  const activePrintInches = selectedLayer
+    ? selectedLayer.printInches
+    : clampInches(draftInches);
   const totalAppliedInches = useMemo(
     () => visibleLayers.reduce((sum, l) => sum + l.printInches, 0),
     [visibleLayers]
   );
   const billableInches =
-    visibleLayers.length > 0 ? totalAppliedInches : draftInches;
+    visibleLayers.length > 0 ? totalAppliedInches : activePrintInches;
   const dtfExtraCost = Number((billableInches * DTF_RATE_PER_INCH).toFixed(2));
-  const unitPrice = product ? Number((product.price + dtfExtraCost).toFixed(2)) : 0;
+  const dtfTotalCost = Number((dtfExtraCost * quantity).toFixed(2));
+
+  // Live MOQ Volume Pricing with hard floor cap
+  const bulkQuote = useMemo(
+    () => (product ? calculateBulkQuote(product, quantity) : null),
+    [product, quantity]
+  );
+  const combinedUnitCost = bulkQuote
+    ? Number((bulkQuote.unitPrice + dtfExtraCost).toFixed(2))
+    : dtfExtraCost;
+  const grandTotalCost = bulkQuote
+    ? Number((bulkQuote.lineTotal + dtfTotalCost).toFixed(2))
+    : dtfTotalCost;
 
   const handleSetInches = useCallback(
     (rawInches: number, recordHistory = true) => {
@@ -386,13 +411,20 @@ export function ProductCustomizerModal({
       if (selectedLayerId) {
         updateLayerDirect(
           selectedLayerId,
-          { printInches: nextInches, scale: inchesToScale(nextInches) },
+          { printInches: nextInches, scale: inchesToLegacyScale(nextInches) },
           recordHistory
         );
       }
     },
-    [selectedLayerId, updateLayerDirect]
+    [selectedLayerId, updateLayerDirect, clampInches]
   );
+
+  const getInitialPlacement = () => {
+    if (activeView === 'chest') {
+      return calibration?.defaultChestPos ?? { x: 50, y: 46 };
+    }
+    return calibration?.defaultPos ?? { x: 50, y: 38 };
+  };
 
   // Add Text Layer
   const handleAddText = () => {
@@ -400,6 +432,7 @@ export function ProductCustomizerModal({
     if (!clean) return;
     const id = `txt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const inches = clampInches(draftInches);
+    const pos = getInitialPlacement();
     const newLayer: CustomLayer = {
       id,
       view: activeView,
@@ -410,11 +443,11 @@ export function ProductCustomizerModal({
       color: draftColor,
       fontWeight: draftBold ? '800' : '600',
       italic: draftItalic,
-      letterSpacing: 1,
-      x: 50,
-      y: activeView === 'chest' ? 46 : 44,
+      letterSpacing: draftLetterSpacing,
+      x: pos.x,
+      y: pos.y,
       printInches: inches,
-      scale: inchesToScale(inches),
+      scale: inchesToLegacyScale(inches),
       rotation: 0,
       opacity: 1,
       visible: true,
@@ -434,16 +467,17 @@ export function ProductCustomizerModal({
       if (!dataUrl) return;
       const id = `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const inches = clampInches(draftInches);
+      const pos = getInitialPlacement();
       const newLayer: CustomLayer = {
         id,
         view: activeView,
         kind: 'image',
         label: file.name.replace(/\.[^.]+$/, '').slice(0, 22) || 'Custom Logo',
         src: dataUrl,
-        x: 50,
-        y: activeView === 'chest' ? 42 : 42,
+        x: pos.x,
+        y: pos.y,
         printInches: inches,
-        scale: inchesToScale(inches),
+        scale: inchesToLegacyScale(inches),
         rotation: 0,
         opacity: 1,
         visible: true,
@@ -458,16 +492,17 @@ export function ProductCustomizerModal({
   const handleAddGraphic = (title: string, src: string) => {
     const id = `dsn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const inches = clampInches(draftInches);
+    const pos = getInitialPlacement();
     const newLayer: CustomLayer = {
       id,
       view: activeView,
       kind: 'design',
       label: title,
       src,
-      x: 50,
-      y: activeView === 'chest' ? 42 : 42,
+      x: pos.x,
+      y: pos.y,
       printInches: inches,
-      scale: inchesToScale(inches),
+      scale: inchesToLegacyScale(inches),
       rotation: 0,
       opacity: 1,
       visible: true,
@@ -524,7 +559,7 @@ export function ProductCustomizerModal({
       startY: e.clientY,
       origX: layer.x,
       origY: layer.y,
-      origScale: layer.scale,
+      origInches: layer.printInches,
       origRot: layer.rotation,
       snapshot: layers,
     };
@@ -541,17 +576,18 @@ export function ProductCustomizerModal({
       const dy = e.clientY - drag.startY;
 
       if (drag.mode === 'move') {
-        const nextX = Math.max(8, Math.min(92, drag.origX + (dx / rect.width) * 100));
-        const nextY = Math.max(8, Math.min(92, drag.origY + (dy / rect.height) * 100));
+        const nextX = Math.max(6, Math.min(94, drag.origX + (dx / rect.width) * 100));
+        const nextY = Math.max(6, Math.min(94, drag.origY + (dy / rect.height) * 100));
         updateLayerDirect(drag.layerId, { x: nextX, y: nextY }, false);
       } else if (drag.mode === 'scale') {
-        const deltaScale = (dx + dy) / 140;
-        const nextInches = scaleToInches(drag.origScale + deltaScale);
-        const nextScale = inchesToScale(nextInches);
+        // True-to-life inch drag sensitivity locked to current garment pxPerInch
+        const effectivePpi = Math.max(4, pxPerInch * (rect.width / Math.max(1, stageWidthPx)));
+        const deltaInches = (dx + dy) / (effectivePpi * 0.9);
+        const nextInches = clampInches(drag.origInches + deltaInches);
         setDraftInches(nextInches);
         updateLayerDirect(
           drag.layerId,
-          { printInches: nextInches, scale: nextScale },
+          { printInches: nextInches, scale: inchesToLegacyScale(nextInches) },
           false
         );
       } else if (drag.mode === 'rotate') {
@@ -574,12 +610,13 @@ export function ProductCustomizerModal({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
     };
-  }, [updateLayerDirect]);
+  }, [updateLayerDirect, pxPerInch, stageWidthPx, clampInches]);
 
-  // Composite high-resolution PNG of product + visible custom layers on active view
+  // Composite high-resolution PNG of product + visible custom layers using identical inch calibration
   const renderCompositePng = useCallback(async (): Promise<string> => {
-    if (!cutoutUrl) return '';
+    if (!cutoutUrl || !calibration) return '';
     const sizePx = 1000;
+    const padPx = Math.round(sizePx * 0.047);
     const canvas = document.createElement('canvas');
     canvas.width = sizePx;
     canvas.height = sizePx;
@@ -597,41 +634,59 @@ export function ProductCustomizerModal({
         img.src = src;
       });
 
+    let natW = 1024;
+    let natH = 1024;
     try {
       const baseImg = await loadImg(cutoutUrl);
-      const pad = activeView === 'chest' ? -120 : 70;
-      const drawW = sizePx - pad * 2;
-      const scale = Math.min(drawW / baseImg.naturalWidth, drawW / baseImg.naturalHeight);
-      const dw = baseImg.naturalWidth * scale;
-      const dh = baseImg.naturalHeight * scale;
-      const dx = (sizePx - dw) / 2;
-      const dy = (sizePx - dh) / 2 + (activeView === 'chest' ? 70 : 0);
+      natW = baseImg.naturalWidth || 1024;
+      natH = baseImg.naturalHeight || 1024;
+      const drawMax = sizePx - padPx * 2;
+      const fitScale = Math.min(drawMax / natW, drawMax / natH);
+      const dw = natW * fitScale;
+      const dh = natH * fitScale;
 
       ctx.save();
-      if (activeView === 'back') {
-        ctx.translate(sizePx, 0);
+      ctx.translate(sizePx / 2, sizePx / 2);
+      if (activeView === 'chest') {
+        ctx.scale(calibration.chestZoomScale, calibration.chestZoomScale);
+        ctx.translate(0, (calibration.chestZoomOffsetY / 100) * dh);
+      } else if (activeView === 'back') {
         ctx.scale(-1, 1);
         ctx.filter = 'brightness(0.97) contrast(0.96)';
       }
-      ctx.drawImage(baseImg, dx, dy, dw, dh);
+      ctx.drawImage(baseImg, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
     } catch {
       // Fallback gracefully if image load hits issue
     }
 
+    const exportPpi = computePixelsPerInch({
+      calibration,
+      stagePx: sizePx,
+      stagePaddingPx: padPx,
+      sizeCode: size,
+      viewZoom: activeView === 'chest' ? calibration.chestZoomScale : 1,
+      naturalWidth: natW,
+      naturalHeight: natH,
+    });
+
     const activeViewLayers = layers.filter((l) => l.view === activeView && l.visible);
     for (const layer of activeViewLayers) {
       const cx = (layer.x / 100) * sizePx;
       const cy = (layer.y / 100) * sizePx;
+      const targetWidthPx = layer.printInches * exportPpi;
 
       ctx.save();
       ctx.globalAlpha = layer.opacity;
       ctx.translate(cx, cy);
       ctx.rotate((layer.rotation * Math.PI) / 180);
-      ctx.scale(layer.scale, layer.scale);
 
       if (layer.kind === 'text' && layer.text) {
-        const fontPx = 44;
+        const fontPx = getTextFontSizePx(
+          layer.text,
+          targetWidthPx,
+          (layer.letterSpacing ?? 1) * (sizePx / Math.max(1, stageWidthPx))
+        );
         const weight = layer.fontWeight ?? '800';
         const style = layer.italic ? 'italic ' : '';
         ctx.font = `${style}${weight} ${fontPx}px ${layer.fontFamily ?? 'sans-serif'}`;
@@ -647,13 +702,12 @@ export function ProductCustomizerModal({
       } else if (layer.src) {
         try {
           const assetImg = await loadImg(layer.src);
-          const maxBox = 190;
           const s = Math.min(
-            maxBox / (assetImg.naturalWidth || maxBox),
-            maxBox / (assetImg.naturalHeight || maxBox)
+            targetWidthPx / (assetImg.naturalWidth || targetWidthPx),
+            targetWidthPx / (assetImg.naturalHeight || targetWidthPx)
           );
-          const aw = (assetImg.naturalWidth || maxBox) * s;
-          const ah = (assetImg.naturalHeight || maxBox) * s;
+          const aw = (assetImg.naturalWidth || targetWidthPx) * s;
+          const ah = (assetImg.naturalHeight || targetWidthPx) * s;
           ctx.drawImage(assetImg, -aw / 2, -ah / 2, aw, ah);
         } catch {
           // Ignore invalid asset
@@ -664,7 +718,7 @@ export function ProductCustomizerModal({
     }
 
     return canvas.toDataURL('image/png');
-  }, [cutoutUrl, layers, activeView]);
+  }, [cutoutUrl, layers, activeView, calibration, size, stageWidthPx]);
 
   const handleDownloadPng = async () => {
     if (!product) return;
@@ -718,7 +772,7 @@ export function ProductCustomizerModal({
         size,
         brandingMethod,
         quantity,
-        unitPrice,
+        dtfCost: dtfExtraCost,
         customPreviewUrl: customPreviewUrl || cutoutUrl,
         customSummary,
       });
@@ -859,24 +913,20 @@ export function ProductCustomizerModal({
           >
             {(
               [
-                { id: 'layers', label: 'Layers', icon: Layers },
-                { id: 'images', label: 'Add Logo', icon: ImagePlus },
                 { id: 'text', label: 'Add Text', icon: Type },
-                { id: 'designs', label: 'Designs', icon: Palette },
+                { id: 'images', label: 'Add Logo', icon: ImagePlus },
+                { id: 'designs', label: 'Clip Art', icon: Sparkles },
+                { id: 'layers', label: 'Layers', icon: Layers },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
-              const isHiddenOption = item.id !== 'text' && item.id !== 'images';
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  aria-hidden={isHiddenOption || undefined}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 md:w-full text-[11px] font-bold transition-colors cursor-pointer ${
-                    isHiddenOption ? 'hidden ' : ''
-                  }${
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-2.5 md:w-full text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#e11d24]/10 text-[#e11d24]'
                       : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#0f1012]'
@@ -924,10 +974,15 @@ export function ProductCustomizerModal({
                   {/* Typography & Color Styling */}
                   <div className="pt-2 border-t border-zinc-200 space-y-3">
                     <div>
-                      <span className="block text-xs font-semibold text-zinc-600">
-                        Font Style
-                      </span>
-                      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="block text-xs font-semibold text-zinc-600">
+                          Font Style ({TEXT_FONTS.length} Fonts)
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                          US &amp; UK
+                        </span>
+                      </div>
+                      <div className="mt-1.5 grid max-h-[220px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
                         {TEXT_FONTS.map((f) => {
                           const isCur =
                             (selectedLayer?.kind === 'text'
@@ -935,7 +990,7 @@ export function ProductCustomizerModal({
                               : draftFont) === f.value;
                           return (
                             <button
-                              key={f.label}
+                              key={f.id}
                               type="button"
                               onClick={() => {
                                 setDraftFont(f.value);
@@ -943,18 +998,62 @@ export function ProductCustomizerModal({
                                   updateLayerDirect(selectedLayer.id, { fontFamily: f.value });
                                 }
                               }}
-                              style={{ fontFamily: f.value }}
-                              className={`rounded-md border px-2 py-1.5 text-xs transition-colors cursor-pointer ${
+                              className={`flex flex-col items-start rounded-md border px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
                                 isCur
                                   ? 'border-[#0f1012] bg-[#0f1012] text-white'
                                   : 'border-zinc-200 bg-white text-[#0f1012] hover:border-zinc-400'
                               }`}
                             >
-                              {f.label}
+                              <span
+                                style={{ fontFamily: f.value }}
+                                className="w-full truncate text-[13px] leading-tight"
+                              >
+                                {f.label}
+                              </span>
+                              <span
+                                className={`text-[9px] font-bold uppercase tracking-wider ${
+                                  isCur ? 'text-zinc-300' : 'text-zinc-400'
+                                }`}
+                              >
+                                {f.category}
+                              </span>
                             </button>
                           );
                         })}
                       </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-zinc-600">
+                          Letter Spacing
+                        </span>
+                        <span className="text-[11px] font-bold tabular-nums text-zinc-500">
+                          {selectedLayer?.kind === 'text'
+                            ? selectedLayer.letterSpacing ?? 1
+                            : draftLetterSpacing}
+                          px
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={8}
+                        step={0.5}
+                        value={
+                          selectedLayer?.kind === 'text'
+                            ? selectedLayer.letterSpacing ?? 1
+                            : draftLetterSpacing
+                        }
+                        onChange={(e) => {
+                          const next = Number(e.target.value);
+                          setDraftLetterSpacing(next);
+                          if (selectedLayer?.kind === 'text') {
+                            updateLayerDirect(selectedLayer.id, { letterSpacing: next }, false);
+                          }
+                        }}
+                        className="mt-1 w-full accent-[#e11d24] cursor-pointer"
+                      />
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -1067,11 +1166,20 @@ export function ProductCustomizerModal({
                     </button>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-200">
-                    <p className="text-xs font-bold text-[#0f1012]">
-                      Brand &amp; Ready Crest Logos
-                    </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="pt-3 border-t border-zinc-200 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-[#0f1012]">
+                        Quick Ready Logos
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('designs')}
+                        className="text-[11px] font-bold text-[#e11d24] hover:underline cursor-pointer"
+                      >
+                        All 30 Designs →
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() =>
@@ -1085,37 +1193,42 @@ export function ProductCustomizerModal({
                           referrerPolicy="no-referrer"
                           className="h-12 w-12 object-contain"
                         />
-                        <span className="text-[11px] font-semibold text-[#0f1012] leading-tight">
+                        <span className="text-[11px] font-semibold text-[#0f1012] leading-tight text-center">
                           Custom Apparel Crest
                         </span>
                       </button>
-                      {PRESET_DESIGNS.slice(0, 3).map((dsn) => (
-                        <button
-                          key={dsn.id}
-                          type="button"
-                          onClick={() => handleAddGraphic(dsn.title, dsn.src)}
-                          className="flex flex-col items-center gap-1.5 rounded-xl border border-zinc-200 bg-white p-3 hover:border-[#e11d24] cursor-pointer"
-                        >
-                          <img
-                            src={dsn.src}
-                            alt={dsn.title}
-                            referrerPolicy="no-referrer"
-                            className="h-12 w-12 object-contain"
-                          />
-                          <span className="text-[11px] font-semibold text-[#0f1012] leading-tight text-center">
-                            {dsn.title}
-                          </span>
-                        </button>
-                      ))}
+                      {[DESIGN_ASSETS[0], DESIGN_ASSETS[10], DESIGN_ASSETS[20]].map((dsn) => {
+                        const previewSrc = svgToDataUrl(
+                          dsn.renderSvg(dsn.defaultPrimary, dsn.defaultAccent)
+                        );
+                        return (
+                          <button
+                            key={dsn.id}
+                            type="button"
+                            onClick={() => handleAddGraphic(dsn.title, previewSrc)}
+                            className="flex flex-col items-center gap-1.5 rounded-xl border border-zinc-200 bg-white p-3 hover:border-[#e11d24] cursor-pointer"
+                          >
+                            <img
+                              src={previewSrc}
+                              alt={dsn.title}
+                              referrerPolicy="no-referrer"
+                              className="h-12 w-12 object-contain"
+                            />
+                            <span className="text-[11px] font-semibold text-[#0f1012] leading-tight text-center">
+                              {dsn.title}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Shared DTF Print Size in Inches & Live $3/Inch Rate Calculator (for Add Text & Add Logo) */}
-              {(activeTab === 'text' || activeTab === 'images') && (
+              {/* Shared DTF Print Size in Inches (Calibrated to real garment size, Min 1") */}
+              {(activeTab === 'text' || activeTab === 'images' || activeTab === 'designs') && (
                 <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#0f1012]">
                       Print Size (Inches)
                     </span>
@@ -1123,6 +1236,17 @@ export function ProductCustomizerModal({
                       ${DTF_RATE_PER_INCH}/inch DTF
                     </span>
                   </div>
+
+                  {calibration && (
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 border border-zinc-200/80 px-2.5 py-1.5 text-[10px] text-zinc-600">
+                      <span className="font-bold text-[#0f1012] truncate">
+                        {calibration.garmentLabel}
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-zinc-500">
+                        {calibration.sizeNote} · {size}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-2">
                     <button
@@ -1149,7 +1273,7 @@ export function ProductCustomizerModal({
                   <input
                     type="range"
                     min={MIN_PRINT_INCHES}
-                    max={MAX_PRINT_INCHES}
+                    max={maxPrintInches}
                     step={0.5}
                     value={activePrintInches}
                     onChange={(e) => handleSetInches(Number(e.target.value), false)}
@@ -1158,7 +1282,7 @@ export function ProductCustomizerModal({
                   />
 
                   <div className="grid grid-cols-6 gap-1">
-                    {QUICK_INCH_PRESETS.map((inchVal) => {
+                    {quickPresets.map((inchVal) => {
                       const isPreset = Math.abs(activePrintInches - inchVal) < 0.01;
                       return (
                         <button
@@ -1177,62 +1301,198 @@ export function ProductCustomizerModal({
                     })}
                   </div>
 
-                  <div className="border-t border-zinc-200 pt-2 space-y-1 text-xs">
-                    <div className="flex justify-between text-zinc-600">
-                      <span>Garment Base</span>
-                      <span className="font-semibold tabular-nums text-[#0f1012]">
-                        ${product.price}
-                      </span>
-                    </div>
+                  {calibration && calibration.refInches >= 44 && activeView === 'front' && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveView('chest')}
+                      className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[10px] font-semibold text-zinc-700 hover:border-[#e11d24] hover:text-[#e11d24] cursor-pointer"
+                    >
+                      Switch to Chest Focus for close-up logo placement →
+                    </button>
+                  )}
+
+                  <div className="border-t border-zinc-200 pt-2 space-y-1.5 text-xs">
+                    {bulkQuote && (
+                      <>
+                        <div className="flex items-center justify-between text-zinc-600">
+                          <span>
+                            Garment ({quantity} {quantity === 1 ? bulkQuote.unitLabel : bulkQuote.unitLabelPlural})
+                          </span>
+                          <span className="font-bold tabular-nums text-[#0f1012]">
+                            {formatUnitPrice(bulkQuote.unitPrice)}/{bulkQuote.unitLabel}
+                            {bulkQuote.discountPct > 0 && (
+                              <span className="ml-1 text-[10px] font-bold text-emerald-700">
+                                (-{bulkQuote.discountPct}%{bulkQuote.isAtFloor ? ' max' : ''})
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {bulkQuote.tiers.map((tier) => {
+                            const active = bulkQuote.activeTier.minQty === tier.minQty;
+                            return (
+                              <button
+                                key={tier.minQty}
+                                type="button"
+                                onClick={() => setQuantity(tier.minQty)}
+                                className={`rounded border px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors cursor-pointer ${
+                                  active
+                                    ? 'border-[#e11d24] bg-[#e11d24] text-white'
+                                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-[#0f1012]'
+                                }`}
+                              >
+                                {tier.label}: {formatUnitPrice(tier.unitPrice)}
+                                {tier.isFloorCap ? '★' : ''}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {bulkQuote.isAtFloor && (
+                          <p className="text-[10px] font-semibold text-emerald-700">
+                            Lowest bulk floor locked (−{bulkQuote.maxDiscountPct}% max discount cap).
+                          </p>
+                        )}
+                      </>
+                    )}
                     <div className="flex justify-between text-zinc-600">
                       <span>
-                        DTF Print ({billableInches}" × ${DTF_RATE_PER_INCH})
+                        DTF Logo Print ({billableInches}" × ${DTF_RATE_PER_INCH})
                       </span>
                       <span className="font-bold tabular-nums text-[#e11d24]">
-                        +${dtfExtraCost}
+                        +{formatCurrency(dtfExtraCost)}/{bulkQuote?.unitLabel ?? 'pc'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-zinc-500 text-[11px]">
+                      <span>Combined Unit Rate</span>
+                      <span className="font-bold tabular-nums text-[#0f1012]">
+                        {formatCurrency(combinedUnitCost)}/{bulkQuote?.unitLabel ?? 'pc'}
                       </span>
                     </div>
                     <div className="flex justify-between border-t border-zinc-100 pt-1 text-sm font-extrabold text-[#0f1012]">
-                      <span>Unit Rate</span>
-                      <span className="tabular-nums">${unitPrice}</span>
+                      <span>Est. Total ({quantity}×)</span>
+                      <span className="tabular-nums">{formatCurrency(grandTotalCost)}</span>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* DESIGNS / VECTOR PATCHES LIBRARY */}
-              {activeTab === 'designs' && (
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-xs font-bold text-[#0f1012]">
-                      Ready-to-Print Apparel Graphics
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-zinc-500">
-                      Click any crest or graphic to stamp onto the active view.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {PRESET_DESIGNS.map((dsn) => (
-                      <button
-                        key={dsn.id}
-                        type="button"
-                        onClick={() => handleAddGraphic(dsn.title, dsn.src)}
-                        className="flex flex-col items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white p-3 text-center transition-colors hover:border-[#e11d24] cursor-pointer"
-                      >
-                        <img
-                          src={dsn.src}
-                          alt={dsn.title}
-                          referrerPolicy="no-referrer"
-                          className="h-16 w-16 object-contain"
-                        />
-                        <span className="text-[11px] font-semibold text-[#0f1012] leading-tight">
-                          {dsn.title}
+              {/* CLIP ART & READY-MADE LOGOS (3 Categories × 10 Designs = 30 Total) */}
+              {activeTab === 'designs' && (() => {
+                const activeCat =
+                  DESIGN_CATEGORIES.find((c) => c.id === designCatId) ?? DESIGN_CATEGORIES[0];
+                const catAssets = DESIGN_ASSETS.filter((a) => a.categoryId === activeCat.id);
+                const isLightTint = designTint === '#ffffff';
+                return (
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-xs font-bold text-[#0f1012]">
+                        Clip Art &amp; Ready-Made Logos (30)
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                        {activeCat.description}
+                      </p>
+                    </div>
+
+                    {/* 3 Category Switcher Tabs */}
+                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-zinc-200/70 p-1">
+                      {DESIGN_CATEGORIES.map((cat) => {
+                        const count = DESIGN_ASSETS.filter((a) => a.categoryId === cat.id).length;
+                        const active = cat.id === designCatId;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setDesignCatId(cat.id)}
+                            className={`rounded-md px-1.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'bg-[#0f1012] text-white shadow-sm'
+                                : 'text-zinc-700 hover:text-[#0f1012]'
+                            }`}
+                          >
+                            {cat.shortLabel} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Live Color Tint Bar */}
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-zinc-600">
+                          Design Color
                         </span>
-                      </button>
-                    ))}
+                        <span className="text-[10px] font-bold uppercase text-zinc-400">
+                          {TINT_PRESETS.find((t) => t.id === designTint)?.label ?? 'Original'}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {TINT_PRESETS.map((t) => {
+                          const active = designTint === t.id;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => setDesignTint(t.id)}
+                              title={t.label}
+                              aria-label={`Set clipart color to ${t.label}`}
+                              className={`h-5 w-5 rounded-full cursor-pointer transition-transform ${
+                                active
+                                  ? 'scale-110 ring-2 ring-[#e11d24] ring-offset-1'
+                                  : 'border border-black/20 hover:scale-105'
+                              }`}
+                              style={
+                                t.id === 'original'
+                                  ? {
+                                      background:
+                                        'conic-gradient(#1e3a8a, #dc2626, #d4a017, #047857, #1e3a8a)',
+                                    }
+                                  : { backgroundColor: t.hex }
+                              }
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* 10 Designs Grid for Active Category */}
+                    <div className="grid grid-cols-2 gap-2">
+                      {catAssets.map((dsn) => {
+                        const primary =
+                          designTint === 'original' ? dsn.defaultPrimary : designTint;
+                        const accent =
+                          designTint === 'original'
+                            ? dsn.defaultAccent
+                            : designTint === '#ffffff'
+                            ? '#e4e4e7'
+                            : dsn.defaultAccent;
+                        const src = svgToDataUrl(dsn.renderSvg(primary, accent));
+                        return (
+                          <button
+                            key={dsn.id}
+                            type="button"
+                            onClick={() => handleAddGraphic(dsn.title, src)}
+                            className={`flex flex-col items-center justify-between gap-1.5 rounded-xl border p-2.5 text-center transition-colors hover:border-[#e11d24] cursor-pointer ${
+                              isLightTint
+                                ? 'border-zinc-700 bg-[#18191d] text-white'
+                                : 'border-zinc-200 bg-white text-[#0f1012]'
+                            }`}
+                          >
+                            <img
+                              src={src}
+                              alt={dsn.title}
+                              referrerPolicy="no-referrer"
+                              className="h-14 w-14 object-contain"
+                            />
+                            <span className="text-[10px] font-bold leading-tight">
+                              {dsn.title}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* LAYERS STACK PANEL */}
               {activeTab === 'layers' && (
@@ -1274,7 +1534,7 @@ export function ProductCustomizerModal({
                                 {layer.label}
                               </p>
                               <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-                                {layer.kind} · {Math.round(layer.scale * 100)}%
+                                {layer.kind} · {layer.printInches.toFixed(1)}" DTF (${Number((layer.printInches * DTF_RATE_PER_INCH).toFixed(2))})
                               </p>
                             </div>
                             <div className="flex items-center gap-1">
@@ -1350,7 +1610,7 @@ export function ProductCustomizerModal({
                     <input
                       type="range"
                       min={MIN_PRINT_INCHES}
-                      max={MAX_PRINT_INCHES}
+                      max={maxPrintInches}
                       step={0.5}
                       value={selectedLayer.printInches}
                       onChange={(e) => {
@@ -1358,7 +1618,7 @@ export function ProductCustomizerModal({
                         setDraftInches(nextIn);
                         updateLayerDirect(
                           selectedLayer.id,
-                          { printInches: nextIn, scale: inchesToScale(nextIn) },
+                          { printInches: nextIn, scale: inchesToLegacyScale(nextIn) },
                           false
                         );
                       }}
@@ -1435,7 +1695,10 @@ export function ProductCustomizerModal({
                 className="relative h-[380px] w-[380px] sm:h-[460px] sm:w-[460px] lg:h-[510px] lg:w-[510px] shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_18px_48px_rgba(15,16,18,0.10)] transition-transform duration-150"
               >
                 {/* Product Base Garment Studio Photo */}
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                <div
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                  style={{ padding: `${stagePaddingPx}px` }}
+                >
                   {cutoutUrl ? (
                     <img
                       src={cutoutUrl}
@@ -1444,7 +1707,7 @@ export function ProductCustomizerModal({
                       style={{
                         transform:
                           activeView === 'chest'
-                            ? 'scale(1.42) translateY(8%)'
+                            ? `scale(${calibration?.chestZoomScale ?? 1.48}) translateY(${calibration?.chestZoomOffsetY ?? 9}%)`
                             : activeView === 'back'
                             ? 'scaleX(-1)'
                             : 'none',
@@ -1460,23 +1723,42 @@ export function ProductCustomizerModal({
                   )}
                 </div>
 
-                {/* Printable Zone Guide Box (hidden in Preview mode) */}
-                {!previewMode && (
+                {/* Garment-Aware Printable Zone Guide Box (hidden in Preview mode) */}
+                {!previewMode && calibration && (
                   <div
-                    className="pointer-events-none absolute inset-x-[24%] inset-y-[22%] rounded-lg border border-dashed border-[#0f1012]/20"
+                    style={
+                      activeView === 'chest'
+                        ? { left: '16%', top: '16%', width: '68%', height: '68%' }
+                        : {
+                            left: `${calibration.printZone.left}%`,
+                            top: `${calibration.printZone.top}%`,
+                            width: `${calibration.printZone.width}%`,
+                            height: `${calibration.printZone.height}%`,
+                          }
+                    }
+                    className="pointer-events-none absolute rounded-lg border border-dashed border-[#0f1012]/25 transition-all duration-200"
                     aria-hidden="true"
                   >
-                    <span className="absolute -top-5 left-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Print Area · {VIEWS[viewIdx]?.shortLabel}
+                    <span className="absolute -top-5 left-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Print Area · {VIEWS[viewIdx]?.shortLabel} · {calibration.garmentLabel}
                     </span>
                   </div>
                 )}
 
-                {/* User Custom Text / Image / Design Layers */}
+                {/* User Custom Text / Image / Design Layers (True Real-World Inch Sizing) */}
                 {viewLayers
                   .filter((l) => l.visible)
                   .map((layer) => {
                     const isSelected = !previewMode && layer.id === selectedLayerId;
+                    const layerWidthPx = Math.max(8, layer.printInches * pxPerInch);
+                    const textFontPx =
+                      layer.kind === 'text' && layer.text
+                        ? getTextFontSizePx(
+                            layer.text,
+                            layerWidthPx,
+                            layer.letterSpacing ?? 1
+                          )
+                        : 24;
                     return (
                       <div
                         key={layer.id}
@@ -1486,13 +1768,13 @@ export function ProductCustomizerModal({
                           left: `${layer.x}%`,
                           top: `${layer.y}%`,
                           opacity: layer.opacity,
-                          transform: `translate(-50%, -50%) rotate(${layer.rotation}deg) scale(${layer.scale})`,
+                          transform: `translate(-50%, -50%) rotate(${layer.rotation}deg)`,
                         }}
                         className={`absolute select-none touch-none ${
                           previewMode ? 'cursor-default' : 'cursor-move'
                         } ${
                           isSelected
-                            ? 'ring-2 ring-[#e11d24] ring-offset-4 ring-offset-transparent rounded-sm'
+                            ? 'ring-2 ring-[#e11d24] ring-offset-2 ring-offset-transparent rounded-sm'
                             : 'hover:ring-1 hover:ring-[#0f1012]/35'
                         }`}
                       >
@@ -1504,8 +1786,9 @@ export function ProductCustomizerModal({
                               fontWeight: layer.fontWeight ?? '800',
                               fontStyle: layer.italic ? 'italic' : 'normal',
                               letterSpacing: `${layer.letterSpacing ?? 1}px`,
+                              fontSize: `${textFontPx}px`,
                             }}
-                            className="whitespace-pre-wrap text-center text-[24px] leading-tight px-1.5 py-0.5"
+                            className="whitespace-pre text-center leading-tight px-0.5 py-0.5"
                           >
                             {layer.text}
                           </div>
@@ -1516,15 +1799,19 @@ export function ProductCustomizerModal({
                               alt={layer.label}
                               referrerPolicy="no-referrer"
                               draggable={false}
-                              className="h-24 w-24 object-contain pointer-events-none"
+                              style={{
+                                width: `${layerWidthPx}px`,
+                                height: `${layerWidthPx}px`,
+                              }}
+                              className="object-contain pointer-events-none block"
                             />
                           )
                         )}
 
-                        {/* Interactive Corner Handles & Inch Dimension Tag when selected */}
+                        {/* Interactive Corner Handles (Always Crisp Full Size!) & Inch Dimension Tag */}
                         {isSelected && (
                           <>
-                            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#0f1012] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shadow">
+                            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#0f1012] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shadow z-10">
                               {layer.printInches.toFixed(1)}" · DTF ${Number((layer.printInches * DTF_RATE_PER_INCH).toFixed(2))}
                             </span>
                             <button
@@ -1651,7 +1938,7 @@ export function ProductCustomizerModal({
                 >
                   {SIZES.map((s) => (
                     <option key={s} value={s}>
-                      {s} ({GARMENT_CHEST_INCHES[s] ?? '40"'} Chest)
+                      {s} ({GARMENT_SIZE_LABELS[calibration?.dimensionKind ?? 'chest'][s] ?? '40" Chest'})
                     </option>
                   ))}
                 </select>
@@ -1674,18 +1961,27 @@ export function ProductCustomizerModal({
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="flex h-full w-8 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
+                    className="flex h-full w-7 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
                   >
                     <Minus className="h-3 w-3" />
                   </button>
-                  <span className="w-7 text-center text-xs font-bold tabular-nums">
-                    {quantity}
-                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50000}
+                    value={quantity}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value.replace(/[^\d]/g, ''), 10);
+                      setQuantity(Number.isNaN(val) ? 1 : Math.min(50000, Math.max(1, val)));
+                    }}
+                    aria-label="Order quantity"
+                    className="w-12 bg-transparent text-center text-xs font-bold tabular-nums text-[#0f1012] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
+                    onClick={() => setQuantity((q) => Math.min(50000, q + 1))}
                     aria-label="Increase quantity"
-                    className="flex h-full w-8 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
+                    className="flex h-full w-7 items-center justify-center text-zinc-700 hover:text-[#0f1012] cursor-pointer"
                   >
                     <Plus className="h-3 w-3" />
                   </button>
@@ -1705,8 +2001,11 @@ export function ProductCustomizerModal({
                   ) : (
                     <>
                       <ShoppingBag className="h-3.5 w-3.5" />
-                      <span>
-                        Save ({billableInches}" DTF) · ${Number((unitPrice * quantity).toFixed(2))}
+                      <span className="tabular-nums">
+                        Save {quantity}× · {formatCurrency(grandTotalCost)}
+                        {bulkQuote && bulkQuote.discountPct > 0
+                          ? ` (-${bulkQuote.discountPct}%)`
+                          : ''}
                       </span>
                     </>
                   )}
