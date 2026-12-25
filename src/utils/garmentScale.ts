@@ -273,6 +273,40 @@ export function getGarmentCalibration(
       chestZoomOffsetY = 2;
       defaultYFrac = 0.55;
     }
+  } else if (sub === 'sublimation-tops') {
+    if (/\bcrop\b/.test(text)) {
+      garmentLabel = 'Sublimation Crop Top';
+      refInches = 18;
+      maxPrintInches = 10;
+      defaultPrintInches = 3.5;
+      chestZoomScale = 1.45;
+      chestZoomOffsetY = 8;
+      defaultYFrac = 0.42;
+    } else if (/\btank\b/.test(text)) {
+      garmentLabel = 'Sublimation Tank';
+      refInches = 28;
+      maxPrintInches = 12;
+      defaultPrintInches = 4;
+      chestZoomScale = 1.65;
+      chestZoomOffsetY = 12;
+      defaultYFrac = 0.36;
+    } else if (/\brash|half-?zip|quarter-?zip|1\/4-?zip|compression\b/.test(text)) {
+      garmentLabel = 'Sublimation Compression Top';
+      refInches = 28;
+      maxPrintInches = 12;
+      defaultPrintInches = 4;
+      chestZoomScale = 1.65;
+      chestZoomOffsetY = 12;
+      defaultYFrac = 0.34;
+    } else {
+      garmentLabel = 'Sublimation Training Top';
+      refInches = 29;
+      maxPrintInches = 13;
+      defaultPrintInches = 4;
+      chestZoomScale = 1.65;
+      chestZoomOffsetY = 12;
+      defaultYFrac = 0.34;
+    }
   } else if (sub === 'shorts') {
     if (mentionsTopAndBottom || mentionsSet || /crop/.test(text)) {
       garmentLabel = 'Crop & Short Set';

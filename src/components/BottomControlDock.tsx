@@ -32,7 +32,7 @@ export function BottomControlDock({
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex flex-col items-center gap-2 px-2.5 sm:bottom-6 sm:px-4">
-      <div className="pointer-events-auto flex max-w-full sm:max-w-[96vw] items-center gap-1.5 rounded-full border border-[#0f1012]/12 bg-white/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-5 sm:py-2">
+      <div className="pointer-events-auto flex max-w-full sm:max-w-[96vw] items-center gap-1.5 rounded-full border border-[#d4a017]/30 bg-white/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(15,16,18,0.12)] sm:gap-3.5 sm:px-5 sm:py-2">
         {/* Active worn item label (no flat duplicate image, no color switcher) */}
         <button
           type="button"
@@ -87,9 +87,9 @@ export function BottomControlDock({
           onClick={onCustomizeProduct}
           title="Add custom text & logo on this garment"
           aria-label="Customize text and logo"
-          className="flex items-center gap-1.5 rounded-full bg-[#0f1012] px-2 sm:px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24]"
+          className="flex items-center gap-1.5 rounded-full border border-[#d4a017]/70 bg-[#0f1012] px-2 sm:px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#1a1c20] hover:border-[#f5c542] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a017]"
         >
-          <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+          <Paintbrush className="h-3.5 w-3.5 text-[#f5c542]" />
           <span className="hidden md:inline">Customize</span>
         </button>
 

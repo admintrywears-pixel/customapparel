@@ -31,7 +31,7 @@ export function SiteFooter({
   onSelectWholesale,
 }: SiteFooterProps) {
   return (
-    <footer className="relative z-10 w-full bg-[#0d0e11] text-zinc-300 border-t border-white/10">
+    <footer className="relative z-10 w-full bg-[#0d0e11] text-zinc-300 border-t-2 border-[#d4a017]/55">
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-8 lg:px-10">
         {/* Main 4-Column Storefront Footer */}
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 pb-12 border-b border-white/10">
@@ -57,20 +57,20 @@ export function SiteFooter({
             <div className="space-y-2.5 text-xs">
               <a
                 href="tel:+923006237666"
-                className="flex items-center gap-2.5 font-semibold text-zinc-200 hover:text-[#e11d24] transition-colors"
+                className="flex items-center gap-2.5 font-semibold text-zinc-200 hover:text-[#f5c542] transition-colors"
               >
-                <Phone className="h-4 w-4 text-[#e11d24] shrink-0" />
+                <Phone className="h-4 w-4 text-[#d4a017] shrink-0" />
                 <span className="tabular-nums">+92 300 6237666</span>
               </a>
               <a
-                href="mailto:sales@customiseapparels.biz"
-                className="flex items-center gap-2.5 font-semibold text-zinc-200 hover:text-[#e11d24] transition-colors"
+                href="mailto:sales@customapparels.biz"
+                className="flex items-center gap-2.5 font-semibold text-zinc-200 hover:text-[#f5c542] transition-colors"
               >
-                <Mail className="h-4 w-4 text-[#e11d24] shrink-0" />
-                <span>sales@customiseapparels.biz</span>
+                <Mail className="h-4 w-4 text-[#d4a017] shrink-0" />
+                <span>sales@customapparels.biz</span>
               </a>
               <div className="flex items-start gap-2.5 text-zinc-400">
-                <MapPin className="mt-0.5 h-4 w-4 text-[#e11d24] shrink-0" />
+                <MapPin className="mt-0.5 h-4 w-4 text-[#d4a017] shrink-0" />
                 <span>Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan</span>
               </div>
             </div>
@@ -78,7 +78,7 @@ export function SiteFooter({
 
           {/* Shop Categories */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5c542]">
               Shop
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -97,7 +97,7 @@ export function SiteFooter({
                 <button
                   type="button"
                   onClick={onSelectWholesale}
-                  className="inline-flex items-center gap-1 text-left font-semibold text-[#e11d24] hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-left font-semibold text-[#e11d24] hover:text-[#f5c542] transition-colors cursor-pointer"
                 >
                   <span>Wholesale Catalog</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -108,7 +108,7 @@ export function SiteFooter({
 
           {/* Company Pages */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5c542]">
               Company
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -128,7 +128,7 @@ export function SiteFooter({
 
           {/* Policies */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5c542]">
               Policies
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -148,7 +148,7 @@ export function SiteFooter({
 
           {/* Global Offices */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-[0.16em] text-[#f5c542]">
               Offices
             </h3>
             <div className="space-y-4 text-xs text-zinc-400">
@@ -183,10 +183,10 @@ export function SiteFooter({
               href="https://www.howweb.us"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-white hover:text-[#e11d24] transition-colors inline-flex items-center gap-1"
+              className="font-semibold text-white hover:text-[#f5c542] transition-colors inline-flex items-center gap-1"
             >
               <span>Howweb Digital Experts</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#d4a017]" />
             </a>
             <span className="text-zinc-600" aria-hidden="true">·</span>
             <a

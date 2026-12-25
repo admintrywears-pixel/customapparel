@@ -122,7 +122,7 @@ function ResilientImage({
 }
 
 // ============================================================================
-// WHY US PAGE (Pinned 6-Chapter Scroll Runway matching customiseapparels.biz/why-us/)
+// WHY US PAGE (Pinned 6-Chapter Scroll Runway matching customapparels.biz/why-us/)
 // ============================================================================
 function WhyUsView({
   reducedMotion,
@@ -474,8 +474,8 @@ function ContactUsView({
                 </h3>
                 <p className="text-sm text-zinc-700 leading-relaxed">
                   Thank you, <span className="font-semibold">{name}</span>. Your inquiry has been logged for our team. For immediate assistance you can also email{' '}
-                  <a href="mailto:sales@customiseapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
-                    sales@customiseapparels.biz
+                  <a href="mailto:sales@customapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
+                    sales@customapparels.biz
                   </a>{' '}
                   or call <span className="font-semibold tabular-nums">+92 300 6237666</span>.
                 </p>
@@ -632,7 +632,7 @@ function ContactUsView({
 }
 
 // ============================================================================
-// TRACK ORDER PAGE (matching customiseapparels.biz/track-order/)
+// TRACK ORDER PAGE (matching customapparels.biz/track-order/)
 // ============================================================================
 function TrackOrderView({
   reducedMotion,
@@ -751,8 +751,8 @@ function TrackOrderView({
               </p>
               <p className="leading-relaxed">
                 For real-time production photos or courier airway bill status on active orders, contact our dispatch desk directly at{' '}
-                <a href="mailto:sales@customiseapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
-                  sales@customiseapparels.biz
+                <a href="mailto:sales@customapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
+                  sales@customapparels.biz
                 </a>{' '}
                 or WhatsApp/call <span className="font-semibold tabular-nums">+92 300 6237666</span> with your Order ID.
               </p>
@@ -880,10 +880,10 @@ function PolicyView({
               <div className="border-t border-black/10 pt-4 text-xs text-zinc-600 space-y-1.5">
                 <p className="font-semibold text-[#0f1012]">Need clarification?</p>
                 <a
-                  href="mailto:sales@customiseapparels.biz"
+                  href="mailto:sales@customapparels.biz"
                   className="block font-semibold text-[#e11d24] hover:underline"
                 >
-                  sales@customiseapparels.biz
+                  sales@customapparels.biz
                 </a>
                 <p className="tabular-nums">+92 300 6237666</p>
               </div>

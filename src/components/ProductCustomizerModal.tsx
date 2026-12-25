@@ -1,6 +1,7 @@
 import {
   AlignCenter,
   ArrowDownToLine,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -170,6 +171,7 @@ export function ProductCustomizerModal({
   const [activeView, setActiveView] = useState<ViewAngleId>('front');
   const [previewMode, setPreviewMode] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
 
   // Layer State + Undo/Redo History
   const [layers, setLayers] = useState<CustomLayer[]>([]);
@@ -201,6 +203,7 @@ export function ProductCustomizerModal({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fontMenuRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
     mode: 'move' | 'scale' | 'rotate';
     layerId: string;
@@ -227,9 +230,21 @@ export function ProductCustomizerModal({
     return () => ro.disconnect();
   }, [product, cutoutUrl]);
 
+  // Close font dropdown when clicking outside
+  useEffect(() => {
+    if (!fontMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (fontMenuRef.current && !fontMenuRef.current.contains(e.target as Node)) {
+        setFontMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [fontMenuOpen]);
+
   // Reset editor cleanly when opening a different product
   useEffect(() => {
-    if (!product || !activeColor) return;
+    if (!product) return;
     setLayers([]);
     setHistoryPast([]);
     setHistoryFuture([]);
@@ -237,6 +252,7 @@ export function ProductCustomizerModal({
     setActiveView('front');
     setActiveTab('text');
     setPreviewMode(false);
+    setFontMenuOpen(false);
     setZoom(1);
     setDraftText('');
     setGarmentBounds(DEFAULT_BOUNDS);
@@ -244,7 +260,11 @@ export function ProductCustomizerModal({
     setBrandingMethod(defaultDtfMethod);
     setQuantity(parseMoqNumber(product.moq));
     setAddedFeedback(false);
+  }, [product?.id, defaultDtfMethod]);
 
+  // Re-render garment cutout whenever user changes Product Color (keeps all custom layers intact!)
+  useEffect(() => {
+    if (!product || !activeColor) return;
     let cancelled = false;
     renderProductCutout(product, activeColor, { includeBrandLogo: false }).then(async (url) => {
       if (cancelled) return;
@@ -253,15 +273,17 @@ export function ProductCustomizerModal({
         const measured = await measureOpaqueBounds(url);
         if (!cancelled) {
           setGarmentBounds(measured);
-          const cal = getGarmentCalibration(product, measured);
-          setDraftInches(cal.defaultPrintInches);
+          setDraftInches((prev) => {
+            if (prev > 0) return prev;
+            return getGarmentCalibration(product, measured).defaultPrintInches;
+          });
         }
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [product, activeColor, defaultDtfMethod]);
+  }, [product, activeColor]);
 
   // Escape key closes customizer
   useEffect(() => {
@@ -799,7 +821,7 @@ export function ProductCustomizerModal({
         className="flex h-[96dvh] md:h-[94vh] w-full max-w-[1380px] flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-[#0f1012]/25 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.48)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* TOP BLACK TOOLBAR (Matches customiseapparels.biz customizer bar) */}
+        {/* TOP BLACK TOOLBAR (Matches www.customapparels.biz customizer bar) */}
         <header className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-[#0f1012] px-2.5 py-2 text-white sm:px-5 sm:py-2.5">
           {/* Left: Download, Print, Preview */}
           <div className="flex items-center gap-0.5 sm:gap-2">
@@ -930,7 +952,7 @@ export function ProductCustomizerModal({
                   onClick={() => setActiveTab(item.id)}
                   className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-xl px-2.5 py-1.5 sm:py-2.5 md:w-full text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#e11d24]/10 text-[#e11d24]'
+                      ? 'bg-[#e11d24] text-white shadow-sm'
                       : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#0f1012]'
                   }`}
                 >
@@ -975,7 +997,7 @@ export function ProductCustomizerModal({
 
                   {/* Typography & Color Styling */}
                   <div className="pt-2 border-t border-zinc-200 space-y-3">
-                    <div>
+                    <div ref={fontMenuRef} className="relative">
                       <div className="flex items-center justify-between">
                         <span className="block text-xs font-semibold text-zinc-600">
                           Font Style ({TEXT_FONTS.length} Fonts)
@@ -984,45 +1006,91 @@ export function ProductCustomizerModal({
                           US &amp; UK
                         </span>
                       </div>
-                      <div className="mt-1.5 grid max-h-[220px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
-                        {TEXT_FONTS.map((f) => {
-                          const isCur =
-                            (selectedLayer?.kind === 'text'
-                              ? selectedLayer.fontFamily
-                              : draftFont) === f.value;
-                          return (
+                      {(() => {
+                        const currentFontVal =
+                          selectedLayer?.kind === 'text'
+                            ? selectedLayer.fontFamily
+                            : draftFont;
+                        const currentFontObj =
+                          TEXT_FONTS.find((f) => f.value === currentFontVal) ?? TEXT_FONTS[0];
+                        return (
+                          <>
                             <button
-                              key={f.id}
                               type="button"
-                              onClick={() => {
-                                setDraftFont(f.value);
-                                if (selectedLayer?.kind === 'text') {
-                                  updateLayerDirect(selectedLayer.id, { fontFamily: f.value });
-                                }
-                              }}
-                              className={`flex flex-col items-start rounded-md border px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
-                                isCur
-                                  ? 'border-[#0f1012] bg-[#0f1012] text-white'
-                                  : 'border-zinc-200 bg-white text-[#0f1012] hover:border-zinc-400'
+                              onClick={() => setFontMenuOpen((o) => !o)}
+                              aria-haspopup="listbox"
+                              aria-expanded={fontMenuOpen}
+                              className={`mt-1.5 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${
+                                fontMenuOpen
+                                  ? 'border-[#e11d24] bg-white ring-1 ring-[#e11d24]/25'
+                                  : 'border-zinc-300 bg-white hover:border-[#0f1012]'
                               }`}
                             >
-                              <span
-                                style={{ fontFamily: f.value }}
-                                className="w-full truncate text-[13px] leading-tight"
-                              >
-                                {f.label}
-                              </span>
-                              <span
-                                className={`text-[9px] font-bold uppercase tracking-wider ${
-                                  isCur ? 'text-zinc-300' : 'text-zinc-400'
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  style={{ fontFamily: currentFontObj.value }}
+                                  className="truncate text-[14px] leading-tight text-[#0f1012]"
+                                >
+                                  {currentFontObj.label}
+                                </span>
+                                <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-500">
+                                  {currentFontObj.category}
+                                </span>
+                              </div>
+                              <ChevronDown
+                                className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${
+                                  fontMenuOpen ? 'rotate-180' : ''
                                 }`}
-                              >
-                                {f.category}
-                              </span>
+                              />
                             </button>
-                          );
-                        })}
-                      </div>
+
+                            {fontMenuOpen && (
+                              <div
+                                role="listbox"
+                                className="absolute left-0 right-0 z-50 mt-1 max-h-[240px] overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-[0_14px_34px_rgba(15,16,18,0.16)]"
+                              >
+                                {TEXT_FONTS.map((f) => {
+                                  const isCur = currentFontVal === f.value;
+                                  return (
+                                    <button
+                                      key={f.id}
+                                      type="button"
+                                      role="option"
+                                      aria-selected={isCur}
+                                      onClick={() => {
+                                        setDraftFont(f.value);
+                                        if (selectedLayer?.kind === 'text') {
+                                          updateLayerDirect(selectedLayer.id, { fontFamily: f.value });
+                                        }
+                                        setFontMenuOpen(false);
+                                      }}
+                                      className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors cursor-pointer ${
+                                        isCur
+                                          ? 'bg-[#0f1012] text-white'
+                                          : 'text-[#0f1012] hover:bg-zinc-100'
+                                      }`}
+                                    >
+                                      <span
+                                        style={{ fontFamily: f.value }}
+                                        className="truncate text-[14px] leading-tight"
+                                      >
+                                        {f.label}
+                                      </span>
+                                      <span
+                                        className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${
+                                          isCur ? 'text-[#f5c542]' : 'text-zinc-400'
+                                        }`}
+                                      >
+                                        {f.category}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div>
@@ -1509,13 +1577,41 @@ export function ProductCustomizerModal({
                   </div>
 
                   {viewLayers.length === 0 ? (
-                    <div className="rounded-xl border border-zinc-200 bg-white p-5 text-center">
-                      <p className="text-xs font-semibold text-[#0f1012]">
-                        No custom layers on this view yet
-                      </p>
-                      <p className="mt-1 text-[11px] text-zinc-500">
-                        Use Add Text, Images, or Designs to start customizing.
-                      </p>
+                    <div className="rounded-xl border border-zinc-200 bg-white p-4 text-center space-y-3">
+                      <div>
+                        <p className="text-xs font-bold text-[#0f1012]">
+                          Start Customizing This Product
+                        </p>
+                        <p className="mt-1 text-[11px] text-zinc-500">
+                          Tap any option below to add your custom text, logo, or badge on this view.
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('text')}
+                          className="flex flex-col items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-[#fafaf9] px-2 py-2.5 text-[11px] font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:bg-[#e11d24]/5 hover:text-[#e11d24] cursor-pointer"
+                        >
+                          <Type className="h-4 w-4 text-[#e11d24]" />
+                          <span>Add Text</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('images')}
+                          className="flex flex-col items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-[#fafaf9] px-2 py-2.5 text-[11px] font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:bg-[#e11d24]/5 hover:text-[#e11d24] cursor-pointer"
+                        >
+                          <ImagePlus className="h-4 w-4 text-[#e11d24]" />
+                          <span>Add Logo</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('designs')}
+                          className="flex flex-col items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-[#fafaf9] px-2 py-2.5 text-[11px] font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:bg-[#e11d24]/5 hover:text-[#e11d24] cursor-pointer"
+                        >
+                          <Sparkles className="h-4 w-4 text-[#e11d24]" />
+                          <span>Clip Art</span>
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -1682,10 +1778,10 @@ export function ProductCustomizerModal({
           </aside>
 
           {/* 3. INTERACTIVE GARMENT STUDIO CANVAS STAGE */}
-          <div className="order-1 md:order-3 relative flex h-[43dvh] min-h-[255px] md:h-auto shrink-0 md:shrink md:flex-1 flex-col bg-[#f3f2ef] md:min-h-0 overflow-hidden">
+          <div className="order-1 md:order-3 relative flex h-[35dvh] min-h-[215px] md:h-auto shrink-0 md:shrink md:flex-1 flex-col bg-white md:bg-[#f3f2ef] md:min-h-0 overflow-hidden">
             {/* Subtle Studio Workspace Grid & Interactive Canvas */}
             <div
-              className="relative flex flex-1 items-center justify-center overflow-auto p-2 sm:p-6"
+              className="relative flex flex-1 items-center justify-center overflow-auto p-1.5 sm:p-6"
               onClick={() => setSelectedLayerId(null)}
             >
               <div
@@ -1694,7 +1790,7 @@ export function ProductCustomizerModal({
                   transform: `scale(${zoom})`,
                   transformOrigin: 'center center',
                 }}
-                className="relative h-[220px] w-[220px] sm:h-[460px] sm:w-[460px] lg:h-[510px] lg:w-[510px] shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_18px_48px_rgba(15,16,18,0.10)] transition-transform duration-150"
+                className="relative h-[200px] w-[200px] sm:h-[460px] sm:w-[460px] lg:h-[510px] lg:w-[510px] shrink-0 overflow-hidden rounded-xl md:border md:border-zinc-200 bg-white md:shadow-[0_18px_48px_rgba(15,16,18,0.10)] transition-transform duration-150"
               >
                 {/* Product Base Garment Studio Photo */}
                 <div
@@ -1724,28 +1820,6 @@ export function ProductCustomizerModal({
                     <div className="h-48 w-48 rounded-2xl bg-zinc-100" />
                   )}
                 </div>
-
-                {/* Garment-Aware Printable Zone Guide Box (hidden in Preview mode) */}
-                {!previewMode && calibration && (
-                  <div
-                    style={
-                      activeView === 'chest'
-                        ? { left: '16%', top: '16%', width: '68%', height: '68%' }
-                        : {
-                            left: `${calibration.printZone.left}%`,
-                            top: `${calibration.printZone.top}%`,
-                            width: `${calibration.printZone.width}%`,
-                            height: `${calibration.printZone.height}%`,
-                          }
-                    }
-                    className="pointer-events-none absolute rounded-lg border border-dashed border-[#0f1012]/25 transition-all duration-200"
-                    aria-hidden="true"
-                  >
-                    <span className="absolute -top-5 left-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Print Area · {VIEWS[viewIdx]?.shortLabel} · {calibration.garmentLabel}
-                    </span>
-                  </div>
-                )}
 
                 {/* User Custom Text / Image / Design Layers (True Real-World Inch Sizing) */}
                 {viewLayers
@@ -1858,8 +1932,8 @@ export function ProductCustomizerModal({
                   })}
               </div>
 
-              {/* Bottom-Right View Switcher Badge (<- [1/3] -> matching screenshot) */}
-              <div className="absolute bottom-3 right-4 flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 shadow-sm">
+              {/* Bottom-Right View Switcher Badge */}
+              <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-4 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-zinc-200 bg-white/95 px-1.5 py-0.5 sm:px-2 sm:py-1 shadow-sm backdrop-blur-sm">
                 <button
                   type="button"
                   onClick={() =>

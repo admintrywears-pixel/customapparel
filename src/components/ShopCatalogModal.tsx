@@ -646,6 +646,7 @@ export function ShopCatalogModal({
                           className="flex h-[30px] sm:h-[34px] items-center justify-center gap-1 rounded-lg border border-zinc-300 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-[#0f1012] transition-colors hover:border-[#e11d24] hover:text-[#e11d24] cursor-pointer"
                         >
                           <Paintbrush className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                          <span className="sm:hidden">Edit</span>
                           <span className="hidden sm:inline">Customize</span>
                         </button>
                       </div>

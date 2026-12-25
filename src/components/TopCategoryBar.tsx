@@ -131,7 +131,7 @@ export function TopCategoryBar({
     <>
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-[45] bg-white border-b border-zinc-200/90 shadow-[0_2px_16px_rgba(15,16,18,0.05)]"
+        className="fixed inset-x-0 top-0 z-[45] bg-white border-b border-[#d4a017]/35 shadow-[0_2px_16px_rgba(15,16,18,0.05)]"
       >
         {/* PRIMARY 3-ZONE TOP STORE BAR */}
         <div className="mx-auto flex h-[60px] sm:h-[66px] max-w-[1440px] items-center justify-between gap-1 sm:gap-2 px-2.5 sm:px-8">
@@ -158,7 +158,7 @@ export function TopCategoryBar({
               }}
               className={`hidden md:inline-flex items-center pb-0.5 text-[12px] lg:text-[13px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
                 activePage === 'home' && activeSection === 'hero' && specialFilter === 'all'
-                  ? 'border-b-2 border-[#0f1012] text-[#0f1012]'
+                  ? 'border-b-2 border-[#d4a017] text-[#0f1012]'
                   : 'border-b-2 border-transparent text-[#0f1012] hover:text-[#e11d24]'
               }`}
             >
@@ -237,7 +237,7 @@ export function TopCategoryBar({
                 setShopMenuOpen(false);
                 onSelectWholesale();
               }}
-              className="hidden md:inline-flex items-center pb-0.5 text-[12px] lg:text-[13px] font-semibold tracking-[0.06em] uppercase text-[#0f1012] border-b-2 border-transparent hover:text-[#e11d24] transition-colors cursor-pointer whitespace-nowrap"
+              className="hidden md:inline-flex items-center pb-0.5 text-[12px] lg:text-[13px] font-semibold tracking-[0.06em] uppercase text-[#0f1012] border-b-2 border-transparent hover:border-[#d4a017] hover:text-[#a67608] transition-colors cursor-pointer whitespace-nowrap"
             >
               WHOLESALE
             </button>
@@ -304,7 +304,7 @@ export function TopCategoryBar({
                 fill={wishlistCount > 0 ? '#e11d24' : 'none'}
               />
               {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0f1012] px-1 text-[10px] font-bold text-white tabular-nums">
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#d4a017] px-1 text-[10px] font-bold text-[#0f1012] tabular-nums">
                   {wishlistCount}
                 </span>
               )}

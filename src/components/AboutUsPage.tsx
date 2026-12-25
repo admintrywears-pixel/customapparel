@@ -158,7 +158,7 @@ const GLOBAL_OFFICES = [
     attn: 'Jabbar Ahmed · CEO',
     address: 'Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan',
     phone: '+92 300 6237666',
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Mon – Sat · 8:00 AM – 6:00 PM',
   },
   {
@@ -167,7 +167,7 @@ const GLOBAL_OFFICES = [
     attn: 'Attn: Kashif Latif · Sales Director',
     address: '2220 Astoria Circle 106, Herndon, VA 20170 – USA',
     phone: null,
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Dedicated US brand & bulk support',
   },
   {
@@ -176,7 +176,7 @@ const GLOBAL_OFFICES = [
     attn: 'Attn: Shehzad Shafique · Marketing',
     address: '29 rue saint Antoine, 45120 Cepoy – France',
     phone: null,
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Dedicated EU distribution support',
   },
 ];
@@ -878,7 +878,7 @@ export function AboutUsPage({
       </section>
 
       {/* ===================================================================== */}
-      {/* 5. LEADERSHIP TEAM (Real Portraits from customiseapparels.biz)        */}
+      {/* 5. LEADERSHIP TEAM (Real Portraits from customapparels.biz)        */}
       {/* ===================================================================== */}
       <section
         aria-label="Custom Apparel leadership team"

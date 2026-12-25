@@ -1,5 +1,24 @@
-import { Check, Lock, Minus, Paintbrush, Plus, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Lock,
+  Maximize2,
+  Minus,
+  Paintbrush,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import {
+  MouseEvent as ReactMouseEvent,
+  TouchEvent as ReactTouchEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ApparelProduct,
   BRANDING_METHODS,
@@ -45,6 +64,64 @@ export function ProductDetailModal({
   const [cutoutUrl, setCutoutUrl] = useState<string>('');
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  // Interactive zoom & pan state (inline stage + fullscreen lightbox)
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lbZoom, setLbZoom] = useState<number>(1.5);
+  const [lbPan, setLbPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [lbDragging, setLbDragging] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const lbStageRef = useRef<HTMLDivElement | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const lbDragStartRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const lbPinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const movedRef = useRef(false);
+
+  const clampZoom = (z: number, max = 4) => Math.min(max, Math.max(1, Number(z.toFixed(2))));
+
+  const clampPan = (
+    x: number,
+    y: number,
+    z: number,
+    container: HTMLDivElement | null
+  ) => {
+    if (z <= 1 || !container) return { x: 0, y: 0 };
+    const maxX = (container.clientWidth * (z - 1)) / 2;
+    const maxY = (container.clientHeight * (z - 1)) / 2;
+    return {
+      x: Math.min(maxX, Math.max(-maxX, x)),
+      y: Math.min(maxY, Math.max(-maxY, y)),
+    };
+  };
+
+  const updateZoom = (nextZoom: number) => {
+    const clamped = clampZoom(nextZoom, 4);
+    setZoom(clamped);
+    setPan((prev) => clampPan(prev.x, prev.y, clamped, stageRef.current));
+  };
+
+  const resetZoom = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const updateLbZoom = (nextZoom: number) => {
+    const clamped = clampZoom(nextZoom, 4.5);
+    setLbZoom(clamped);
+    setLbPan((prev) => clampPan(prev.x, prev.y, clamped, lbStageRef.current));
+  };
+
+  const openLightbox = () => {
+    if (!cutoutUrl) return;
+    setLbZoom(Math.max(1.5, zoom));
+    setLbPan({ x: 0, y: 0 });
+    setLightboxOpen(true);
+  };
+
   const selectedColor: SwatchColor | null = product
     ? initialColor ?? getColorForItem(product, product.defaultColorId)
     : null;
@@ -55,6 +132,9 @@ export function ProductDetailModal({
     setBrandingMethod(BRANDING_METHODS[0]);
     setQuantity(parseMoqNumber(product.moq));
     setAddedFeedback(false);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setLightboxOpen(false);
   }, [product]);
 
   useEffect(() => {
@@ -71,11 +151,51 @@ export function ProductDetailModal({
   useEffect(() => {
     if (!product) return;
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (lightboxOpen) {
+          setLightboxOpen(false);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [product, onClose]);
+  }, [product, lightboxOpen, onClose]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !cutoutUrl) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      setZoom((prevZoom) => {
+        const nextZ = clampZoom(prevZoom + delta, 4);
+        setPan((prevPan) => clampPan(prevPan.x, prevPan.y, nextZ, el));
+        return nextZ;
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [cutoutUrl]);
+
+  useEffect(() => {
+    const el = lbStageRef.current;
+    if (!el || !lightboxOpen) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      setLbZoom((prevZoom) => {
+        const nextZ = clampZoom(prevZoom + delta, 4.5);
+        setLbPan((prevPan) => clampPan(prevPan.x, prevPan.y, nextZ, el));
+        return nextZ;
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [lightboxOpen]);
 
   const quote = useMemo(
     () => (product ? calculateBulkQuote(product, quantity) : null),
@@ -103,6 +223,137 @@ export function ProductDetailModal({
     });
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1200);
+  };
+
+  const getTouchDist = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const a = e.touches[0];
+    const b = e.touches[1];
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  };
+
+  const handleStageMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!cutoutUrl || e.button !== 0) return;
+    movedRef.current = false;
+    if (zoom > 1) {
+      e.preventDefault();
+      setIsDragging(true);
+      dragStartRef.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
+    }
+  };
+
+  const handleStageMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!isDragging || !dragStartRef.current) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    if (Math.hypot(dx, dy) > 4) movedRef.current = true;
+    setPan(clampPan(dragStartRef.current.px + dx, dragStartRef.current.py + dy, zoom, stageRef.current));
+  };
+
+  const handleStageMouseUp = () => {
+    setIsDragging(false);
+    dragStartRef.current = null;
+  };
+
+  const handleStageClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!cutoutUrl || movedRef.current) return;
+    if (zoom > 1) {
+      resetZoom();
+      return;
+    }
+    const rect = stageRef.current?.getBoundingClientRect();
+    const nextZ = 2;
+    if (rect) {
+      const offsetX = rect.width / 2 - (e.clientX - rect.left);
+      const offsetY = rect.height / 2 - (e.clientY - rect.top);
+      setZoom(nextZ);
+      setPan(clampPan(offsetX * 0.9, offsetY * 0.9, nextZ, stageRef.current));
+    } else {
+      updateZoom(nextZ);
+    }
+  };
+
+  const handleStageTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (!cutoutUrl) return;
+    if (e.touches.length === 2) {
+      pinchStartRef.current = { dist: getTouchDist(e), zoom };
+      dragStartRef.current = null;
+    } else if (e.touches.length === 1 && zoom > 1) {
+      dragStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        px: pan.x,
+        py: pan.y,
+      };
+    }
+  };
+
+  const handleStageTouchMove = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && pinchStartRef.current) {
+      const dist = getTouchDist(e);
+      const nextZ = clampZoom(pinchStartRef.current.zoom * (dist / pinchStartRef.current.dist), 4);
+      setZoom(nextZ);
+      setPan((prev) => clampPan(prev.x, prev.y, nextZ, stageRef.current));
+    } else if (e.touches.length === 1 && dragStartRef.current && zoom > 1) {
+      const dx = e.touches[0].clientX - dragStartRef.current.x;
+      const dy = e.touches[0].clientY - dragStartRef.current.y;
+      setPan(clampPan(dragStartRef.current.px + dx, dragStartRef.current.py + dy, zoom, stageRef.current));
+    }
+  };
+
+  const handleStageTouchEnd = () => {
+    pinchStartRef.current = null;
+    dragStartRef.current = null;
+  };
+
+  const handleLbMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || lbZoom <= 1) return;
+    e.preventDefault();
+    setLbDragging(true);
+    lbDragStartRef.current = { x: e.clientX, y: e.clientY, px: lbPan.x, py: lbPan.y };
+  };
+
+  const handleLbMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!lbDragging || !lbDragStartRef.current) return;
+    const dx = e.clientX - lbDragStartRef.current.x;
+    const dy = e.clientY - lbDragStartRef.current.y;
+    setLbPan(clampPan(lbDragStartRef.current.px + dx, lbDragStartRef.current.py + dy, lbZoom, lbStageRef.current));
+  };
+
+  const handleLbMouseUp = () => {
+    setLbDragging(false);
+    lbDragStartRef.current = null;
+  };
+
+  const handleLbTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2) {
+      lbPinchStartRef.current = { dist: getTouchDist(e), zoom: lbZoom };
+      lbDragStartRef.current = null;
+    } else if (e.touches.length === 1 && lbZoom > 1) {
+      lbDragStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        px: lbPan.x,
+        py: lbPan.y,
+      };
+    }
+  };
+
+  const handleLbTouchMove = (e: ReactTouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && lbPinchStartRef.current) {
+      const dist = getTouchDist(e);
+      const nextZ = clampZoom(lbPinchStartRef.current.zoom * (dist / lbPinchStartRef.current.dist), 4.5);
+      setLbZoom(nextZ);
+      setLbPan((prev) => clampPan(prev.x, prev.y, nextZ, lbStageRef.current));
+    } else if (e.touches.length === 1 && lbDragStartRef.current && lbZoom > 1) {
+      const dx = e.touches[0].clientX - lbDragStartRef.current.x;
+      const dy = e.touches[0].clientY - lbDragStartRef.current.y;
+      setLbPan(clampPan(lbDragStartRef.current.px + dx, lbDragStartRef.current.py + dy, lbZoom, lbStageRef.current));
+    }
+  };
+
+  const handleLbTouchEnd = () => {
+    lbPinchStartRef.current = null;
+    lbDragStartRef.current = null;
   };
 
   return (
@@ -141,18 +392,108 @@ export function ProductDetailModal({
             </span>
           </div>
 
-          <div className="my-3 sm:my-6 flex h-[195px] sm:h-[330px] w-full items-center justify-center">
+          {/* Interactive Zoomable Garment Stage */}
+          <div
+            ref={stageRef}
+            onMouseDown={handleStageMouseDown}
+            onMouseMove={handleStageMouseMove}
+            onMouseUp={handleStageMouseUp}
+            onMouseLeave={handleStageMouseUp}
+            onClick={handleStageClick}
+            onDoubleClick={openLightbox}
+            onTouchStart={handleStageTouchStart}
+            onTouchMove={handleStageTouchMove}
+            onTouchEnd={handleStageTouchEnd}
+            title={zoom > 1 ? 'Drag to pan · Click to reset' : 'Click or scroll to zoom in'}
+            className={`group relative my-3 sm:my-4 flex h-[220px] sm:h-[340px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f3f0] select-none ${
+              zoom > 1
+                ? isDragging
+                  ? 'cursor-grabbing touch-none'
+                  : 'cursor-grab touch-none'
+                : 'cursor-zoom-in'
+            }`}
+          >
             {cutoutUrl ? (
               <img
                 src={cutoutUrl}
                 alt={`${product.name} in ${selectedColor.name}`}
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-contain select-none"
+                draggable={false}
+                style={{
+                  transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                }}
+                className={`h-full w-full object-contain select-none will-change-transform ${
+                  isDragging ? '' : 'transition-transform duration-150 ease-out'
+                }`}
               />
             ) : (
               <div className="h-40 w-40 rounded-2xl bg-zinc-200/70" />
             )}
+
+            {cutoutUrl && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openLightbox();
+                }}
+                aria-label="Open fullscreen zoom view"
+                title="Fullscreen Zoom"
+                className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[#0f1012]/12 bg-white/90 text-[#0f1012] shadow-sm transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
+
+          {/* Zoom Controls Bar */}
+          {cutoutUrl && (
+            <div className="mb-3 flex w-full items-center justify-between gap-2 rounded-lg border border-[#0f1012]/10 bg-white/85 px-2.5 py-1.5">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => updateZoom(zoom - 0.5)}
+                  disabled={zoom <= 1}
+                  aria-label="Zoom out"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-[#0f1012] hover:bg-zinc-100 disabled:opacity-35 cursor-pointer"
+                >
+                  <ZoomOut className="h-3.5 w-3.5" />
+                </button>
+                <span className="min-w-[46px] text-center font-mono text-[11px] font-bold text-[#0f1012] tabular-nums">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updateZoom(zoom + 0.5)}
+                  disabled={zoom >= 4}
+                  aria-label="Zoom in"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-[#0f1012] hover:bg-zinc-100 disabled:opacity-35 cursor-pointer"
+                >
+                  <ZoomIn className="h-3.5 w-3.5" />
+                </button>
+                {zoom > 1 && (
+                  <button
+                    type="button"
+                    onClick={resetZoom}
+                    aria-label="Reset zoom"
+                    title="Reset zoom"
+                    className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-[#0f1012] cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={openLightbox}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-100 hover:text-[#0f1012] transition-colors cursor-pointer"
+              >
+                <Maximize2 className="h-3 w-3" />
+                <span>Full Zoom</span>
+              </button>
+            </div>
+          )}
 
           <div className="w-full space-y-2 border-t border-[#0f1012]/10 pt-3">
             <div className="flex items-center justify-between text-xs text-zinc-600">
@@ -413,9 +754,9 @@ export function ProductDetailModal({
                 <button
                   type="button"
                   onClick={() => onOpenCustomizer(product)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0f1012] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800 cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#d4a017]/70 bg-[#0f1012] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:border-[#f5c542] hover:bg-[#1a1c20] cursor-pointer"
                 >
-                  <Paintbrush className="h-3.5 w-3.5 text-[#e11d24]" />
+                  <Paintbrush className="h-3.5 w-3.5 text-[#f5c542]" />
                   <span>Customize Text &amp; Logo</span>
                 </button>
               )}
@@ -436,6 +777,115 @@ export function ProductDetailModal({
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Zoom Lightbox */}
+      {lightboxOpen && cutoutUrl && (
+        <div
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-between bg-[#0f1012]/94 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Fullscreen zoom: ${product.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setLightboxOpen(false);
+          }}
+        >
+          {/* Top Bar */}
+          <div
+            className="flex w-full max-w-5xl items-center justify-between gap-3 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm sm:text-base font-bold">
+                {product.name}
+              </p>
+              <p className="truncate text-[11px] text-zinc-400">
+                {product.fabricSpec} · {selectedColor.name} · Drag to pan, scroll or pinch to zoom
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close fullscreen zoom"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-[#e11d24] hover:border-[#e11d24] transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Lightbox Canvas */}
+          <div
+            ref={lbStageRef}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={handleLbMouseDown}
+            onMouseMove={handleLbMouseMove}
+            onMouseUp={handleLbMouseUp}
+            onMouseLeave={handleLbMouseUp}
+            onTouchStart={handleLbTouchStart}
+            onTouchMove={handleLbTouchMove}
+            onTouchEnd={handleLbTouchEnd}
+            className={`relative my-3 flex w-full max-w-5xl flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#f4f3f0] select-none touch-none ${
+              lbZoom > 1
+                ? lbDragging
+                  ? 'cursor-grabbing'
+                  : 'cursor-grab'
+                : 'cursor-zoom-in'
+            }`}
+          >
+            <img
+              src={cutoutUrl}
+              alt={`${product.name} zoomed view`}
+              referrerPolicy="no-referrer"
+              draggable={false}
+              style={{
+                transform: `translate3d(${lbPan.x}px, ${lbPan.y}px, 0) scale(${lbZoom})`,
+              }}
+              className={`h-full w-full max-h-[78dvh] object-contain p-4 will-change-transform ${
+                lbDragging ? '' : 'transition-transform duration-150 ease-out'
+              }`}
+            />
+          </div>
+
+          {/* Bottom Controls */}
+          <div
+            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-white backdrop-blur"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => updateLbZoom(lbZoom - 0.5)}
+              disabled={lbZoom <= 1}
+              aria-label="Zoom out"
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <span className="min-w-[52px] text-center font-mono text-xs font-bold tabular-nums">
+              {Math.round(lbZoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => updateLbZoom(lbZoom + 0.5)}
+              disabled={lbZoom >= 4.5}
+              aria-label="Zoom in"
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-30 cursor-pointer"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLbZoom(1);
+                setLbPan({ x: 0, y: 0 });
+              }}
+              className="ml-1 inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-bold hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

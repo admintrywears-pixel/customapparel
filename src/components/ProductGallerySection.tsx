@@ -23,7 +23,7 @@ interface ProductGallerySectionProps {
 const CHAPTER_THEMES: VfxThemeKind[] = [
   'orbital',   // 01 JACKETS (6 sub-categories: 3D Orbital Carousel)
   'filmstrip', // 02 CASUAL WEAR (9 sub-categories: Swiss Archway Lookbook)
-  'coverflow', // 03 FITNESS APPAREL (5 Scroll-Driven Women Bra + Legging Looks)
+  'coverflow', // 03 FITNESS APPAREL (10 Real Working Gym Bra + Legging Model Looks)
   'velocity',  // 04 SPORTSWEAR (3 sub-categories: Diagonal Velocity Tunnel)
   'prism',     // 05 READY TO SHIP (2 sub-categories: Architectural Drafting Scissor)
 ];
@@ -167,8 +167,11 @@ export function ProductGallerySection({
       <div className="bg-[#0f1012] text-white border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e11d24]">
-              {BRAND_INFO.domain} · {MAIN_CATEGORIES.length} Categories · {SUB_CATEGORIES.length} Sub-Categories
+            <p className="text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24]">
+              <span className="lowercase">{BRAND_INFO.domain}</span>{' '}
+              <span className="uppercase">
+                · {MAIN_CATEGORIES.length} Categories · {SUB_CATEGORIES.length} Sub-Categories
+              </span>
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
               EVERY SUB-CATEGORY{' '}
@@ -184,8 +187,8 @@ export function ProductGallerySection({
       </div>
 
       {/* Sticky 5-Category Navigation Bar */}
-      <div className="sticky top-[60px] sm:top-[66px] z-[35] border-y border-white/10 bg-[#0f1012]/95 text-white shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-8">
+      <div className="sticky top-[60px] sm:top-[66px] z-[35] border-t border-white/10 border-b border-[#d4a017]/40 bg-[#0f1012]/95 text-white shadow-[0_10px_28px_rgba(0,0,0,0.35)]">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 sm:px-8">
           {divisionsData.map((div, idx) => {
             const active = idx === activeCategoryIdx;
             return (
@@ -206,7 +209,7 @@ export function ProductGallerySection({
           <button
             type="button"
             onClick={() => onOpenFullCategory('all', 'all')}
-            className="ml-auto shrink-0 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+            className="ml-auto shrink-0 rounded-full border border-[#d4a017]/75 bg-[#d4a017]/15 px-3.5 py-1.5 text-xs font-bold text-[#f5c542] hover:bg-[#d4a017] hover:text-[#0f1012] transition-colors cursor-pointer"
           >
             Browse All {ALL_PRODUCTS.length} Products
           </button>

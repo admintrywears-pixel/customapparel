@@ -10,6 +10,7 @@ import {
 import {
   ApparelProduct,
   FITNESS_TRYON_SETS,
+  FitnessTryOnSet,
   MainCategory,
   SubCategoryShowcaseItem,
   SwatchColor,
@@ -90,7 +91,7 @@ function JacketsOrbitalStage({
   if (!activeEntry) return null;
 
   return (
-    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#090a0d] text-white pt-[70px] sm:pt-[94px] lg:pt-[118px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#090a0d] text-white pt-[118px] sm:pt-[124px] lg:pt-[126px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
       {/* 3D Perspective Red Grid Floor */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-[-14%] h-[58%] opacity-40"
@@ -318,7 +319,7 @@ function CasualLookbookStage({
   if (!activeEntry) return null;
 
   return (
-    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f2f0ec] text-[#0f1012] pt-[70px] sm:pt-[94px] lg:pt-[118px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f2f0ec] text-[#0f1012] pt-[118px] sm:pt-[124px] lg:pt-[126px] pb-3 sm:pb-5 px-3.5 sm:px-8 lg:px-10">
       {/* Top Editorial Header */}
       <div className="relative z-30 mx-auto flex w-full max-w-7xl items-end justify-between gap-2 sm:gap-4 border-b border-black/10 pb-2.5 sm:pb-3">
         <div className="min-w-0">
@@ -410,10 +411,10 @@ function CasualLookbookStage({
             const isCentered = idx === activeIdx;
             const { src } = getThumbForProduct(entry.product, thumbnails, selectedColors);
 
-            // Alternating archway silhouette (curved top arch vs architectural frame)
+            // Alternating archway silhouette (graceful arch curve without pinching narrow cards)
             const frameShape =
               idx % 2 === 0
-                ? 'rounded-t-[160px] rounded-b-2xl'
+                ? 'rounded-t-[105px] sm:rounded-t-[148px] rounded-b-2xl'
                 : 'rounded-2xl';
 
             return (
@@ -432,17 +433,17 @@ function CasualLookbookStage({
                   onClick={() =>
                     isCentered ? onOpenProduct(entry.product) : onFocusSubIndex(idx)
                   }
-                  className={`group relative flex h-[250px] sm:h-[325px] w-[205px] sm:w-[270px] flex-col items-center justify-between overflow-hidden border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] p-3.5 sm:p-5 transition-shadow cursor-pointer ${frameShape} ${
+                  className={`group relative flex h-[250px] sm:h-[325px] w-[205px] sm:w-[270px] flex-col items-center justify-between overflow-hidden border bg-[radial-gradient(circle_at_50%_34%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] pt-5 pb-3.5 px-3.5 sm:pt-7 sm:pb-5 sm:px-5 transition-shadow cursor-pointer ${frameShape} ${
                     isCentered
                       ? 'border-[#0f1012]/30 shadow-[0_28px_60px_rgba(15,16,18,0.18)]'
                       : 'border-black/10 shadow-md'
                   }`}
                 >
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#e11d24]">
-                    {entry.subCategory.name}
+                  <span className="font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.2em] text-[#e11d24] tabular-nums">
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
 
-                  <div className="my-2 flex flex-1 w-full items-center justify-center min-h-0">
+                  <div className="my-1.5 sm:my-2 flex flex-1 w-full items-center justify-center min-h-0">
                     <img
                       src={src}
                       alt={`${entry.subCategory.name} — ${entry.product.name}`}
@@ -506,9 +507,9 @@ function CasualLookbookStage({
 }
 
 /* ============================================================================
-   03. FITNESS APPAREL — 5-LOOK SCROLL-DRIVEN WOMEN MODEL TRY-ON STUDIO
-   Center: Standing women fitness model changing Sports Bra + Leggings on scroll
-   Flanked left by all 5 Sports Bras & right by all 5 Yoga Leggings
+   03. FITNESS APPAREL — 13-LOOK SCROLL-DRIVEN WOMEN MODEL TRY-ON STUDIO
+   Center: Standing women fitness model changing 10 Bra + Legging sets
+   & 3 Full-Dye Sublimation Top + Legging sets on scroll
 ============================================================================ */
 function FitnessMonolithStage({
   category,
@@ -521,29 +522,26 @@ function FitnessMonolithStage({
   onOpenProduct,
   onCustomizeProduct,
 }: StageContextProps) {
-  const bras = FITNESS_TRYON_SETS.slice(0, 5)
-    .map((s) => getProductById(s.braId))
-    .filter((p): p is ApparelProduct => Boolean(p));
-  const leggings = FITNESS_TRYON_SETS.slice(0, 5)
-    .map((s) => getProductById(s.leggingId))
-    .filter((p): p is ApparelProduct => Boolean(p));
-  const maxIdx = FITNESS_TRYON_SETS.length - 1;
+  const leftSets = FITNESS_TRYON_SETS.slice(0, 7);
+  const rightSets = FITNESS_TRYON_SETS.slice(7, 13);
+  const maxIdx = Math.max(0, FITNESS_TRYON_SETS.length - 1);
   const floatIndex = scrollProgress * maxIdx;
   const activeIdx = Math.min(maxIdx, Math.max(0, Math.round(floatIndex)));
   const activeSet = FITNESS_TRYON_SETS[activeIdx] ?? FITNESS_TRYON_SETS[0];
-  const activeBra = getProductById(activeSet.braId) ?? bras[0];
-  const activeLegging = getProductById(activeSet.leggingId) ?? leggings[0];
+  const activeTop = getProductById(activeSet.braId);
+  const activeLegging = getProductById(activeSet.leggingId);
   const fmtIdx = (n: number) => String(n).padStart(2, '0');
 
-  const renderGarmentList = (
-    items: ApparelProduct[],
+  const renderLookList = (
+    sets: FitnessTryOnSet[],
     title: string,
-    subCatId: string
+    subCatId: string,
+    startIndex: number
   ) => (
-    <div className="hidden lg:flex lg:col-span-4 flex-col gap-2 min-h-0">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+    <div className="hidden lg:flex lg:col-span-4 flex-col gap-1.5 min-h-0">
+      <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
         <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e11d24]">
-          {title} ({items.length})
+          {title} ({sets.length})
         </span>
         <button
           type="button"
@@ -555,68 +553,95 @@ function FitnessMonolithStage({
         </button>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        {items.map((item, idx) => {
-          const isCurrent = idx === activeIdx;
-          const { src } = getThumbForProduct(item, thumbnails, selectedColors);
+      <div className="flex flex-col gap-1">
+        {sets.map((setItem, idx) => {
+          const globalIdx = startIndex + idx;
+          const isCurrent = globalIdx === activeIdx;
+          const isSub = Boolean(setItem.isSublimation);
+          const top = getProductById(setItem.braId);
+          const leg = getProductById(setItem.leggingId);
+          const topSrc = top ? getThumbForProduct(top, thumbnails, selectedColors).src : '';
+          const legSrc = leg ? getThumbForProduct(leg, thumbnails, selectedColors).src : '';
+          const primaryProduct = isSub ? (top ?? leg) : (leg ?? top);
+          const setPrice = (top?.price ?? 0) + (leg?.price ?? 0);
+
           return (
             <div
-              key={item.id}
-              className={`group flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-all ${
+              key={setItem.id}
+              className={`group flex items-center gap-2 rounded-xl border px-2 py-1.5 transition-all ${
                 isCurrent
-                  ? 'border-[#e11d24] bg-white/[0.08] shadow-[0_8px_24px_rgba(225,29,36,0.18)]'
+                  ? isSub
+                    ? 'border-[#d4a017] bg-white/[0.09] shadow-[0_8px_24px_rgba(212,160,23,0.2)]'
+                    : 'border-[#e11d24] bg-white/[0.08] shadow-[0_8px_24px_rgba(225,29,36,0.18)]'
+                  : isSub
+                  ? 'border-[#d4a017]/30 bg-[#d4a017]/[0.04] opacity-85 hover:opacity-100 hover:border-[#d4a017]/60'
                   : 'border-white/10 bg-white/[0.02] opacity-75 hover:opacity-100 hover:border-white/25'
               }`}
             >
               <button
                 type="button"
-                onClick={() => onFocusSubIndex(idx)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f2efe8_100%)] p-1 cursor-pointer"
-                aria-label={`Try on ${item.name}`}
+                onClick={() => onFocusSubIndex(globalIdx)}
+                className="flex h-10 shrink-0 items-center gap-0.5 rounded-lg bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f2efe8_100%)] px-1 py-0.5 cursor-pointer"
+                aria-label={`Try on ${setItem.label}`}
               >
-                <img
-                  src={src}
-                  alt={item.name}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-contain"
-                />
+                {topSrc && (
+                  <img
+                    src={topSrc}
+                    alt={top?.name ?? 'Gym top'}
+                    referrerPolicy="no-referrer"
+                    className="h-8 w-7 object-contain"
+                  />
+                )}
+                {legSrc && (
+                  <img
+                    src={legSrc}
+                    alt={leg?.name ?? 'Gym leggings'}
+                    referrerPolicy="no-referrer"
+                    className="h-8 w-6 object-contain"
+                  />
+                )}
               </button>
 
               <button
                 type="button"
-                onClick={() => onFocusSubIndex(idx)}
+                onClick={() => onFocusSubIndex(globalIdx)}
                 className="min-w-0 flex-1 text-left cursor-pointer"
               >
                 <p
-                  className={`truncate font-display text-xs font-bold ${
-                    isCurrent ? 'text-white' : 'text-zinc-200'
+                  className={`truncate font-display text-[11.5px] font-bold leading-tight ${
+                    isCurrent ? 'text-white' : isSub ? 'text-[#f5c542]' : 'text-zinc-200'
                   }`}
                 >
-                  {item.name}
+                  {setItem.label.replace(/^Look \d+ · /, '')}
                 </p>
-                <p className="text-[11px] text-zinc-400 tabular-nums">
-                  <span className="font-bold text-white">{formatUnitPrice(item.price)}</span> · {item.fabricSpec.split(' ').slice(0, 2).join(' ')}
+                <p className="truncate text-[10px] text-zinc-400">
+                  <span className={`font-bold tabular-nums ${isSub ? 'text-[#f5c542]' : 'text-white'}`}>
+                    {formatUnitPrice(setPrice)}
+                  </span>{' '}
+                  set · {isSub ? 'Sublimation Top' : leg?.fabricSpec.split(' ').slice(0, 2).join(' ') ?? 'Gym Knit'}
                 </p>
               </button>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onOpenProduct(item)}
-                  className="rounded-md border border-white/20 px-2 py-1 text-[10px] font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
-                >
-                  Open
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onCustomizeProduct(item)}
-                  title={`Customize ${item.name}`}
-                  aria-label={`Customize ${item.name}`}
-                  className="flex h-6 w-6 items-center justify-center rounded-md bg-[#e11d24] text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
-                >
-                  <Paintbrush className="h-3 w-3" />
-                </button>
-              </div>
+              {primaryProduct && (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenProduct(primaryProduct)}
+                    className="rounded-md border border-white/20 px-2 py-1 text-[10px] font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+                  >
+                    Open
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCustomizeProduct(primaryProduct)}
+                    title={`Customize ${primaryProduct.name}`}
+                    aria-label={`Customize ${primaryProduct.name}`}
+                    className="flex h-6 w-6 items-center justify-center rounded-md bg-[#e11d24] text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+                  >
+                    <Paintbrush className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
@@ -625,12 +650,12 @@ function FitnessMonolithStage({
   );
 
   return (
-    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#111215] text-white pt-[70px] sm:pt-[92px] lg:pt-[114px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#111215] text-white pt-[116px] sm:pt-[122px] lg:pt-[124px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
       {/* Header */}
       <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 sm:gap-3 border-b border-white/10 pb-2 sm:pb-2.5">
         <div className="min-w-0">
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#e11d24] truncate">
-            03 · Scroll Try-On · {FITNESS_TRYON_SETS.length} Gym &amp; Fitness Outfits
+            03 · Scroll Try-On · 10 Bra Sets &amp; 3 Sublimation Tops
           </p>
           <h3 className="mt-0.5 font-display text-xl sm:text-4xl font-extrabold tracking-tight">
             {category.name}
@@ -638,16 +663,20 @@ function FitnessMonolithStage({
         </div>
 
         <div className="flex w-full sm:w-auto items-center gap-2 min-w-0">
-          <div className="flex flex-1 sm:flex-initial flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-lg bg-white/[0.06] p-1">
+          <div className="flex flex-1 sm:flex-initial flex-nowrap items-center gap-0.5 overflow-x-auto no-scrollbar rounded-lg bg-white/[0.06] p-1">
             {FITNESS_TRYON_SETS.map((setItem, idx) => (
               <button
                 key={setItem.id}
                 type="button"
                 title={setItem.label}
                 onClick={() => onFocusSubIndex(idx)}
-                className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors shrink-0 cursor-pointer tabular-nums ${
+                className={`rounded-md px-1.5 sm:px-2 py-1 text-[10px] font-bold transition-colors shrink-0 cursor-pointer tabular-nums ${
                   activeIdx === idx
-                    ? 'bg-[#e11d24] text-white'
+                    ? setItem.isSublimation
+                      ? 'bg-[#d4a017] text-[#0f1012]'
+                      : 'bg-[#e11d24] text-white'
+                    : setItem.isSublimation
+                    ? 'text-[#f5c542] hover:bg-[#d4a017]/20'
                     : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -669,14 +698,16 @@ function FitnessMonolithStage({
 
       {/* Main 3-Column Try-On Arena */}
       <div className="relative z-20 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 sm:gap-5 py-2 lg:grid-cols-12 min-h-0 items-center">
-        {/* Left: 5 Sports Bras */}
-        {renderGarmentList(bras, '5 Sports Bras', 'sports-bras')}
+        {/* Left: Looks 01–07 */}
+        {renderLookList(leftSets, 'Gym Sets 01–07', 'sports-bras', 0)}
 
-        {/* Center: Standing Athletic Woman Model (Changes Bra & Legging as you scroll!) */}
+        {/* Center: Standing Athletic Woman Model (10 Bra Sets + 3 Sublimation Tops) */}
         <div className="relative lg:col-span-4 flex h-full min-h-[210px] max-h-[540px] flex-col items-center justify-center">
           {/* Warm Studio Spotlight Halo behind Standing Model */}
           <div
-            className="pointer-events-none absolute top-1/2 left-1/2 h-[330px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e11d24]/20 blur-[85px]"
+            className={`pointer-events-none absolute top-1/2 left-1/2 h-[330px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[85px] transition-colors duration-300 ${
+              activeSet.isSublimation ? 'bg-[#d4a017]/25' : 'bg-[#e11d24]/20'
+            }`}
             aria-hidden="true"
           />
           <div
@@ -689,7 +720,7 @@ function FitnessMonolithStage({
             type="button"
             onClick={() => onFocusSubIndex(Math.max(0, activeIdx - 1))}
             disabled={activeIdx === 0}
-            aria-label="Previous fitness look"
+            aria-label="Previous gym look"
             className="absolute left-0 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-[#e11d24] disabled:opacity-25 cursor-pointer lg:hidden"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -698,14 +729,18 @@ function FitnessMonolithStage({
             type="button"
             onClick={() => onFocusSubIndex(Math.min(maxIdx, activeIdx + 1))}
             disabled={activeIdx === maxIdx}
-            aria-label="Next fitness look"
+            aria-label="Next gym look"
             className="absolute right-0 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white hover:bg-[#e11d24] disabled:opacity-25 cursor-pointer lg:hidden"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
 
-          {/* 5 Standing Women Models — Opaque Arched Studio Portrait Reel (zero white edges, zero ghosting) */}
-          <div className="relative h-full w-full max-w-[355px] flex-1 min-h-0 overflow-hidden rounded-t-[190px] rounded-b-3xl border border-white/25 bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] shadow-[0_32px_80px_rgba(0,0,0,0.7)]">
+          {/* 13 Standing Women Models — Arched Studio Portrait Reel (intact sneakers, zero white edges) */}
+          <div
+            className={`relative h-full w-full max-w-[355px] flex-1 min-h-0 overflow-hidden rounded-t-[190px] rounded-b-3xl border bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f5f3ee_66%,#e6e2d9_100%)] shadow-[0_32px_80px_rgba(0,0,0,0.7)] transition-colors ${
+              activeSet.isSublimation ? 'border-[#d4a017]/55' : 'border-white/25'
+            }`}
+          >
             {FITNESS_TRYON_SETS.map((setItem, idx) => {
               const d = idx - floatIndex;
               if (Math.abs(d) > 1.05) return null;
@@ -732,20 +767,31 @@ function FitnessMonolithStage({
                 </div>
               );
             })}
-            <span className="pointer-events-none absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full bg-[#0f1012]/88 px-3 py-0.5 font-mono text-[10px] font-bold tracking-[0.18em] text-white tabular-nums">
+            <span
+              className={`pointer-events-none absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full px-3 py-0.5 font-mono text-[10px] font-bold tracking-[0.18em] tabular-nums whitespace-nowrap ${
+                activeSet.isSublimation
+                  ? 'bg-[#0f1012]/90 border border-[#d4a017]/60 text-[#f5c542]'
+                  : 'bg-[#0f1012]/88 text-white'
+              }`}
+            >
               {fmtIdx(activeIdx + 1)} / {fmtIdx(FITNESS_TRYON_SETS.length)}
+              {activeSet.isSublimation ? ' · SUBLIMATION' : ''}
             </span>
           </div>
         </div>
 
-        {/* Right: 5 Yoga Leggings */}
-        {renderGarmentList(leggings, '5 Yoga Leggings', 'yoga-leggings')}
+        {/* Right: Looks 08–10 + 3 Sublimation Tops (11–13) */}
+        {renderLookList(rightSets, 'Sets 08–10 & Sublimation 11–13', 'sublimation-tops', 7)}
       </div>
 
       {/* Bottom Active Outfit Summary & Quick Actions (Mobile & Desktop) */}
       <div className="relative z-30 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-xs">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="font-mono font-bold text-[#e11d24] tabular-nums">
+          <span
+            className={`font-mono font-bold tabular-nums ${
+              activeSet.isSublimation ? 'text-[#f5c542]' : 'text-[#e11d24]'
+            }`}
+          >
             {fmtIdx(activeIdx + 1)} / {fmtIdx(FITNESS_TRYON_SETS.length)}
           </span>
           <span className="font-bold text-white truncate">{activeSet.label}</span>
@@ -755,13 +801,17 @@ function FitnessMonolithStage({
         </div>
 
         <div className="flex items-center gap-2">
-          {activeBra && (
+          {activeTop && (
             <button
               type="button"
-              onClick={() => onOpenProduct(activeBra)}
-              className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
+              onClick={() => onOpenProduct(activeTop)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                activeSet.isSublimation
+                  ? 'border-[#d4a017]/60 text-[#f5c542] hover:bg-[#d4a017] hover:text-[#0f1012]'
+                  : 'border-white/25 text-white hover:bg-white hover:text-[#0f1012]'
+              }`}
             >
-              Open Top
+              {activeSet.isSublimation ? 'Open Top' : 'Open Bra'}
             </button>
           )}
           {activeLegging && (
@@ -770,7 +820,17 @@ function FitnessMonolithStage({
               onClick={() => onOpenProduct(activeLegging)}
               className="rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#0f1012] transition-colors cursor-pointer"
             >
-              Open Bottom
+              Open Leggings
+            </button>
+          )}
+          {(activeSet.isSublimation ? activeTop : activeLegging) && (
+            <button
+              type="button"
+              onClick={() => onCustomizeProduct((activeSet.isSublimation ? activeTop : activeLegging)!)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#e11d24] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+            >
+              <Paintbrush className="h-3.5 w-3.5" />
+              <span>Customize</span>
             </button>
           )}
         </div>
@@ -865,7 +925,7 @@ function SportswearStadiumStage({
     activeSubKits.find((p) => p.id === activeKitOverrideId) ?? activeEntry.product;
 
   return (
-    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#06070a] text-white pt-[70px] sm:pt-[92px] lg:pt-[114px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
+    <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#06070a] text-white pt-[116px] sm:pt-[122px] lg:pt-[124px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10">
       {/* FULL-BLEED SPORT-SPECIFIC ARENA PHOTOGRAPH LAYERS (Diagonal Shutter Wipe on Scroll!) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {subItems.map((entry, idx) => {
@@ -1452,7 +1512,7 @@ function ReadyToShipDraftingStage({
 
   return (
     <div
-      className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[70px] sm:pt-[90px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10"
+      className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#f6f5f2] text-[#0f1012] pt-[116px] sm:pt-[122px] lg:pt-[124px] pb-3 sm:pb-4 px-3.5 sm:px-8 lg:px-10"
       style={{
         backgroundImage:
           'linear-gradient(to right, rgba(15,16,18,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,16,18,0.045) 1px, transparent 1px)',
@@ -1578,7 +1638,7 @@ export function CategoryVfxChapter({
 }: CategoryVfxChapterProps) {
   const runwayHeightClass =
     theme === 'coverflow'
-      ? 'h-[540vh]'
+      ? 'h-[620vh]'
       : theme === 'prism'
       ? 'h-[360vh]'
       : subItems.length <= 2

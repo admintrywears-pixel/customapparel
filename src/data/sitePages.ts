@@ -27,7 +27,7 @@ export const GLOBAL_OFFICES = [
     attn: 'Jabbar Ahmed · CEO',
     address: 'Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan',
     phone: '+92 300 6237666',
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Mon – Sat · 8:00 AM – 6:00 PM',
   },
   {
@@ -36,7 +36,7 @@ export const GLOBAL_OFFICES = [
     attn: 'Attn: Kashif Latif · Sales Director',
     address: '2220 Astoria Circle 106, Herndon, VA 20170 – USA',
     phone: null,
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Dedicated US brand & bulk support',
   },
   {
@@ -45,7 +45,7 @@ export const GLOBAL_OFFICES = [
     attn: 'Attn: Shehzad Shafique · Marketing',
     address: '29 rue saint Antoine, 45120 Cepoy – France',
     phone: null,
-    email: 'sales@customiseapparels.biz',
+    email: 'sales@customapparels.biz',
     hours: 'Dedicated EU distribution support',
   },
 ] as const;
@@ -266,7 +266,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Late or Missing Refunds',
         paragraphs: [
           'If you have not received a refund yet, first check your bank account again, then contact your credit card company—it may take extra time before a refund officially posts.',
-          'Next, contact your bank, as processing delays often occur. If you have completed these steps and still have not received your refund, email us at sales@customiseapparels.biz.',
+          'Next, contact your bank, as processing delays often occur. If you have completed these steps and still have not received your refund, email us at sales@customapparels.biz.',
         ],
       },
       {
@@ -275,7 +275,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Sale Items, Exchanges & Gifts',
         paragraphs: [
           'Only regular-priced items may be refunded; sale items cannot be refunded.',
-          'We only replace items if they are defective or damaged. To request an exchange for the same item, contact sales@customiseapparels.biz before dispatching your return.',
+          'We only replace items if they are defective or damaged. To request an exchange for the same item, contact sales@customapparels.biz before dispatching your return.',
           'If an item was marked as a gift and shipped directly to you, you will receive a gift credit for the value of your return. Otherwise, the refund is issued to the original gift giver.',
         ],
       },
@@ -339,7 +339,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '04',
         title: 'Customer Support',
         paragraphs: [
-          'Reach our support specialists via email (sales@customiseapparels.biz), phone (+92 300 6237666), or our regional offices.',
+          'Reach our support specialists via email (sales@customapparels.biz), phone (+92 300 6237666), or our regional offices.',
         ],
         list: [
           'Response Time: We respond to inquiries within 24 hours.',
@@ -421,7 +421,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Your Rights & Contact',
         paragraphs: [
           'You have the right to access, correct, or request deletion of your personal data, object to processing, or lodge a complaint with an applicable supervisory authority.',
-          'We may update this Privacy Policy from time to time; updates take effect immediately upon posting. For questions, contact sales@customiseapparels.biz or +92 300 6237666.',
+          'We may update this Privacy Policy from time to time; updates take effect immediately upon posting. For questions, contact sales@customapparels.biz or +92 300 6237666.',
         ],
       },
     ],
@@ -487,7 +487,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Governing Law, Updates & Contact',
         paragraphs: [
           'These Terms shall be governed by and construed in accordance with the laws of Pakistan. Any disputes arising from these Terms shall be resolved through arbitration in accordance with the rules of the Pakistan Arbitration Council.',
-          'We reserve the right to update these Terms at any time; changes take effect immediately upon posting. Questions may be directed to sales@customiseapparels.biz, +92 300 6237666, or Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan.',
+          'We reserve the right to update these Terms at any time; changes take effect immediately upon posting. Questions may be directed to sales@customapparels.biz, +92 300 6237666, or Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan.',
         ],
       },
     ],
@@ -507,7 +507,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '01',
         title: 'How to File a Complaint or Query',
         paragraphs: [
-          'For any complaints or queries regarding this website, our products, or our service, reach us directly by phone at +92 300 6237666 or by email at sales@customiseapparels.biz.',
+          'For any complaints or queries regarding this website, our products, or our service, reach us directly by phone at +92 300 6237666 or by email at sales@customapparels.biz.',
           'We use our best endeavors to respond to every complaint or query within 7 days of receipt.',
         ],
       },
