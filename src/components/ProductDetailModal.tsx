@@ -126,12 +126,20 @@ export function ProductDetailModal({
     ? initialColor ?? getColorForItem(product, product.defaultColorId)
     : null;
 
+  const [viewSide, setViewSide] = useState<'front' | 'back'>('front');
+  const [backCutoutUrl, setBackCutoutUrl] = useState('');
+  const hasRealBack = Boolean(product?.productCrop.backSheetUrl);
+  const displayedUrl =
+    viewSide === 'back' && hasRealBack ? (backCutoutUrl || cutoutUrl) : cutoutUrl;
+
   useEffect(() => {
     if (!product) return;
     setSize('M');
     setBrandingMethod(BRANDING_METHODS[0]);
     setQuantity(parseMoqNumber(product.moq));
     setAddedFeedback(false);
+    setViewSide('front');
+    setBackCutoutUrl('');
     setZoom(1);
     setPan({ x: 0, y: 0 });
     setLightboxOpen(false);
@@ -140,9 +148,16 @@ export function ProductDetailModal({
   useEffect(() => {
     if (!product || !selectedColor) return;
     let cancelled = false;
-    renderProductCutout(product, selectedColor).then((url) => {
+    renderProductCutout(product, selectedColor, { side: 'front' }).then((url) => {
       if (!cancelled) setCutoutUrl(url);
     });
+    if (product.productCrop.backSheetUrl) {
+      renderProductCutout(product, selectedColor, { side: 'back' }).then((url) => {
+        if (!cancelled) setBackCutoutUrl(url);
+      });
+    } else {
+      setBackCutoutUrl('');
+    }
     return () => {
       cancelled = true;
     };
@@ -413,10 +428,10 @@ export function ProductDetailModal({
                 : 'cursor-zoom-in'
             }`}
           >
-            {cutoutUrl ? (
+            {displayedUrl ? (
               <img
-                src={cutoutUrl}
-                alt={`${product.name} in ${selectedColor.name}`}
+                src={displayedUrl}
+                alt={`${product.name} (${viewSide} view) in ${selectedColor.name}`}
                 referrerPolicy="no-referrer"
                 draggable={false}
                 style={{
@@ -430,7 +445,7 @@ export function ProductDetailModal({
               <div className="h-40 w-40 rounded-2xl bg-zinc-200/70" />
             )}
 
-            {cutoutUrl && (
+            {displayedUrl && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -445,6 +460,47 @@ export function ProductDetailModal({
               </button>
             )}
           </div>
+
+          {/* Front / Back View Toggle — only shown when a genuine studio back photo exists */}
+          {cutoutUrl && hasRealBack && (
+            <div className="mb-2 flex w-full items-center justify-between gap-2">
+              <div className="inline-flex rounded-lg border border-[#0f1012]/12 bg-white p-0.5 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewSide('front');
+                    setZoom(1);
+                    setPan({ x: 0, y: 0 });
+                  }}
+                  className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewSide === 'front'
+                      ? 'bg-[#0f1012] text-white'
+                      : 'text-zinc-600 hover:text-[#0f1012]'
+                  }`}
+                >
+                  Front
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewSide('back');
+                    setZoom(1);
+                    setPan({ x: 0, y: 0 });
+                  }}
+                  className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewSide === 'back'
+                      ? 'bg-[#d4a017] text-[#0f1012]'
+                      : 'text-zinc-600 hover:text-[#0f1012]'
+                  }`}
+                >
+                  Back
+                </button>
+              </div>
+              <span className="truncate text-[10px] font-semibold text-zinc-500">
+                {viewSide === 'back' ? 'Studio back view' : 'Front & back views'}
+              </span>
+            </div>
+          )}
 
           {/* Zoom Controls Bar */}
           {cutoutUrl && (
@@ -833,8 +889,8 @@ export function ProductDetailModal({
             }`}
           >
             <img
-              src={cutoutUrl}
-              alt={`${product.name} zoomed view`}
+              src={displayedUrl}
+              alt={`${product.name} (${viewSide} view) zoomed`}
               referrerPolicy="no-referrer"
               draggable={false}
               style={{
@@ -848,9 +904,39 @@ export function ProductDetailModal({
 
           {/* Bottom Controls */}
           <div
-            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-white backdrop-blur"
+            className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-white backdrop-blur"
             onClick={(e) => e.stopPropagation()}
           >
+            {hasRealBack && (
+              <div className="mr-1 inline-flex rounded-full bg-white/10 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewSide('front');
+                    setLbZoom(1);
+                    setLbPan({ x: 0, y: 0 });
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewSide === 'front' ? 'bg-white text-[#0f1012]' : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Front
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewSide('back');
+                    setLbZoom(1);
+                    setLbPan({ x: 0, y: 0 });
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    viewSide === 'back' ? 'bg-[#d4a017] text-[#0f1012]' : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Back
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => updateLbZoom(lbZoom - 0.5)}

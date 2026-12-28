@@ -512,9 +512,11 @@ export async function renderStudioModelPortrait(
 export async function renderProductCutout(
   item: ApparelProduct,
   swatch: SwatchColor,
-  _options: { includeBrandLogo?: boolean } = {}
+  options: { includeBrandLogo?: boolean; side?: 'front' | 'back' } = {}
 ): Promise<string> {
-  const key = `ca_prod_card_v9::${item.id}::${swatch.id}`;
+  const useBack = options.side === 'back' && Boolean(item.productCrop.backSheetUrl);
+  const sourceUrl = useBack ? item.productCrop.backSheetUrl! : item.productCrop.sheetUrl;
+  const key = `ca_prod_card_v10::${item.id}::${swatch.id}::${useBack ? 'back' : 'front'}`;
   const cached = resultCache.get(key);
   if (cached) return cached;
 
@@ -523,9 +525,9 @@ export async function renderProductCutout(
 
   const promise = (async () => {
     try {
-      const img = await loadImage(item.productCrop.sheetUrl);
+      const img = await loadImage(sourceUrl);
 
-      const [rx, ry, rw, rh] = item.productCrop.rect;
+      const [rx, ry, rw, rh] = useBack ? [0, 0, 1, 1] : item.productCrop.rect;
       const sx = Math.floor(rx * img.naturalWidth);
       const sy = Math.floor(ry * img.naturalHeight);
       const sw = Math.floor(rw * img.naturalWidth);
@@ -542,7 +544,7 @@ export async function renderProductCutout(
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
 
-      const sheetUrlLower = item.productCrop.sheetUrl.toLowerCase();
+      const sheetUrlLower = sourceUrl.toLowerCase();
       const isPreCutPng =
         (sheetUrlLower.endsWith('.png') || sheetUrlLower.endsWith('.webp')) &&
         rx <= 0.01 &&

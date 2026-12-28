@@ -165,6 +165,8 @@ export function ProductCustomizerModal({
     : null;
 
   const [cutoutUrl, setCutoutUrl] = useState('');
+  const [backCutoutUrl, setBackCutoutUrl] = useState('');
+  const hasRealBack = Boolean(product?.productCrop.backSheetUrl);
   const [garmentBounds, setGarmentBounds] = useState<NormalizedBounds>(DEFAULT_BOUNDS);
   const [stageWidthPx, setStageWidthPx] = useState(510);
   const [activeTab, setActiveTab] = useState<CustomizerToolTab>('text');
@@ -266,7 +268,7 @@ export function ProductCustomizerModal({
   useEffect(() => {
     if (!product || !activeColor) return;
     let cancelled = false;
-    renderProductCutout(product, activeColor, { includeBrandLogo: false }).then(async (url) => {
+    renderProductCutout(product, activeColor, { includeBrandLogo: false, side: 'front' }).then(async (url) => {
       if (cancelled) return;
       setCutoutUrl(url);
       if (url) {
@@ -280,6 +282,13 @@ export function ProductCustomizerModal({
         }
       }
     });
+    if (product.productCrop.backSheetUrl) {
+      renderProductCutout(product, activeColor, { includeBrandLogo: false, side: 'back' }).then((url) => {
+        if (!cancelled) setBackCutoutUrl(url);
+      });
+    } else {
+      setBackCutoutUrl('');
+    }
     return () => {
       cancelled = true;
     };
@@ -659,7 +668,9 @@ export function ProductCustomizerModal({
     let natW = 1024;
     let natH = 1024;
     try {
-      const baseImg = await loadImg(cutoutUrl);
+      const activeBaseUrl =
+        activeView === 'back' && hasRealBack && backCutoutUrl ? backCutoutUrl : cutoutUrl;
+      const baseImg = await loadImg(activeBaseUrl);
       natW = baseImg.naturalWidth || 1024;
       natH = baseImg.naturalHeight || 1024;
       const drawMax = sizePx - padPx * 2;
@@ -672,9 +683,6 @@ export function ProductCustomizerModal({
       if (activeView === 'chest') {
         ctx.scale(calibration.chestZoomScale, calibration.chestZoomScale);
         ctx.translate(0, (calibration.chestZoomOffsetY / 100) * dh);
-      } else if (activeView === 'back') {
-        ctx.scale(-1, 1);
-        ctx.filter = 'brightness(0.97) contrast(0.96)';
       }
       ctx.drawImage(baseImg, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
@@ -807,7 +815,8 @@ export function ProductCustomizerModal({
 
   if (!product || !activeColor) return null;
 
-  const viewIdx = VIEWS.findIndex((v) => v.id === activeView);
+  const availableViews = hasRealBack ? VIEWS : VIEWS.filter((v) => v.id !== 'back');
+  const viewIdx = Math.max(0, availableViews.findIndex((v) => v.id === activeView));
 
   return (
     <div
@@ -1799,19 +1808,17 @@ export function ProductCustomizerModal({
                 >
                   {cutoutUrl ? (
                     <img
-                      src={cutoutUrl}
-                      alt={product.name}
+                      src={
+                        activeView === 'back' && hasRealBack && backCutoutUrl
+                          ? backCutoutUrl
+                          : cutoutUrl
+                      }
+                      alt={`${product.name} (${activeView} view)`}
                       referrerPolicy="no-referrer"
                       style={{
                         transform:
                           activeView === 'chest'
                             ? `scale(${calibration?.chestZoomScale ?? 1.48}) translateY(${calibration?.chestZoomOffsetY ?? 9}%)`
-                            : activeView === 'back'
-                            ? 'scaleX(-1)'
-                            : 'none',
-                        filter:
-                          activeView === 'back'
-                            ? 'brightness(0.97) contrast(0.96)'
                             : 'none',
                       }}
                       className="h-full w-full object-contain transition-transform duration-200 drop-shadow-[0_16px_28px_rgba(15,16,18,0.14)]"
@@ -1937,7 +1944,9 @@ export function ProductCustomizerModal({
                 <button
                   type="button"
                   onClick={() =>
-                    setActiveView(VIEWS[(viewIdx + VIEWS.length - 1) % VIEWS.length].id)
+                    setActiveView(
+                      availableViews[(viewIdx + availableViews.length - 1) % availableViews.length].id
+                    )
                   }
                   aria-label="Previous garment view"
                   className="flex h-6 w-6 items-center justify-center rounded hover:bg-zinc-100 text-[#0f1012] cursor-pointer"
@@ -1945,11 +1954,13 @@ export function ProductCustomizerModal({
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
                 <span className="px-1.5 text-xs font-bold tabular-nums text-[#0f1012]">
-                  {viewIdx + 1} / {VIEWS.length}
+                  {viewIdx + 1} / {availableViews.length}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setActiveView(VIEWS[(viewIdx + 1) % VIEWS.length].id)}
+                  onClick={() =>
+                    setActiveView(availableViews[(viewIdx + 1) % availableViews.length].id)
+                  }
                   aria-label="Next garment view"
                   className="flex h-6 w-6 items-center justify-center rounded hover:bg-zinc-100 text-[#0f1012] cursor-pointer"
                 >
@@ -1958,15 +1969,16 @@ export function ProductCustomizerModal({
               </div>
             </div>
 
-            {/* Bottom Strip: 3 Angle Thumbnails + Size/Branding + Add Custom Design to Bag */}
+            {/* Bottom Strip: Angle Thumbnails (Back shown only when a real studio back photo exists) */}
             <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-t border-zinc-200 bg-white px-2.5 py-2 sm:px-4 sm:py-3">
-              {/* 3 Thumbnail Switchers (Front / Chest / Back) */}
               <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-                {VIEWS.map((v) => {
+                {availableViews.map((v) => {
                   const active = v.id === activeView;
                   const countForView = layers.filter(
                     (l) => l.view === v.id && l.visible
                   ).length;
+                  const thumbSrc =
+                    v.id === 'back' && hasRealBack && backCutoutUrl ? backCutoutUrl : cutoutUrl;
                   return (
                     <button
                       key={v.id}
@@ -1978,18 +1990,13 @@ export function ProductCustomizerModal({
                           : 'border-zinc-200 bg-[#fafaf9] hover:border-zinc-400'
                       }`}
                     >
-                      {cutoutUrl && (
+                      {thumbSrc && (
                         <img
-                          src={cutoutUrl}
+                          src={thumbSrc}
                           alt={v.label}
                           referrerPolicy="no-referrer"
                           style={{
-                            transform:
-                              v.id === 'chest'
-                                ? 'scale(1.35)'
-                                : v.id === 'back'
-                                ? 'scaleX(-1)'
-                                : 'none',
+                            transform: v.id === 'chest' ? 'scale(1.35)' : 'none',
                           }}
                           className="h-7 w-7 sm:h-8 sm:w-8 object-contain"
                         />

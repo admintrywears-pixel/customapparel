@@ -29,6 +29,7 @@ export type SourceTone =
 
 export interface ProductCropSpec {
   sheetUrl: string;
+  backSheetUrl?: string;
   rect: [number, number, number, number];
   sourceTone: SourceTone;
   recolorDefault?: boolean;
@@ -243,6 +244,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 't-shirts',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_01_shirt_short.webp',
+      backSheetUrl: '/assets/products/hero_back_01_shirt_short.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.62, y: 0.25, width: 0.13 },
@@ -273,6 +275,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'hoodies',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_02_hoodie_pant.webp',
+      backSheetUrl: '/assets/products/hero_back_02_hoodie_pant.webp',
       rect: FULL_RECT,
       sourceTone: 'black',
       logoPlacement: { x: 0.42, y: 0.34, width: 0.11 },
@@ -298,6 +301,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_03_varsity.webp',
+      backSheetUrl: '/assets/products/hero_back_03_varsity.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.61, y: 0.33, width: 0.13 },
@@ -323,6 +327,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'cap-beanie',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_04_winter_kit_v2.webp',
+      backSheetUrl: '/assets/products/hero_back_04_winter_kit_v2.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.66, y: 0.50, width: 0.12 },
@@ -352,6 +357,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'motorbike-suits',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_05_moto_suit.webp',
+      backSheetUrl: '/assets/products/hero_back_05_moto_suit.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.565, y: 0.205, width: 0.082 },
@@ -377,6 +383,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-wear-suits',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_06_sportswear.webp',
+      backSheetUrl: '/assets/products/hero_back_06_sportswear.webp',
       rect: FULL_RECT,
       sourceTone: 'slate',
       logoPlacement: { x: 0.61, y: 0.33, width: 0.12 },
@@ -406,6 +413,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'judo-suits',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_07_judo_suit.webp',
+      backSheetUrl: '/assets/products/hero_back_07_judo_suit.webp',
       rect: FULL_RECT,
       sourceTone: 'cream',
       logoPlacement: { x: 0.60, y: 0.34, width: 0.10 },
@@ -436,6 +444,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_08_fitness_duo.webp',
+      backSheetUrl: '/assets/products/hero_back_08_fitness_duo.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.30, y: 0.48, width: 0.09 },
@@ -466,6 +475,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'shorts',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_09_crop_short.webp',
+      backSheetUrl: '/assets/products/hero_back_09_crop_short.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.60, y: 0.27, width: 0.12 },
@@ -491,6 +501,7 @@ export const HERO_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'puffer-jackets',
     productCrop: {
       sheetUrl: '/assets/products/hero_prod_10_puffer.webp',
+      backSheetUrl: '/assets/products/hero_back_10_puffer.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.62, y: 0.32, width: 0.13 },
@@ -527,6 +538,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'bomber-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_bomber_indigo_gold.webp',
+      backSheetUrl: '/assets/products/v2_back_bomber_indigo_gold.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.62, y: 0.34, width: 0.11 },
@@ -546,6 +558,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'bomber-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_bomber_plum_quilted.webp',
+      backSheetUrl: '/assets/products/v2_back_bomber_plum_quilted.webp',
       rect: FULL_RECT,
       sourceTone: 'purple',
       logoPlacement: { x: 0.61, y: 0.34, width: 0.11 },
@@ -565,6 +578,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'denim-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_denim_indigo_patchwork.webp',
+      backSheetUrl: '/assets/products/v2_back_denim_indigo_patchwork.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.625, y: 0.318, width: 0.095 },
@@ -586,6 +600,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'leather-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_leather_petrol_biker.webp',
+      backSheetUrl: '/assets/products/v2_back_leather_petrol_biker.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.64, y: 0.44, width: 0.10 },
@@ -605,6 +620,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'leather-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_leather_cognac_espresso.webp',
+      backSheetUrl: '/assets/products/v2_back_leather_cognac_espresso.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.62, y: 0.43, width: 0.10 },
@@ -624,6 +640,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'puffer-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_puffer_saffron_slate.webp',
+      backSheetUrl: '/assets/products/v2_back_puffer_saffron_slate.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.63, y: 0.34, width: 0.11 },
@@ -645,6 +662,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'windbreaker-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_wind_arctic_cobalt_lime.webp',
+      backSheetUrl: '/assets/products/v2_back_wind_arctic_cobalt_lime.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.65, y: 0.40, width: 0.10 },
@@ -664,6 +682,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_varsity_emerald_terracotta.webp',
+      backSheetUrl: '/assets/products/v2_back_varsity_emerald_terracotta.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.62, y: 0.35, width: 0.11 },
@@ -683,6 +702,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'motorbike-suits',
     productCrop: {
       sheetUrl: '/assets/products/v2_moto_suit_cobalt_lime.webp',
+      backSheetUrl: '/assets/products/v2_back_moto_suit_cobalt_lime.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.558, y: 0.195, width: 0.072 },
@@ -704,6 +724,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'cap-beanie',
     productCrop: {
       sheetUrl: '/assets/products/v2_winter_kit_pine_copper.webp',
+      backSheetUrl: '/assets/products/v2_back_winter_kit_pine_copper.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.30, y: 0.72, width: 0.08 },
@@ -723,6 +744,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 't-shirts',
     productCrop: {
       sheetUrl: '/assets/products/ext_07_sage_shirt_short_set.webp',
+      backSheetUrl: '/assets/products/ext_back_07_sage_shirt_short_set.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.46, y: 0.34, width: 0.10 },
@@ -742,6 +764,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'hoodies',
     productCrop: {
       sheetUrl: '/assets/products/ext_08_charcoal_hoodie_pant_set.webp',
+      backSheetUrl: '/assets/products/ext_back_08_charcoal_hoodie_pant_set.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.43, y: 0.36, width: 0.10 },
@@ -761,6 +784,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'shorts',
     productCrop: {
       sheetUrl: '/assets/products/ext_09_buttercream_crop_short.webp',
+      backSheetUrl: '/assets/products/ext_back_09_buttercream_crop_short.webp',
       rect: FULL_RECT,
       sourceTone: 'cream',
       logoPlacement: { x: 0.56, y: 0.30, width: 0.10 },
@@ -780,6 +804,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'cap-beanie',
     productCrop: {
       sheetUrl: '/assets/products/casual_01_crimson_cap.webp',
+      backSheetUrl: '/assets/products/casual_back_01_crimson_cap.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.50, y: 0.40, width: 0.18 },
@@ -801,6 +826,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'cap-beanie',
     productCrop: {
       sheetUrl: '/assets/products/casual_10_charcoal_beanie.webp',
+      backSheetUrl: '/assets/products/casual_back_10_charcoal_beanie.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.50, y: 0.72, width: 0.16 },
@@ -820,6 +846,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'pants-trousers',
     productCrop: {
       sheetUrl: '/assets/products/casual_02_khaki_cargo_pants.webp',
+      backSheetUrl: '/assets/products/casual_back_02_khaki_cargo_pants.webp',
       rect: FULL_RECT,
       sourceTone: 'cream',
       logoPlacement: { x: 0.36, y: 0.44, width: 0.10 },
@@ -839,6 +866,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'pants-trousers',
     productCrop: {
       sheetUrl: '/assets/products/casual_12_forest_chino_pants.webp',
+      backSheetUrl: '/assets/products/casual_back_12_forest_chino_pants.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.38, y: 0.28, width: 0.10 },
@@ -858,6 +886,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'polo-shirts',
     productCrop: {
       sheetUrl: '/assets/products/casual_03_emerald_polo.webp',
+      backSheetUrl: '/assets/products/casual_back_03_emerald_polo.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -877,6 +906,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'shorts',
     productCrop: {
       sheetUrl: '/assets/products/casual_04_slate_fleece_shorts.webp',
+      backSheetUrl: '/assets/products/casual_back_04_slate_fleece_shorts.webp',
       rect: FULL_RECT,
       sourceTone: 'slate',
       logoPlacement: { x: 0.64, y: 0.68, width: 0.11 },
@@ -896,6 +926,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'shorts',
     productCrop: {
       sheetUrl: '/assets/products/casual_11_navy_chino_shorts.webp',
+      backSheetUrl: '/assets/products/casual_back_11_navy_chino_shorts.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.65, y: 0.66, width: 0.11 },
@@ -917,6 +948,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 't-shirts',
     productCrop: {
       sheetUrl: '/assets/products/casual_05_terracotta_tee.webp',
+      backSheetUrl: '/assets/products/casual_back_05_terracotta_tee.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.60, y: 0.34, width: 0.12 },
@@ -936,6 +968,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'tank-tops',
     productCrop: {
       sheetUrl: '/assets/products/casual_06_charcoal_tank.webp',
+      backSheetUrl: '/assets/products/casual_back_06_charcoal_tank.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.61, y: 0.34, width: 0.12 },
@@ -957,6 +990,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'tracksuits',
     productCrop: {
       sheetUrl: '/assets/products/casual_07_navy_white_tracksuit.webp',
+      backSheetUrl: '/assets/products/casual_back_07_navy_white_tracksuit.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.36, y: 0.34, width: 0.10 },
@@ -976,6 +1010,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'hoodies',
     productCrop: {
       sheetUrl: '/assets/products/casual_08_oatmeal_hoodie.webp',
+      backSheetUrl: '/assets/products/casual_back_08_oatmeal_hoodie.webp',
       rect: FULL_RECT,
       sourceTone: 'cream',
       logoPlacement: { x: 0.60, y: 0.38, width: 0.12 },
@@ -995,6 +1030,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sweatshirts',
     productCrop: {
       sheetUrl: '/assets/products/casual_09_plum_sweatshirt.webp',
+      backSheetUrl: '/assets/products/casual_back_09_plum_sweatshirt.webp',
       rect: FULL_RECT,
       sourceTone: 'purple',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1016,6 +1052,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_01_crimson_cross_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_01_crimson_cross_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.50, y: 0.68, width: 0.13 },
@@ -1037,6 +1074,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_02_sage_ribbed_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_02_sage_ribbed_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.63, y: 0.56, width: 0.12 },
@@ -1056,6 +1094,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_03_cobalt_racerback_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_03_cobalt_racerback_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.64, y: 0.58, width: 0.12 },
@@ -1075,6 +1114,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_04_charcoal_square_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_04_charcoal_square_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.63, y: 0.58, width: 0.12 },
@@ -1096,6 +1136,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_09_coral_highneck_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_09_coral_highneck_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.50, y: 0.56, width: 0.12 },
@@ -1115,6 +1156,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_11_slate_colorblock_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_11_slate_colorblock_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'slate',
       logoPlacement: { x: 0.50, y: 0.62, width: 0.12 },
@@ -1134,6 +1176,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-bras',
     productCrop: {
       sheetUrl: '/assets/products/fitness_12_rust_highneck_bra.webp',
+      backSheetUrl: '/assets/products/fitness_back_12_rust_highneck_bra.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.50, y: 0.54, width: 0.12 },
@@ -1155,6 +1198,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'yoga-leggings',
     productCrop: {
       sheetUrl: '/assets/products/fitness_05_black_seamless_legging.webp',
+      backSheetUrl: '/assets/products/fitness_back_05_black_seamless_legging.webp',
       rect: FULL_RECT,
       sourceTone: 'black',
       logoPlacement: { x: 0.60, y: 0.24, width: 0.10 },
@@ -1174,6 +1218,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'yoga-leggings',
     productCrop: {
       sheetUrl: '/assets/products/fitness_06_plum_flare_legging.webp',
+      backSheetUrl: '/assets/products/fitness_back_06_plum_flare_legging.webp',
       rect: FULL_RECT,
       sourceTone: 'purple',
       logoPlacement: { x: 0.61, y: 0.24, width: 0.10 },
@@ -1193,6 +1238,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'yoga-leggings',
     productCrop: {
       sheetUrl: '/assets/products/fitness_07_teal_pocket_legging.webp',
+      backSheetUrl: '/assets/products/fitness_back_07_teal_pocket_legging.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.60, y: 0.24, width: 0.10 },
@@ -1212,6 +1258,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'yoga-leggings',
     productCrop: {
       sheetUrl: '/assets/products/fitness_08_espresso_highrise_legging.webp',
+      backSheetUrl: '/assets/products/fitness_back_08_espresso_highrise_legging.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.60, y: 0.24, width: 0.10 },
@@ -1231,6 +1278,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'yoga-leggings',
     productCrop: {
       sheetUrl: '/assets/products/fitness_10_navy_contour_legging.webp',
+      backSheetUrl: '/assets/products/fitness_back_10_navy_contour_legging.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.60, y: 0.24, width: 0.10 },
@@ -1252,6 +1300,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'baseball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_01_cream_scarlet_baseball.webp',
+      backSheetUrl: '/assets/products/sport_back_01_cream_scarlet_baseball.webp',
       rect: FULL_RECT,
       sourceTone: 'ivory-red',
       logoPlacement: { x: 0.62, y: 0.36, width: 0.12 },
@@ -1273,6 +1322,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'baseball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_02_navy_gold_baseball.webp',
+      backSheetUrl: '/assets/products/sport_back_02_navy_gold_baseball.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1292,6 +1342,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'baseball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_03_charcoal_sky_baseball.webp',
+      backSheetUrl: '/assets/products/sport_back_03_charcoal_sky_baseball.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1311,6 +1362,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'basketball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_04_crimson_black_basketball.webp',
+      backSheetUrl: '/assets/products/sport_back_04_crimson_black_basketball.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.38, y: 0.32, width: 0.13 },
@@ -1332,6 +1384,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'basketball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_05_purple_gold_basketball.webp',
+      backSheetUrl: '/assets/products/sport_back_05_purple_gold_basketball.webp',
       rect: FULL_RECT,
       sourceTone: 'purple',
       logoPlacement: { x: 0.50, y: 0.28, width: 0.14 },
@@ -1351,6 +1404,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'basketball-uniforms',
     productCrop: {
       sheetUrl: '/assets/products/sport_06_emerald_white_basketball.webp',
+      backSheetUrl: '/assets/products/sport_back_06_emerald_white_basketball.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.50, y: 0.28, width: 0.14 },
@@ -1370,6 +1424,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'soccer-sets',
     productCrop: {
       sheetUrl: '/assets/products/sport_07_cobalt_lime_soccer.webp',
+      backSheetUrl: '/assets/products/sport_back_07_cobalt_lime_soccer.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.58, y: 0.28, width: 0.12 },
@@ -1391,6 +1446,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'soccer-sets',
     productCrop: {
       sheetUrl: '/assets/products/sport_08_coral_black_soccer.webp',
+      backSheetUrl: '/assets/products/sport_back_08_coral_black_soccer.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.58, y: 0.28, width: 0.12 },
@@ -1410,6 +1466,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'sports-wear-suits',
     productCrop: {
       sheetUrl: '/assets/products/ext_14_cobalt_black_sport_suit.webp',
+      backSheetUrl: '/assets/products/ext_back_14_cobalt_black_sport_suit.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.40, y: 0.33, width: 0.10 },
@@ -1429,6 +1486,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'judo-suits',
     productCrop: {
       sheetUrl: '/assets/products/ext_15_navy_judo_suit.webp',
+      backSheetUrl: '/assets/products/ext_back_15_navy_judo_suit.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.59, y: 0.33, width: 0.10 },
@@ -1452,6 +1510,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'satin-varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_satin_saffron_black.webp',
+      backSheetUrl: '/assets/products/v2_back_satin_saffron_black.webp',
       rect: FULL_RECT,
       sourceTone: 'black',
       logoPlacement: { x: 0.60, y: 0.34, width: 0.11 },
@@ -1471,6 +1530,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'satin-varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_satin_mint_navy.webp',
+      backSheetUrl: '/assets/products/v2_back_satin_mint_navy.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.61, y: 0.35, width: 0.11 },
@@ -1490,6 +1550,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'satin-varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/rts_03_black_white_satin.webp',
+      backSheetUrl: '/assets/products/rts_back_03_black_white_satin.webp',
       rect: FULL_RECT,
       sourceTone: 'black',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1511,6 +1572,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'satin-varsity-jackets',
     productCrop: {
       sheetUrl: '/assets/products/rts_04_kelly_cream_satin.webp',
+      backSheetUrl: '/assets/products/rts_back_04_kelly_cream_satin.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1530,6 +1592,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-team-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_team_crimson_charcoal.webp',
+      backSheetUrl: '/assets/products/v2_back_team_crimson_charcoal.webp',
       rect: FULL_RECT,
       sourceTone: 'crimson',
       logoPlacement: { x: 0.63, y: 0.34, width: 0.11 },
@@ -1549,6 +1612,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-team-jackets',
     productCrop: {
       sheetUrl: '/assets/products/v2_team_cobalt_camel_quilt.webp',
+      backSheetUrl: '/assets/products/v2_back_team_cobalt_camel_quilt.webp',
       rect: FULL_RECT,
       sourceTone: 'blue',
       logoPlacement: { x: 0.60, y: 0.34, width: 0.11 },
@@ -1570,6 +1634,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-team-jackets',
     productCrop: {
       sheetUrl: '/assets/products/rts_07_charcoal_scarlet_team.webp',
+      backSheetUrl: '/assets/products/rts_back_07_charcoal_scarlet_team.webp',
       rect: FULL_RECT,
       sourceTone: 'charcoal',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1589,6 +1654,7 @@ export const CATALOG_PRODUCTS: ApparelProduct[] = [
     subCategoryId: 'varsity-team-jackets',
     productCrop: {
       sheetUrl: '/assets/products/rts_08_forest_mustard_team.webp',
+      backSheetUrl: '/assets/products/rts_back_08_forest_mustard_team.webp',
       rect: FULL_RECT,
       sourceTone: 'olive',
       logoPlacement: { x: 0.61, y: 0.36, width: 0.12 },
@@ -1614,7 +1680,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('oxblood-camel', 'Oxblood / Camel', '#591e27', 350, 0.50)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/v2_varsity_oxblood_camel.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/v2_varsity_oxblood_camel.webp', backSheetUrl: '/assets/products/v2_back_varsity_oxblood_camel.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
   },
   {
     id: 'ext-navy-cream-varsity',
@@ -1628,7 +1694,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy-cream', 'Navy / Ivory', '#1a243d', 222, 0.40)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_01_navy_cream_varsity.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.61, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_01_navy_cream_varsity.webp', backSheetUrl: '/assets/products/ext_back_01_navy_cream_varsity.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.61, y: 0.34, width: 0.11 } },
   },
   {
     id: 'ext-v2-olive-camo-chore',
@@ -1642,7 +1708,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('olive-mustard', 'Olive Moss / Mustard', '#5a5f3c', 68, 0.24)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/v2_denim_olive_camo_chore.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.34, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/v2_denim_olive_camo_chore.webp', backSheetUrl: '/assets/products/v2_back_denim_olive_camo_chore.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.34, width: 0.10 } },
   },
   {
     id: 'ext-indigo-selvedge-denim',
@@ -1656,7 +1722,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('indigo', 'Classic Indigo', '#355680', 214, 0.42)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_06_indigo_selvedge_denim.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.44, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_06_indigo_selvedge_denim.webp', backSheetUrl: '/assets/products/ext_back_06_indigo_selvedge_denim.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.44, width: 0.10 } },
   },
   {
     id: 'ext-v2-maroon-rose-puffer',
@@ -1670,7 +1736,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('maroon-rose', 'Wine Maroon / Rose', '#642533', 346, 0.46)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/v2_puffer_maroon_rose.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.36, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/v2_puffer_maroon_rose.webp', backSheetUrl: '/assets/products/v2_back_puffer_maroon_rose.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.36, width: 0.11 } },
   },
   {
     id: 'ext-camel-down-puffer',
@@ -1684,7 +1750,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('camel', 'Sandstone Camel', '#b08253', 30, 0.38)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_03_camel_down_puffer.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_03_camel_down_puffer.webp', backSheetUrl: '/assets/products/ext_back_03_camel_down_puffer.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
   },
   {
     id: 'ext-v2-sage-topo-anorak',
@@ -1698,7 +1764,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sage-rust', 'Sage Khaki / Rust', '#7b806a', 74, 0.12)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/v2_wind_sage_topo_anorak.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/v2_wind_sage_topo_anorak.webp', backSheetUrl: '/assets/products/v2_back_wind_sage_topo_anorak.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-stealth-gold-bomber',
@@ -1712,7 +1778,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Stealth Black / Brass', '#1e1f22', 220, 0.06)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_04_stealth_gold_bomber.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_04_stealth_gold_bomber.webp', backSheetUrl: '/assets/products/ext_back_04_stealth_gold_bomber.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.62, y: 0.34, width: 0.11 } },
   },
 
   // ---- SECTION 07: CASUAL SETS & ESSENTIALS (8 exclusive products) ----
@@ -1728,7 +1794,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Acid Charcoal', '#4b4e54', 220, 0.05)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/ext_q_acid_charcoal_tee.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.61, y: 0.34, width: 0.12 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_acid_charcoal_tee.webp', backSheetUrl: '/assets/products/ext_back_q_acid_charcoal_tee.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.61, y: 0.34, width: 0.12 } },
   },
   {
     id: 'ext-slate-utility-cargo',
@@ -1742,7 +1808,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Iron Slate', '#4a4e56', 220, 0.08)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/ext_12_slate_utility_cargo.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.38, y: 0.42, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_12_slate_utility_cargo.webp', backSheetUrl: '/assets/products/ext_back_12_slate_utility_cargo.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.38, y: 0.42, width: 0.10 } },
   },
   {
     id: 'ext-espresso-heavy-hoodie',
@@ -1756,7 +1822,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Roast Espresso', '#413029', 18, 0.22)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/ext_11_espresso_heavy_hoodie.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.37, width: 0.12 } },
+    productCrop: { sheetUrl: '/assets/products/ext_11_espresso_heavy_hoodie.webp', backSheetUrl: '/assets/products/ext_back_11_espresso_heavy_hoodie.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.37, width: 0.12 } },
   },
   {
     id: 'ext-cobalt-heavy-hoodie',
@@ -1770,7 +1836,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt Royal', '#1b4eae', 220, 0.72)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_heavy_hoodie.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.37, width: 0.12 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_heavy_hoodie.webp', backSheetUrl: '/assets/products/ext_back_q_cobalt_heavy_hoodie.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.37, width: 0.12 } },
   },
   {
     id: 'ext-charcoal-zip-hoodie',
@@ -1784,7 +1850,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Ash Charcoal', '#4c4f55', 220, 0.05)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/ext_q_charcoal_zip_hoodie.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.36, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_charcoal_zip_hoodie.webp', backSheetUrl: '/assets/products/ext_back_q_charcoal_zip_hoodie.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.36, width: 0.11 } },
   },
   {
     id: 'ext-cream-halfzip-fleece',
@@ -1798,7 +1864,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cream', 'Warm Ivory', '#e5dfd2', 40, 0.20, 1.0, 'light')],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/ext_q_cream_halfzip_fleece.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.61, y: 0.38, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_cream_halfzip_fleece.webp', backSheetUrl: '/assets/products/ext_back_q_cream_halfzip_fleece.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.61, y: 0.38, width: 0.11 } },
   },
   {
     id: 'ext-black-tipped-polo',
@@ -1812,7 +1878,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Obsidian / Crimson Tip', '#1c1d20', 220, 0.06)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/ext_q_black_tipped_polo.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_black_tipped_polo.webp', backSheetUrl: '/assets/products/ext_back_q_black_tipped_polo.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
   },
   {
     id: 'ext-crimson-puffer-vest',
@@ -1826,7 +1892,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Crimson Red', '#b5222c', 355, 0.68)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_puffer_vest.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_puffer_vest.webp', backSheetUrl: '/assets/products/ext_back_q_crimson_puffer_vest.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
   },
 
   // ---- SECTION 08: WINTER, CARRY GOODS & CREWNECKS (6 exclusive products) ----
@@ -1842,7 +1908,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('terracotta', 'Terracotta Rust', '#aa5233', 16, 0.54)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/ext_10_terracotta_winter_kit.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.68, y: 0.60, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/ext_10_terracotta_winter_kit.webp', backSheetUrl: '/assets/products/ext_back_10_terracotta_winter_kit.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.68, y: 0.60, width: 0.09 } },
   },
   {
     id: 'ext-sand-leather-tote',
@@ -1856,7 +1922,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Warm Sand', '#c7b08e', 34, 0.30)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/ext_q_sand_leather_tote.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.50, y: 0.62, width: 0.12 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_sand_leather_tote.webp', backSheetUrl: '/assets/products/ext_back_q_sand_leather_tote.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.50, y: 0.62, width: 0.12 } },
   },
   {
     id: 'ext-violet-expedition-parka',
@@ -1870,7 +1936,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('violet', 'Iris Violet', '#563e9e', 256, 0.44)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_q_violet_expedition_parka.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.61, y: 0.34, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_violet_expedition_parka.webp', backSheetUrl: '/assets/products/ext_back_q_violet_expedition_parka.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.61, y: 0.34, width: 0.10 } },
   },
   {
     id: 'ext-crimson-carryon-case',
@@ -1884,7 +1950,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Team Crimson', '#b81d25', 356, 0.72)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_carryon_case.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.50, y: 0.52, width: 0.14 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_carryon_case.webp', backSheetUrl: '/assets/products/ext_back_q_crimson_carryon_case.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.50, y: 0.52, width: 0.14 } },
   },
   {
     id: 'ext-forest-studio-crewneck',
@@ -1898,7 +1964,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('forest', 'Forest Pine', '#1d4531', 150, 0.40)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/ext_q_forest_studio_crewneck.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_forest_studio_crewneck.webp', backSheetUrl: '/assets/products/ext_back_q_forest_studio_crewneck.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
   },
   {
     id: 'ext-ember-washed-crewneck',
@@ -1912,7 +1978,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('ember', 'Ember Rust', '#a3442b', 12, 0.58)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/ext_24_ember_washed_crewneck.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_24_ember_washed_crewneck.webp', backSheetUrl: '/assets/products/ext_back_24_ember_washed_crewneck.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.36, width: 0.11 } },
   },
 
   // ---- SECTION 09: PRO ATHLETICS & TEAMWEAR (8 exclusive products) ----
@@ -1928,7 +1994,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Obsidian Matte', '#1d1e22', 220, 0.05)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/ext_q_obsidian_womens_track.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_obsidian_womens_track.webp', backSheetUrl: '/assets/products/ext_back_q_obsidian_womens_track.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
   },
   {
     id: 'ext-obsidian-track-joggers',
@@ -1942,7 +2008,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Obsidian Matte', '#1e2024', 220, 0.05)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/ext_q_obsidian_track_joggers.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.38, y: 0.28, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_obsidian_track_joggers.webp', backSheetUrl: '/assets/products/ext_back_q_obsidian_track_joggers.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.38, y: 0.28, width: 0.10 } },
   },
   {
     id: 'ext-gunmetal-moto-suit',
@@ -1956,7 +2022,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal-red', 'Gunmetal / Crimson', '#45484e', 220, 0.06)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/ext_02_gunmetal_moto_suit.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.555, y: 0.215, width: 0.074 } },
+    productCrop: { sheetUrl: '/assets/products/ext_02_gunmetal_moto_suit.webp', backSheetUrl: '/assets/products/ext_back_02_gunmetal_moto_suit.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.555, y: 0.215, width: 0.074 } },
   },
   {
     id: 'ext-sage-stone-windbreaker',
@@ -1970,7 +2036,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sage-stone', 'Sage / Stone', '#7b8270', 84, 0.10)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_05_sage_stone_windbreaker.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.38, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_05_sage_stone_windbreaker.webp', backSheetUrl: '/assets/products/ext_back_05_sage_stone_windbreaker.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.38, width: 0.10 } },
   },
   {
     id: 'ext-mint-obsidian-soccer',
@@ -1984,7 +2050,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mint-black', 'Mint / Obsidian', '#3cc19f', 164, 0.52)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/ext_23_mint_obsidian_soccer.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.58, y: 0.28, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_23_mint_obsidian_soccer.webp', backSheetUrl: '/assets/products/ext_back_23_mint_obsidian_soccer.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.58, y: 0.28, width: 0.11 } },
   },
   {
     id: 'ext-crimson-stripe-soccer',
@@ -1998,7 +2064,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Club Crimson', '#c4212a', 356, 0.72)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_stripe_soccer.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.58, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_stripe_soccer.webp', backSheetUrl: '/assets/products/ext_back_q_crimson_stripe_soccer.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.58, y: 0.34, width: 0.11 } },
   },
   {
     id: 'ext-forest-gold-basketball',
@@ -2012,7 +2078,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('forest-gold', 'Forest / Gold', '#184b33', 150, 0.52)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/ext_16_forest_gold_basketball.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.36, y: 0.30, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_16_forest_gold_basketball.webp', backSheetUrl: '/assets/products/ext_back_16_forest_gold_basketball.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.36, y: 0.30, width: 0.11 } },
   },
   {
     id: 'ext-cobalt-court-singlet',
@@ -2026,7 +2092,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Electric Cobalt', '#1652c8', 220, 0.80)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_court_singlet.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.50, y: 0.32, width: 0.13 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_court_singlet.webp', backSheetUrl: '/assets/products/ext_back_q_cobalt_court_singlet.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.50, y: 0.32, width: 0.13 } },
   },
 
   // ---- SECTION 10: STUDIO ACTIVE & EXPRESS OUTERWEAR (8 exclusive products) ----
@@ -2042,7 +2108,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('terracotta', 'Warm Terracotta', '#b85b42', 12, 0.48)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sports-bras',
-    productCrop: { sheetUrl: '/assets/products/ext_17_terracotta_ribbed_bra.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.56, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_17_terracotta_ribbed_bra.webp', backSheetUrl: '/assets/products/ext_back_17_terracotta_ribbed_bra.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.62, y: 0.56, width: 0.11 } },
   },
   {
     id: 'ext-burgundy-flare-leggings',
@@ -2056,7 +2122,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Deep Burgundy', '#5d2432', 345, 0.44)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
-    productCrop: { sheetUrl: '/assets/products/ext_18_burgundy_flare_leggings.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.24, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_18_burgundy_flare_leggings.webp', backSheetUrl: '/assets/products/ext_back_18_burgundy_flare_leggings.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.24, width: 0.10 } },
   },
   {
     id: 'ext-midnight-strappy-bra',
@@ -2070,7 +2136,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Midnight Navy', '#1b2844', 220, 0.42)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sports-bras',
-    productCrop: { sheetUrl: '/assets/products/ext_19_midnight_strappy_bra.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.58, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_19_midnight_strappy_bra.webp', backSheetUrl: '/assets/products/ext_back_19_midnight_strappy_bra.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.58, width: 0.11 } },
   },
   {
     id: 'ext-petrol-pocket-tights',
@@ -2084,7 +2150,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Blue', '#1f4f5c', 193, 0.50)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
-    productCrop: { sheetUrl: '/assets/products/ext_20_petrol_pocket_tights.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.24, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_20_petrol_pocket_tights.webp', backSheetUrl: '/assets/products/ext_back_20_petrol_pocket_tights.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.24, width: 0.10 } },
   },
   {
     id: 'ext-burgundy-satin-bomber',
@@ -2098,7 +2164,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Deep Burgundy', '#631c28', 350, 0.56)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_21_burgundy_satin_bomber.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_21_burgundy_satin_bomber.webp', backSheetUrl: '/assets/products/ext_back_21_burgundy_satin_bomber.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
   },
   {
     id: 'ext-sapphire-white-varsity',
@@ -2112,7 +2178,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sapphire', 'Sapphire / White', '#1c4498', 220, 0.68)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_22_sapphire_white_varsity.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.61, y: 0.34, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_22_sapphire_white_varsity.webp', backSheetUrl: '/assets/products/ext_back_22_sapphire_white_varsity.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.61, y: 0.34, width: 0.11 } },
   },
   {
     id: 'ext-cobalt-storm-shell',
@@ -2126,7 +2192,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt Storm', '#1a56b8', 218, 0.75)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_storm_shell.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_cobalt_storm_shell.webp', backSheetUrl: '/assets/products/ext_back_q_cobalt_storm_shell.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.62, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-crimson-satin-coaches',
@@ -2140,7 +2206,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Coaches Crimson', '#b81d25', 356, 0.72)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_satin_coaches.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/ext_q_crimson_satin_coaches.webp', backSheetUrl: '/assets/products/ext_back_q_crimson_satin_coaches.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.61, y: 0.35, width: 0.11 } },
   },
   // === NEW BATCH: 21 UNIQUE BLANK HD DESIGNS (6 Sub-Categories Completed to 10/10) ===
   // Fitness Apparel -> sports-bras (+2 -> 10/10)
@@ -2156,7 +2222,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Deep Emerald', '#0f6a4b', 159, 0.75)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sports-bras',
-    productCrop: { sheetUrl: '/assets/products/new_bra_emerald_zip.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.44, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/new_bra_emerald_zip.webp', backSheetUrl: '/assets/products/new_back_bra_emerald_zip.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.62, y: 0.44, width: 0.09 } },
   },
   {
     id: 'ext-lavender-oneshoulder-bra',
@@ -2171,7 +2237,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('lavender', 'Lavender / Plum', '#a98cb5', 283, 0.28)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sports-bras',
-    productCrop: { sheetUrl: '/assets/products/new_bra_lavender_one_shoulder.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.60, y: 0.56, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/new_bra_lavender_one_shoulder.webp', backSheetUrl: '/assets/products/new_back_bra_lavender_one_shoulder.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.60, y: 0.56, width: 0.09 } },
   },
   // Fitness Apparel -> yoga-leggings (+3 -> 10/10)
   {
@@ -2186,7 +2252,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('moss', 'Moss / Cream', '#4e5833', 76, 0.27)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
-    productCrop: { sheetUrl: '/assets/products/new_leg_moss_stripe.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.44, y: 0.16, width: 0.06 } },
+    productCrop: { sheetUrl: '/assets/products/new_leg_moss_stripe.webp', backSheetUrl: '/assets/products/new_back_leg_moss_stripe.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.44, y: 0.16, width: 0.06 } },
   },
   {
     id: 'ext-slate-mesh-panel-legging',
@@ -2200,7 +2266,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate / Charcoal', '#5e7694', 213, 0.24)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
-    productCrop: { sheetUrl: '/assets/products/new_leg_slate_mesh.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.44, y: 0.16, width: 0.06 } },
+    productCrop: { sheetUrl: '/assets/products/new_leg_slate_mesh.webp', backSheetUrl: '/assets/products/new_back_leg_slate_mesh.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.44, y: 0.16, width: 0.06 } },
   },
   {
     id: 'ext-rust-crossover-vwaist-legging',
@@ -2215,7 +2281,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Burnt Rust', '#a3482c', 14, 0.57)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'yoga-leggings',
-    productCrop: { sheetUrl: '/assets/products/new_leg_rust_vwaist.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.44, y: 0.18, width: 0.06 } },
+    productCrop: { sheetUrl: '/assets/products/new_leg_rust_vwaist.webp', backSheetUrl: '/assets/products/new_back_leg_rust_vwaist.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.44, y: 0.18, width: 0.06 } },
   },
   // Fitness Apparel -> sublimation-tops (3 full-dye designs worn in the try-on reel)
   {
@@ -2230,7 +2296,13 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson-black', 'Crimson / Black', '#a81e2c', 354, 0.72)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sublimation-tops',
-    productCrop: { sheetUrl: '/assets/products/sub_01_crimson_geo_rashguard.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.50, y: 0.34, width: 0.14 } },
+    productCrop: {
+      sheetUrl: '/assets/products/sub_01_crimson_geo_rashguard.webp',
+      backSheetUrl: '/assets/products/sub_back_01_crimson_geo_rashguard.webp',
+      rect: FULL_RECT,
+      sourceTone: 'crimson',
+      logoPlacement: { x: 0.50, y: 0.34, width: 0.14 },
+    },
   },
   {
     id: 'fit-sub-emerald-topo-crop',
@@ -2245,7 +2317,13 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald-gold', 'Emerald / Gold', '#0b6647', 160, 0.78)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sublimation-tops',
-    productCrop: { sheetUrl: '/assets/products/sub_03_emerald_topo_crop.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.50, y: 0.42, width: 0.13 } },
+    productCrop: {
+      sheetUrl: '/assets/products/sub_03_emerald_topo_crop.webp',
+      backSheetUrl: '/assets/products/sub_back_03_emerald_topo_crop.webp',
+      rect: FULL_RECT,
+      sourceTone: 'olive',
+      logoPlacement: { x: 0.50, y: 0.42, width: 0.13 },
+    },
   },
   {
     id: 'fit-sub-burgundy-marble-ls',
@@ -2259,7 +2337,13 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy-rose', 'Burgundy / Rose', '#7c243c', 344, 0.55)],
     mainCategoryId: 'fitness-apparel',
     subCategoryId: 'sublimation-tops',
-    productCrop: { sheetUrl: '/assets/products/sub_05_burgundy_marble_longsleeve.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.50, y: 0.34, width: 0.13 } },
+    productCrop: {
+      sheetUrl: '/assets/products/sub_05_burgundy_marble_longsleeve.webp',
+      backSheetUrl: '/assets/products/sub_back_05_burgundy_marble_longsleeve.webp',
+      rect: FULL_RECT,
+      sourceTone: 'crimson',
+      logoPlacement: { x: 0.50, y: 0.34, width: 0.13 },
+    },
   },
   // Casual Wear -> cap-beanie (+3 -> 10/10)
   {
@@ -2274,7 +2358,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Camel', '#1f2d49', 220, 0.40)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/new_cap_navy_corduroy.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.50, y: 0.36, width: 0.14 } },
+    productCrop: { sheetUrl: '/assets/products/new_cap_navy_corduroy.webp', backSheetUrl: '/assets/products/new_back_cap_navy_corduroy.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.50, y: 0.36, width: 0.14 } },
   },
   {
     id: 'ext-olive-orange-waxed-duffel',
@@ -2288,7 +2372,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('olive', 'Olive / Burnt Orange', '#4a4e36', 68, 0.18)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/new_bag_olive_orange.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.50, y: 0.56, width: 0.11 } },
+    productCrop: { sheetUrl: '/assets/products/new_bag_olive_orange.webp', backSheetUrl: '/assets/products/new_back_bag_olive_orange.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.50, y: 0.56, width: 0.11 } },
   },
   {
     id: 'ext-plum-mustard-scarf-beanie',
@@ -2303,7 +2387,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Plum / Mustard', '#5a2234', 341, 0.45)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'cap-beanie',
-    productCrop: { sheetUrl: '/assets/products/new_scarf_beanie_plum_mustard.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.72, y: 0.52, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/new_scarf_beanie_plum_mustard.webp', backSheetUrl: '/assets/products/new_back_scarf_beanie_plum_mustard.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.72, y: 0.52, width: 0.08 } },
   },
   // Casual Wear -> hoodies (+4 -> 10/10)
   {
@@ -2318,7 +2402,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('forest', 'Forest / Cream', '#1d4437', 160, 0.40)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/new_hoodie_forest_cream_raglan.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.58, y: 0.40, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_hoodie_forest_cream_raglan.webp', backSheetUrl: '/assets/products/new_back_hoodie_forest_cream_raglan.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.58, y: 0.40, width: 0.10 } },
   },
   {
     id: 'ext-sand-mocha-chevron-hoodie',
@@ -2332,7 +2416,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand / Mocha', '#c0b096', 37, 0.25)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/new_hoodie_sand_mocha_chevron.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/new_hoodie_sand_mocha_chevron.webp', backSheetUrl: '/assets/products/new_back_hoodie_sand_mocha_chevron.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.09 } },
   },
   {
     id: 'ext-petrol-halfzip-fleece-hoodie',
@@ -2346,7 +2430,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Teal', '#1f4e5f', 196, 0.51)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/new_hoodie_petrol_halfzip.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.40, y: 0.39, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/new_hoodie_petrol_halfzip.webp', backSheetUrl: '/assets/products/new_back_hoodie_petrol_halfzip.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.40, y: 0.39, width: 0.09 } },
   },
   {
     id: 'ext-wine-cream-piped-hoodie-set',
@@ -2361,7 +2445,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('wine', 'Wine / Cream', '#5d1d2d', 345, 0.52)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'hoodies',
-    productCrop: { sheetUrl: '/assets/products/new_hoodie_pant_wine_cream.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.36, y: 0.42, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/new_hoodie_pant_wine_cream.webp', backSheetUrl: '/assets/products/new_back_hoodie_pant_wine_cream.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.36, y: 0.42, width: 0.08 } },
   },
   // Ready To Ship -> satin-varsity-jackets (+4 -> 10/10)
   {
@@ -2376,7 +2460,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Gold', '#0a6f4b', 159, 0.83)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_satin_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_satin_emerald_gold.webp', backSheetUrl: '/assets/products/new_back_satin_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-plum-silver-quilted-satin',
@@ -2391,7 +2475,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Plum / Silver', '#4f1e47', 310, 0.45)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_satin_plum_silver.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_satin_plum_silver.webp', backSheetUrl: '/assets/products/new_back_satin_plum_silver.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-copper-navy-satin-varsity',
@@ -2405,7 +2489,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('copper', 'Copper / Navy', '#9e502e', 18, 0.55)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_satin_copper_navy.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_satin_copper_navy.webp', backSheetUrl: '/assets/products/new_back_satin_copper_navy.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-iceblue-charcoal-satin-varsity',
@@ -2419,7 +2503,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('iceblue', 'Ice Blue / Charcoal', '#7cb9d8', 200, 0.54)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'satin-varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_satin_iceblue_charcoal.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_satin_iceblue_charcoal.webp', backSheetUrl: '/assets/products/new_back_satin_iceblue_charcoal.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   // Ready To Ship -> varsity-team-jackets (+5 -> 10/10)
   {
@@ -2434,7 +2518,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Rust / Cream', '#984326', 15, 0.60)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_team_rust_cream.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_team_rust_cream.webp', backSheetUrl: '/assets/products/new_back_team_rust_cream.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-teal-bone-team-varsity',
@@ -2448,7 +2532,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('teal', 'Ocean Teal / Bone', '#154f5e', 192, 0.64)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_team_teal_bone.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_team_teal_bone.webp', backSheetUrl: '/assets/products/new_back_team_teal_bone.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-espresso-tan-suede-team-varsity',
@@ -2463,7 +2547,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Espresso / Caramel', '#3f2e26', 19, 0.25)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_team_espresso_tan.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_team_espresso_tan.webp', backSheetUrl: '/assets/products/new_back_team_espresso_tan.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-berry-black-quilted-team-varsity',
@@ -2477,7 +2561,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('berry', 'Berry Wine / Black', '#691b34', 341, 0.59)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_team_magenta_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_team_magenta_black.webp', backSheetUrl: '/assets/products/new_back_team_magenta_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   {
     id: 'ext-oatmeal-olive-team-varsity',
@@ -2491,7 +2575,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('oatmeal', 'Oatmeal / Olive', '#c7beaa', 41, 0.21)],
     mainCategoryId: 'ready-to-ship',
     subCategoryId: 'varsity-team-jackets',
-    productCrop: { sheetUrl: '/assets/products/new_team_olive_oatmeal.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
+    productCrop: { sheetUrl: '/assets/products/new_team_olive_oatmeal.webp', backSheetUrl: '/assets/products/new_back_team_olive_oatmeal.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.60, y: 0.36, width: 0.10 } },
   },
   // === BATCH 2: 145 UNIQUE BLANK HD DESIGNS (ALL 25 SUB-CATEGORIES >= 10/10!) ===
   {
@@ -2506,7 +2590,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Ivory', '#1f2940', 222, 0.35)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_navy_ivory.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_navy_ivory.webp', backSheetUrl: '/assets/products/b2_back_var_navy_ivory.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-burg-charcoal',
@@ -2520,7 +2604,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Charcoal', '#521d28', 348, 0.48)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_burg_charcoal.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_burg_charcoal.webp', backSheetUrl: '/assets/products/b2_back_var_burg_charcoal.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-mustard-esp',
@@ -2535,7 +2619,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mustard', 'Mustard / Espresso', '#b57b1b', 37, 0.74)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_mustard_esp.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_mustard_esp.webp', backSheetUrl: '/assets/products/b2_back_var_mustard_esp.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-grey-cobalt',
@@ -2549,7 +2633,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Grey / Cobalt', '#2e509b', 221, 0.54)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_grey_cobalt.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_grey_cobalt.webp', backSheetUrl: '/assets/products/b2_back_var_grey_cobalt.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-sage-bone',
@@ -2563,7 +2647,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sage', 'Sage / Bone', '#7a8a7e', 135, 0.08)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_sage_bone.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_sage_bone.webp', backSheetUrl: '/assets/products/b2_back_var_sage_bone.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-black-orange',
@@ -2577,7 +2661,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Black / Burnt Orange', '#b84c27', 15, 0.65)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_black_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_black_orange.webp', backSheetUrl: '/assets/products/b2_back_var_black_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-plum-camel',
@@ -2591,7 +2675,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Plum / Camel', '#4a1e33', 331, 0.42)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_plum_camel.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_plum_camel.webp', backSheetUrl: '/assets/products/b2_back_var_plum_camel.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-var-slate-cream',
@@ -2605,7 +2689,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate / Cream', '#5d7388', 209, 0.19)],
     mainCategoryId: 'jackets',
     subCategoryId: 'varsity-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_var_slate_cream.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_var_slate_cream.webp', backSheetUrl: '/assets/products/b2_back_var_slate_cream.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-moto-black-emerald',
@@ -2619,7 +2703,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Black / Emerald', '#186b4c', 158, 0.63)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_black_emerald.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_black_emerald.webp', backSheetUrl: '/assets/products/b2_back_moto_black_emerald.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-white-navy-cyan',
@@ -2634,7 +2718,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cyan', 'White / Navy / Cyan', '#1b5f90', 205, 0.68)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_white_navy_cyan.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_white_navy_cyan.webp', backSheetUrl: '/assets/products/b2_back_moto_white_navy_cyan.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-char-orange',
@@ -2648,7 +2732,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('orange', 'Charcoal / Orange', '#b84b26', 15, 0.66)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_char_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_char_orange.webp', backSheetUrl: '/assets/products/b2_back_moto_char_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-crimson-bone',
@@ -2662,7 +2746,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Crimson / Bone', '#8e1f28', 355, 0.64)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_crimson_bone.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_crimson_bone.webp', backSheetUrl: '/assets/products/b2_back_moto_crimson_bone.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.34, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-cobalt-silver',
@@ -2676,7 +2760,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / Silver', '#1e4ea8', 219, 0.7)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_cobalt_silver.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_cobalt_silver.webp', backSheetUrl: '/assets/products/b2_back_moto_cobalt_silver.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-triple-black',
@@ -2690,7 +2774,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Stealth Black', '#1c1d20', 225, 0.07)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_triple_black.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_triple_black.webp', backSheetUrl: '/assets/products/b2_back_moto_triple_black.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-mustard-char',
@@ -2704,7 +2788,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mustard', 'Mustard / Charcoal', '#c9941f', 41, 0.73)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_mustard_char.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_mustard_char.webp', backSheetUrl: '/assets/products/b2_back_moto_mustard_char.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-moto-teal-gunmetal',
@@ -2718,7 +2802,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('teal', 'Teal / Gunmetal', '#1f5856', 178, 0.48)],
     mainCategoryId: 'jackets',
     subCategoryId: 'motorbike-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_moto_teal_gunmetal.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_moto_teal_gunmetal.webp', backSheetUrl: '/assets/products/b2_back_moto_teal_gunmetal.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.56, y: 0.24, width: 0.08 } },
   },
   {
     id: 'p2-bom-burg-satin',
@@ -2732,7 +2816,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Deep Burgundy', '#63202d', 348, 0.51)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_burg_satin.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_burg_satin.webp', backSheetUrl: '/assets/products/b2_back_bom_burg_satin.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-sand-twill',
@@ -2746,7 +2830,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand Beige', '#c2b49f', 36, 0.22)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_sand_twill.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_sand_twill.webp', backSheetUrl: '/assets/products/b2_back_bom_sand_twill.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-steel-navy',
@@ -2761,7 +2845,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Steel Navy', '#313c4b', 215, 0.21)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_steel_navy.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_steel_navy.webp', backSheetUrl: '/assets/products/b2_back_bom_steel_navy.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-rust-quilted',
@@ -2775,7 +2859,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Rust Terracotta', '#8e402b', 13, 0.54)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_rust_quilted.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_rust_quilted.webp', backSheetUrl: '/assets/products/b2_back_bom_rust_quilted.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-mocha-suede',
@@ -2789,7 +2873,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mocha', 'Mocha Suede', '#6c5040', 22, 0.26)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_mocha_suede.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_mocha_suede.webp', backSheetUrl: '/assets/products/b2_back_bom_mocha_suede.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-petrol-crinkle',
@@ -2803,7 +2887,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Teal', '#2d5763', 193, 0.38)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_petrol_crinkle.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_petrol_crinkle.webp', backSheetUrl: '/assets/products/b2_back_bom_petrol_crinkle.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-char-wool',
@@ -2817,7 +2901,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Charcoal Heather', '#3e4042', 210, 0.03)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_char_wool.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_char_wool.webp', backSheetUrl: '/assets/products/b2_back_bom_char_wool.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-bom-rose-cropped',
@@ -2831,7 +2915,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rose', 'Dusty Rose', '#9e7275', 356, 0.19)],
     mainCategoryId: 'jackets',
     subCategoryId: 'bomber-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_bom_rose_cropped.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bom_rose_cropped.webp', backSheetUrl: '/assets/products/b2_back_bom_rose_cropped.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-den-raw-indigo',
@@ -2845,7 +2929,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('indigo', 'Raw Indigo', '#202636', 224, 0.26)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_raw_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_raw_indigo.webp', backSheetUrl: '/assets/products/b2_back_den_raw_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-stone-light',
@@ -2859,7 +2943,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sky', 'Stonewash Blue', '#7691ac', 210, 0.24)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_stone_light.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_stone_light.webp', backSheetUrl: '/assets/products/b2_back_den_stone_light.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-ecru-canvas',
@@ -2873,7 +2957,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('ecru', 'Warm Ecru', '#e7dfd1', 38, 0.31)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_ecru_canvas.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_ecru_canvas.webp', backSheetUrl: '/assets/products/b2_back_den_ecru_canvas.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-olive-twill',
@@ -2888,7 +2972,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('olive', 'Forest Olive', '#383d2c', 78, 0.16)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_olive_twill.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_olive_twill.webp', backSheetUrl: '/assets/products/b2_back_den_olive_twill.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-choc-enzyme',
@@ -2902,7 +2986,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('chocolate', 'Espresso Brown', '#4e392c', 23, 0.28)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_choc_enzyme.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_choc_enzyme.webp', backSheetUrl: '/assets/products/b2_back_den_choc_enzyme.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-slate-boxy',
@@ -2916,7 +3000,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Faded Slate', '#5e6b76', 208, 0.11)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_slate_boxy.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_slate_boxy.webp', backSheetUrl: '/assets/products/b2_back_den_slate_boxy.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-twotone-indigo',
@@ -2930,7 +3014,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('indigo', 'Indigo / Ice Blue', '#3e5e84', 213, 0.36)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_twotone_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_twotone_indigo.webp', backSheetUrl: '/assets/products/b2_back_den_twotone_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-den-sherpa-indigo',
@@ -2944,7 +3028,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('indigo', 'Indigo / Sherpa Cream', '#253958', 216, 0.41)],
     mainCategoryId: 'jackets',
     subCategoryId: 'denim-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_den_sherpa_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_den_sherpa_indigo.webp', backSheetUrl: '/assets/products/b2_back_den_sherpa_indigo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-lth-cognac-cafe',
@@ -2958,7 +3042,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cognac', 'Cognac Tan', '#8e512f', 21, 0.5)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_cognac_cafe.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_cognac_cafe.webp', backSheetUrl: '/assets/products/b2_back_lth_cognac_cafe.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-black-belted',
@@ -2972,7 +3056,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Jet Black', '#1e2022', 210, 0.06)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_black_belted.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_black_belted.webp', backSheetUrl: '/assets/products/b2_back_lth_black_belted.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-forest-shearling',
@@ -2987,7 +3071,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('forest', 'Forest / Cream', '#283d33', 151, 0.21)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_forest_shearling.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_forest_shearling.webp', backSheetUrl: '/assets/products/b2_back_lth_forest_shearling.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-esp-trucker',
@@ -3001,7 +3085,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Distressed Espresso', '#413026', 22, 0.26)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_esp_trucker.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_esp_trucker.webp', backSheetUrl: '/assets/products/b2_back_lth_esp_trucker.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-oxblood-pebbled',
@@ -3015,7 +3099,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('oxblood', 'Oxblood Burgundy', '#552429', 354, 0.4)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_oxblood_pebbled.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_oxblood_pebbled.webp', backSheetUrl: '/assets/products/b2_back_lth_oxblood_pebbled.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-navy-suede',
@@ -3029,7 +3113,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Midnight Navy', '#253147', 219, 0.31)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_navy_suede.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_navy_suede.webp', backSheetUrl: '/assets/products/b2_back_lth_navy_suede.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-camel-blouson',
@@ -3043,7 +3127,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('camel', 'Camel Sand', '#b2875e', 29, 0.36)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_camel_blouson.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_camel_blouson.webp', backSheetUrl: '/assets/products/b2_back_lth_camel_blouson.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-lth-slate-twotone',
@@ -3057,7 +3141,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate / Black', '#454a4f', 210, 0.07)],
     mainCategoryId: 'jackets',
     subCategoryId: 'leather-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_lth_slate_twotone.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_lth_slate_twotone.webp', backSheetUrl: '/assets/products/b2_back_lth_slate_twotone.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-puf-cobalt-matte',
@@ -3071,7 +3155,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt Matte', '#1f3e76', 219, 0.58)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_puf_cobalt_matte.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_puf_cobalt_matte.webp', backSheetUrl: '/assets/products/b2_back_puf_cobalt_matte.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-puf-emerald-gloss',
@@ -3085,7 +3169,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald Gloss', '#125a48', 165, 0.67)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_puf_emerald_gloss.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_puf_emerald_gloss.webp', backSheetUrl: '/assets/products/b2_back_puf_emerald_gloss.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-puf-cream-cropped',
@@ -3099,7 +3183,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cream', 'Warm Cream', '#e3d5be', 37, 0.39)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_puf_cream_cropped.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_puf_cream_cropped.webp', backSheetUrl: '/assets/products/b2_back_puf_cream_cropped.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-puf-char-burg',
@@ -3113,7 +3197,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Charcoal', '#5b262e', 351, 0.41)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_puf_char_burg.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_puf_char_burg.webp', backSheetUrl: '/assets/products/b2_back_puf_char_burg.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-puf-rust-esp-chev',
@@ -3128,7 +3212,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Rust / Espresso', '#8d432e', 13, 0.51)],
     mainCategoryId: 'jackets',
     subCategoryId: 'puffer-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_puf_rust_esp_chev.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_puf_rust_esp_chev.webp', backSheetUrl: '/assets/products/b2_back_puf_rust_esp_chev.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-wnd-emerald-chev',
@@ -3142,7 +3226,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Black / Ivory', '#0d7a53', 159, 0.81)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_wnd_emerald_chev.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_wnd_emerald_chev.webp', backSheetUrl: '/assets/products/b2_back_wnd_emerald_chev.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-wnd-orange-anorak',
@@ -3156,7 +3240,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('orange', 'Orange / Charcoal', '#9e4427', 15, 0.6)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_wnd_orange_anorak.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_wnd_orange_anorak.webp', backSheetUrl: '/assets/products/b2_back_wnd_orange_anorak.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-wnd-lav-navy',
@@ -3170,7 +3254,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('lavender', 'Lavender / Navy', '#6f7391', 233, 0.14)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_wnd_lav_navy.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_wnd_lav_navy.webp', backSheetUrl: '/assets/products/b2_back_wnd_lav_navy.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-wnd-sand-waterproof',
@@ -3184,7 +3268,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand Beige', '#cdc3b2', 38, 0.21)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_wnd_sand_waterproof.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_wnd_sand_waterproof.webp', backSheetUrl: '/assets/products/b2_back_wnd_sand_waterproof.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-wnd-burg-cream-black',
@@ -3199,7 +3283,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Cream', '#5d1c2e', 343, 0.54)],
     mainCategoryId: 'jackets',
     subCategoryId: 'windbreaker-jackets',
-    productCrop: { sheetUrl: '/assets/products/b2_wnd_burg_cream_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_wnd_burg_cream_black.webp', backSheetUrl: '/assets/products/b2_back_wnd_burg_cream_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-tee-navy-khaki',
@@ -3213,7 +3297,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Sand Khaki', '#222b44', 224, 0.33)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_navy_khaki.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_navy_khaki.webp', backSheetUrl: '/assets/products/b2_back_tee_navy_khaki.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
   },
   {
     id: 'p2-tee-ivory-rust',
@@ -3227,7 +3311,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Ivory / Rust', '#944834', 13, 0.48)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_ivory_rust.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_ivory_rust.webp', backSheetUrl: '/assets/products/b2_back_tee_ivory_rust.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
   },
   {
     id: 'p2-tee-emerald-black',
@@ -3241,7 +3325,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Black', '#165a3f', 156, 0.61)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_emerald_black.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_emerald_black.webp', backSheetUrl: '/assets/products/b2_back_tee_emerald_black.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
   },
   {
     id: 'p2-tee-mustard-char',
@@ -3256,7 +3340,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mustard', 'Mustard / Charcoal', '#be8c34', 38, 0.57)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_mustard_char.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_mustard_char.webp', backSheetUrl: '/assets/products/b2_back_tee_mustard_char.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.3, width: 0.08 } },
   },
   {
     id: 'p2-tee-slate-set',
@@ -3270,7 +3354,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate Blue', '#62788e', 210, 0.18)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_slate_set.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_slate_set.webp', backSheetUrl: '/assets/products/b2_back_tee_slate_set.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-tee-esp-bone',
@@ -3284,7 +3368,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Espresso / Bone', '#4a3d34', 25, 0.17)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_esp_bone.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_esp_bone.webp', backSheetUrl: '/assets/products/b2_back_tee_esp_bone.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-tee-burg-grey-denim',
@@ -3298,7 +3382,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Grey', '#632833', 349, 0.42)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_burg_grey_denim.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_burg_grey_denim.webp', backSheetUrl: '/assets/products/b2_back_tee_burg_grey_denim.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-tee-petrol-olive-cargo',
@@ -3312,7 +3396,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol / Olive', '#376770', 189, 0.34)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 't-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_tee_petrol_olive_cargo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tee_petrol_olive_cargo.webp', backSheetUrl: '/assets/products/b2_back_tee_petrol_olive_cargo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.35, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-crp-oat-ivory',
@@ -3326,7 +3410,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('oatmeal', 'Oatmeal / Ivory', '#e4dccd', 39, 0.31)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_oat_ivory.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_oat_ivory.webp', backSheetUrl: '/assets/products/b2_back_crp_oat_ivory.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-rose-waffle',
@@ -3340,7 +3424,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rose', 'Dusty Rose', '#c29090', 0, 0.28)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_rose_waffle.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_rose_waffle.webp', backSheetUrl: '/assets/products/b2_back_crp_rose_waffle.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-sage-char',
@@ -3354,7 +3438,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sage', 'Sage / Charcoal', '#94987e', 69, 0.11)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_sage_char.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_sage_char.webp', backSheetUrl: '/assets/products/b2_back_crp_sage_char.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-mocha-sand',
@@ -3369,7 +3453,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mocha', 'Mocha / Sand', '#856552', 22, 0.24)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_mocha_sand.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_mocha_sand.webp', backSheetUrl: '/assets/products/b2_back_crp_mocha_sand.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-navy-white-pleat',
@@ -3383,7 +3467,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Crisp White', '#1e2742', 225, 0.38)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_navy_white_pleat.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_navy_white_pleat.webp', backSheetUrl: '/assets/products/b2_back_crp_navy_white_pleat.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-lav-char',
@@ -3397,7 +3481,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('lavender', 'Lavender / Charcoal', '#7e7d9b', 242, 0.13)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_lav_char.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_lav_char.webp', backSheetUrl: '/assets/products/b2_back_crp_lav_char.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-burg-black',
@@ -3411,7 +3495,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Black', '#4a1b26', 346, 0.47)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_burg_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_burg_black.webp', backSheetUrl: '/assets/products/b2_back_crp_burg_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-crp-sky-stripe-camel',
@@ -3425,7 +3509,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sky', 'Sky Stripe / Camel', '#8fb2d4', 209, 0.44)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'shorts',
-    productCrop: { sheetUrl: '/assets/products/b2_crp_sky_stripe_camel.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_crp_sky_stripe_camel.webp', backSheetUrl: '/assets/products/b2_back_crp_sky_stripe_camel.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.5, y: 0.28, width: 0.08 } },
   },
   {
     id: 'p2-pnt-olive-cargo',
@@ -3439,7 +3523,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('olive', 'Olive Green', '#666b52', 72, 0.13)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_olive_cargo.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_olive_cargo.webp', backSheetUrl: '/assets/products/b2_back_pnt_olive_cargo.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-sand-pleated',
@@ -3453,7 +3537,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand Khaki', '#bea481', 34, 0.32)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_sand_pleated.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_sand_pleated.webp', backSheetUrl: '/assets/products/b2_back_pnt_sand_pleated.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-char-jogger',
@@ -3467,7 +3551,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Washed Charcoal', '#4c4e50', 210, 0.03)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_char_jogger.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_char_jogger.webp', backSheetUrl: '/assets/products/b2_back_pnt_char_jogger.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-navy-tech',
@@ -3481,7 +3565,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Deep Navy', '#252c40', 224, 0.27)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_navy_tech.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_navy_tech.webp', backSheetUrl: '/assets/products/b2_back_pnt_navy_tech.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-esp-corduroy',
@@ -3496,7 +3580,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Espresso Brown', '#3a2b22', 23, 0.26)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_esp_corduroy.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_esp_corduroy.webp', backSheetUrl: '/assets/products/b2_back_pnt_esp_corduroy.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-indigo-carpenter',
@@ -3510,7 +3594,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('indigo', 'Raw Indigo', '#292e3b', 223, 0.18)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_indigo_carpenter.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_indigo_carpenter.webp', backSheetUrl: '/assets/products/b2_back_pnt_indigo_carpenter.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-slate-parachute',
@@ -3524,7 +3608,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Washed Black', '#313337', 220, 0.06)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_slate_parachute.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_slate_parachute.webp', backSheetUrl: '/assets/products/b2_back_pnt_slate_parachute.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pnt-ecru-doubleknee',
@@ -3538,7 +3622,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('ecru', 'Cream Ecru', '#e7decb', 41, 0.37)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'pants-trousers',
-    productCrop: { sheetUrl: '/assets/products/b2_pnt_ecru_doubleknee.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pnt_ecru_doubleknee.webp', backSheetUrl: '/assets/products/b2_back_pnt_ecru_doubleknee.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.42, y: 0.18, width: 0.07 } },
   },
   {
     id: 'p2-pol-emerald-cream',
@@ -3552,7 +3636,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Cream', '#175a45', 161, 0.59)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_emerald_cream.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_emerald_cream.webp', backSheetUrl: '/assets/products/b2_back_pol_emerald_cream.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-burg-johnny',
@@ -3566,7 +3650,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy Wine', '#51232b', 350, 0.4)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_burg_johnny.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_burg_johnny.webp', backSheetUrl: '/assets/products/b2_back_pol_burg_johnny.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-navy-white-block',
@@ -3581,7 +3665,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Crisp White', '#2a3c63', 221, 0.4)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_navy_white_block.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_navy_white_block.webp', backSheetUrl: '/assets/products/b2_back_pol_navy_white_block.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-sand-waffle',
@@ -3595,7 +3679,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand Beige', '#c6b094', 34, 0.3)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_sand_waffle.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_sand_waffle.webp', backSheetUrl: '/assets/products/b2_back_pol_sand_waffle.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-petrol-zip',
@@ -3609,7 +3693,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Teal', '#2d687b', 195, 0.46)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_petrol_zip.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_petrol_zip.webp', backSheetUrl: '/assets/products/b2_back_pol_petrol_zip.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-rust-rugby',
@@ -3623,7 +3707,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Rust Terracotta', '#934836', 12, 0.46)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_rust_rugby.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_rust_rugby.webp', backSheetUrl: '/assets/products/b2_back_pol_rust_rugby.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-char-vstripe',
@@ -3637,7 +3721,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Charcoal / Black', '#3e3f41', 210, 0.03)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_char_vstripe.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_char_vstripe.webp', backSheetUrl: '/assets/products/b2_back_pol_char_vstripe.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-pol-sky-navy-collar',
@@ -3651,7 +3735,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sky', 'Sky / Navy', '#90b6dd', 210, 0.52)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'polo-shirts',
-    productCrop: { sheetUrl: '/assets/products/b2_pol_sky_navy_collar.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_pol_sky_navy_collar.webp', backSheetUrl: '/assets/products/b2_back_pol_sky_navy_collar.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.6, y: 0.34, width: 0.09 } },
   },
   {
     id: 'p2-tnk-navy-rib',
@@ -3665,7 +3749,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Deep Navy', '#253147', 219, 0.31)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_navy_rib.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_navy_rib.webp', backSheetUrl: '/assets/products/b2_back_tnk_navy_rib.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-char-acid',
@@ -3679,7 +3763,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Acid Charcoal', '#464749', 220, 0.02)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_char_acid.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_char_acid.webp', backSheetUrl: '/assets/products/b2_back_tnk_char_acid.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-rust-seamless',
@@ -3693,7 +3777,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Burnt Rust', '#8e4532', 12, 0.48)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_rust_seamless.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_rust_seamless.webp', backSheetUrl: '/assets/products/b2_back_tnk_rust_seamless.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-ivory-waffle',
@@ -3707,7 +3791,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('ivory', 'Warm Ivory', '#e8e0cf', 41, 0.35)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_ivory_waffle.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_ivory_waffle.webp', backSheetUrl: '/assets/products/b2_back_tnk_ivory_waffle.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-emerald-mesh',
@@ -3721,7 +3805,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald Green', '#1a5a42', 158, 0.55)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_emerald_mesh.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_emerald_mesh.webp', backSheetUrl: '/assets/products/b2_back_tnk_emerald_mesh.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-slate-racer',
@@ -3736,7 +3820,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate Blue', '#5a6e82', 210, 0.18)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_slate_racer.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.56, y: 0.46, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_slate_racer.webp', backSheetUrl: '/assets/products/b2_back_tnk_slate_racer.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.56, y: 0.46, width: 0.1 } },
   },
   {
     id: 'p2-tnk-burg-muscle',
@@ -3750,7 +3834,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy Wine', '#632934', 349, 0.41)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_burg_muscle.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_burg_muscle.webp', backSheetUrl: '/assets/products/b2_back_tnk_burg_muscle.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-sand-esp-ringer',
@@ -3764,7 +3848,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand / Espresso', '#cbbda7', 37, 0.26)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_sand_esp_ringer.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_sand_esp_ringer.webp', backSheetUrl: '/assets/products/b2_back_tnk_sand_esp_ringer.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-tnk-petrol-rib',
@@ -3778,7 +3862,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Teal', '#165f70', 191, 0.67)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tank-tops',
-    productCrop: { sheetUrl: '/assets/products/b2_tnk_petrol_rib.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_tnk_petrol_rib.webp', backSheetUrl: '/assets/products/b2_back_tnk_petrol_rib.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.56, y: 0.38, width: 0.1 } },
   },
   {
     id: 'p2-trk-emerald-velour',
@@ -3793,7 +3877,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Cream', '#0e523a', 159, 0.71)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_emerald_velour.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_emerald_velour.webp', backSheetUrl: '/assets/products/b2_back_trk_emerald_velour.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-burg-bone-panel',
@@ -3807,7 +3891,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Bone', '#5b1f2c', 347, 0.49)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_burg_bone_panel.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_burg_bone_panel.webp', backSheetUrl: '/assets/products/b2_back_trk_burg_bone_panel.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-char-orange',
@@ -3821,7 +3905,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('orange', 'Charcoal / Orange', '#b34c28', 15, 0.63)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_char_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_char_orange.webp', backSheetUrl: '/assets/products/b2_back_trk_char_orange.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-cobalt-piped',
@@ -3835,7 +3919,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / White', '#1e3c76', 219, 0.6)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_cobalt_piped.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_cobalt_piped.webp', backSheetUrl: '/assets/products/b2_back_trk_cobalt_piped.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-sand-esp-block',
@@ -3849,7 +3933,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sand', 'Sand / Espresso', '#c3aa88', 35, 0.33)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_sand_esp_block.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_sand_esp_block.webp', backSheetUrl: '/assets/products/b2_back_trk_sand_esp_block.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-black-slate-tech',
@@ -3863,7 +3947,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Black / Slate', '#2c3035', 213, 0.1)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_black_slate_tech.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_black_slate_tech.webp', backSheetUrl: '/assets/products/b2_back_trk_black_slate_tech.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-plum-qzip',
@@ -3877,7 +3961,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Dusty Plum', '#725163', 327, 0.17)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_plum_qzip.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_plum_qzip.webp', backSheetUrl: '/assets/products/b2_back_trk_plum_qzip.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-petrol-white-chev',
@@ -3891,7 +3975,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol / White', '#18535d', 189, 0.59)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_petrol_white_chev.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_petrol_white_chev.webp', backSheetUrl: '/assets/products/b2_back_trk_petrol_white_chev.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-trk-rust-cream-retro',
@@ -3905,7 +3989,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Rust / Cream', '#943c26', 12, 0.59)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'tracksuits',
-    productCrop: { sheetUrl: '/assets/products/b2_trk_rust_cream_retro.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_trk_rust_cream_retro.webp', backSheetUrl: '/assets/products/b2_back_trk_rust_cream_retro.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-swt-emerald-raglan',
@@ -3919,7 +4003,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Forest Emerald', '#1c5340', 159, 0.5)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_emerald_raglan.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_emerald_raglan.webp', backSheetUrl: '/assets/products/b2_back_swt_emerald_raglan.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-terra-pigment',
@@ -3933,7 +4017,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Pigment Terracotta', '#a65d41', 17, 0.44)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_terra_pigment.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_terra_pigment.webp', backSheetUrl: '/assets/products/b2_back_swt_terra_pigment.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-sand-navy-stripe',
@@ -3948,7 +4032,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Sand / Navy Stripe', '#2c3448', 223, 0.24)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_sand_navy_stripe.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_sand_navy_stripe.webp', backSheetUrl: '/assets/products/b2_back_swt_sand_navy_stripe.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-cobalt-terry',
@@ -3962,7 +4046,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt Royal', '#244b96', 219, 0.61)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_cobalt_terry.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_cobalt_terry.webp', backSheetUrl: '/assets/products/b2_back_swt_cobalt_terry.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-petrol-waffle',
@@ -3976,7 +4060,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol Teal', '#2b6170', 193, 0.45)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_petrol_waffle.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_petrol_waffle.webp', backSheetUrl: '/assets/products/b2_back_swt_petrol_waffle.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-esp-halfzip',
@@ -3990,7 +4074,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('espresso', 'Espresso Brown', '#453630', 17, 0.18)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_esp_halfzip.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_esp_halfzip.webp', backSheetUrl: '/assets/products/b2_back_swt_esp_halfzip.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-char-cream-panel',
@@ -4004,7 +4088,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Charcoal / Cream', '#48494b', 220, 0.02)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_char_cream_panel.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_char_cream_panel.webp', backSheetUrl: '/assets/products/b2_back_swt_char_cream_panel.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-swt-mustard-acid',
@@ -4018,7 +4102,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mustard', 'Acid Mustard', '#b38948', 36, 0.43)],
     mainCategoryId: 'casual-wear',
     subCategoryId: 'sweatshirts',
-    productCrop: { sheetUrl: '/assets/products/b2_swt_mustard_acid.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_swt_mustard_acid.webp', backSheetUrl: '/assets/products/b2_back_swt_mustard_acid.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.36, width: 0.1 } },
   },
   {
     id: 'p2-sws-cobalt-white',
@@ -4032,7 +4116,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / White', '#1c4493', 220, 0.68)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_cobalt_white.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_cobalt_white.webp', backSheetUrl: '/assets/products/b2_back_sws_cobalt_white.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-black-lime',
@@ -4047,7 +4131,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Black / Volt Lime', '#232523', 120, 0.03)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_black_lime.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_black_lime.webp', backSheetUrl: '/assets/products/b2_back_sws_black_lime.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-emerald-gold',
@@ -4061,7 +4145,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Gold', '#0d533d', 161, 0.73)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_emerald_gold.webp', backSheetUrl: '/assets/products/b2_back_sws_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-burg-char',
@@ -4075,7 +4159,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Charcoal', '#5e1f2b', 349, 0.51)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_burg_char.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_burg_char.webp', backSheetUrl: '/assets/products/b2_back_sws_burg_char.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-navy-orange-chev',
@@ -4089,7 +4173,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Orange', '#1e2c44', 218, 0.39)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_navy_orange_chev.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_navy_orange_chev.webp', backSheetUrl: '/assets/products/b2_back_sws_navy_orange_chev.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-slate-sky',
@@ -4103,7 +4187,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate / Sky Blue', '#516272', 209, 0.17)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_slate_sky.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_slate_sky.webp', backSheetUrl: '/assets/products/b2_back_sws_slate_sky.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-crimson-black',
@@ -4117,7 +4201,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Crimson / Black', '#9a1f2d', 353, 0.66)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_crimson_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_crimson_black.webp', backSheetUrl: '/assets/products/b2_back_sws_crimson_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-sws-teal-sand',
@@ -4131,7 +4215,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('teal', 'Teal / Sand', '#1c5354', 181, 0.5)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'sports-wear-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_sws_teal_sand.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
+    productCrop: { sheetUrl: '/assets/products/b2_sws_teal_sand.webp', backSheetUrl: '/assets/products/b2_back_sws_teal_sand.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.28, y: 0.32, width: 0.08 } },
   },
   {
     id: 'p2-jud-royal-whitebelt',
@@ -4145,7 +4229,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('blue', 'Royal Blue / White', '#1a4294', 220, 0.7)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_royal_whitebelt.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_royal_whitebelt.webp', backSheetUrl: '/assets/products/b2_back_jud_royal_whitebelt.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-jud-char-black',
@@ -4159,7 +4243,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Matte Charcoal', '#303133', 220, 0.03)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_char_black.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_char_black.webp', backSheetUrl: '/assets/products/b2_back_jud_char_black.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-jud-navy-sashiko',
@@ -4173,7 +4257,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Midnight Navy', '#242b42', 226, 0.3)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_navy_sashiko.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_navy_sashiko.webp', backSheetUrl: '/assets/products/b2_back_jud_navy_sashiko.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-jud-oat-blackbelt',
@@ -4188,7 +4272,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cream', 'Oatmeal / Black', '#e2dac8', 42, 0.31)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_oat_blackbelt.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_oat_blackbelt.webp', backSheetUrl: '/assets/products/b2_back_jud_oat_blackbelt.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-jud-emerald-blackbelt',
@@ -4202,7 +4286,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Deep Emerald', '#10543e', 161, 0.68)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_emerald_blackbelt.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_emerald_blackbelt.webp', backSheetUrl: '/assets/products/b2_back_jud_emerald_blackbelt.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
   },
   {
     id: 'p2-jud-icewhite-navybelt',
@@ -4216,7 +4300,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cream', 'Ice White / Navy', '#e8eaf0', 225, 0.2)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_icewhite_navybelt.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_icewhite_navybelt.webp', backSheetUrl: '/assets/products/b2_back_jud_icewhite_navybelt.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
   },
   {
     id: 'p2-jud-burg-blackstitch',
@@ -4230,7 +4314,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Black', '#5c212c', 349, 0.47)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_burg_blackstitch.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_burg_blackstitch.webp', backSheetUrl: '/assets/products/b2_back_jud_burg_blackstitch.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
   },
   {
     id: 'p2-jud-slate-charbelt',
@@ -4244,7 +4328,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Slate Blue / Charcoal', '#546476', 212, 0.17)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'judo-suits',
-    productCrop: { sheetUrl: '/assets/products/b2_jud_slate_charbelt.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_jud_slate_charbelt.webp', backSheetUrl: '/assets/products/b2_back_jud_slate_charbelt.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.59, y: 0.28, width: 0.09 } },
   },
   {
     id: 'p2-bsb-cream-forest',
@@ -4258,7 +4342,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Cream / Forest / Gold', '#24583c', 148, 0.42)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_cream_forest.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_cream_forest.webp', backSheetUrl: '/assets/products/b2_back_bsb_cream_forest.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-navy-pinstripe',
@@ -4272,7 +4356,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy Pinstripe', '#1f2b45', 221, 0.38)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_navy_pinstripe.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_navy_pinstripe.webp', backSheetUrl: '/assets/products/b2_back_bsb_navy_pinstripe.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-burg-char-mesh',
@@ -4286,7 +4370,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Charcoal', '#59202a', 349, 0.47)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_burg_char_mesh.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_burg_char_mesh.webp', backSheetUrl: '/assets/products/b2_back_bsb_burg_char_mesh.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-sky-vneck',
@@ -4300,7 +4384,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sky', 'Sky Blue / Navy', '#76a4d0', 209, 0.48)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_sky_vneck.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_sky_vneck.webp', backSheetUrl: '/assets/products/b2_back_bsb_sky_vneck.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-sand-rust',
@@ -4314,7 +4398,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('rust', 'Sand / Rust', '#944a2a', 18, 0.56)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_sand_rust.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_sand_rust.webp', backSheetUrl: '/assets/products/b2_back_bsb_sand_rust.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-grey-red-pin',
@@ -4329,7 +4413,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('slate', 'Grey / Scarlet Pin', '#92969c', 216, 0.04)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_grey_red_pin.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_grey_red_pin.webp', backSheetUrl: '/assets/products/b2_back_bsb_grey_red_pin.webp', rect: FULL_RECT, sourceTone: 'slate', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-black-em-gold',
@@ -4343,7 +4427,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('black', 'Black / Emerald / Gold', '#1e201f', 150, 0.03)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_black_em_gold.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_black_em_gold.webp', backSheetUrl: '/assets/products/b2_back_bsb_black_em_gold.webp', rect: FULL_RECT, sourceTone: 'black', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bsb-cobalt-white',
@@ -4357,7 +4441,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / White', '#1e4294', 222, 0.66)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'baseball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bsb_cobalt_white.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bsb_cobalt_white.webp', backSheetUrl: '/assets/products/b2_back_bsb_cobalt_white.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.59, y: 0.34, width: 0.1 } },
   },
   {
     id: 'p2-bbl-emerald-gold',
@@ -4371,7 +4455,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / Gold', '#135a41', 159, 0.65)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bbl_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bbl_emerald_gold.webp', backSheetUrl: '/assets/products/b2_back_bbl_emerald_gold.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-bbl-cobalt-orange',
@@ -4385,7 +4469,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / Orange', '#1e4696', 220, 0.67)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bbl_cobalt_orange.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bbl_cobalt_orange.webp', backSheetUrl: '/assets/products/b2_back_bbl_cobalt_orange.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-bbl-plum-silver',
@@ -4399,7 +4483,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Plum / Silver', '#49214e', 293, 0.4)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bbl_plum_silver.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bbl_plum_silver.webp', backSheetUrl: '/assets/products/b2_back_bbl_plum_silver.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-bbl-char-lime',
@@ -4413,7 +4497,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('charcoal', 'Charcoal / Lime', '#3f4547', 195, 0.06)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bbl_char_lime.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bbl_char_lime.webp', backSheetUrl: '/assets/products/b2_back_bbl_char_lime.webp', rect: FULL_RECT, sourceTone: 'charcoal', logoPlacement: { x: 0.32, y: 0.32, width: 0.09 } },
   },
   {
     id: 'p2-bbl-burg-cream-retro',
@@ -4428,7 +4512,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('burgundy', 'Burgundy / Cream', '#581927', 347, 0.56)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'basketball-uniforms',
-    productCrop: { sheetUrl: '/assets/products/b2_bbl_burg_cream_retro.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.5, y: 0.28, width: 0.1 } },
+    productCrop: { sheetUrl: '/assets/products/b2_bbl_burg_cream_retro.webp', backSheetUrl: '/assets/products/b2_back_bbl_burg_cream_retro.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.5, y: 0.28, width: 0.1 } },
   },
   {
     id: 'p2-soc-emerald-stripe',
@@ -4442,7 +4526,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('emerald', 'Emerald / White', '#0b8559', 158, 0.85)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_emerald_stripe.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_emerald_stripe.webp', backSheetUrl: '/assets/products/b2_back_soc_emerald_stripe.webp', rect: FULL_RECT, sourceTone: 'olive', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-navy-copper-geo',
@@ -4456,7 +4540,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('navy', 'Navy / Copper', '#1f2c4a', 222, 0.41)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_navy_copper_geo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_navy_copper_geo.webp', backSheetUrl: '/assets/products/b2_back_soc_navy_copper_geo.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-crimson-black',
@@ -4470,7 +4554,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('crimson', 'Crimson / Black', '#a61e2b', 354, 0.69)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_crimson_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_crimson_black.webp', backSheetUrl: '/assets/products/b2_back_soc_crimson_black.webp', rect: FULL_RECT, sourceTone: 'crimson', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-white-sky-sash',
@@ -4484,7 +4568,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('sky', 'White / Sky Blue', '#29a1d6', 198, 0.68)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_white_sky_sash.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_white_sky_sash.webp', backSheetUrl: '/assets/products/b2_back_soc_white_sky_sash.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-mustard-char-split',
@@ -4499,7 +4583,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('mustard', 'Mustard / Charcoal', '#c5922c', 40, 0.63)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_mustard_char_split.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_mustard_char_split.webp', backSheetUrl: '/assets/products/b2_back_soc_mustard_char_split.webp', rect: FULL_RECT, sourceTone: 'cream', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-petrol-mint-jacq',
@@ -4513,7 +4597,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('petrol', 'Petrol / Mint', '#125c5d', 181, 0.68)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_petrol_mint_jacq.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_petrol_mint_jacq.webp', backSheetUrl: '/assets/products/b2_back_soc_petrol_mint_jacq.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-plum-cream-collar',
@@ -4527,7 +4611,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('plum', 'Plum / Cream', '#562144', 320, 0.45)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_plum_cream_collar.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_plum_cream_collar.webp', backSheetUrl: '/assets/products/b2_back_soc_plum_cream_collar.webp', rect: FULL_RECT, sourceTone: 'purple', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
   {
     id: 'p2-soc-cobalt-slate-hoop',
@@ -4541,7 +4625,7 @@ export const EXTENDED_PRODUCTS: ApparelProduct[] = [
     colors: [SWATCH_DEFAULT('cobalt', 'Cobalt / Slate', '#1e4ea8', 219, 0.7)],
     mainCategoryId: 'sportswear',
     subCategoryId: 'soccer-sets',
-    productCrop: { sheetUrl: '/assets/products/b2_soc_cobalt_slate_hoop.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
+    productCrop: { sheetUrl: '/assets/products/b2_soc_cobalt_slate_hoop.webp', backSheetUrl: '/assets/products/b2_back_soc_cobalt_slate_hoop.webp', rect: FULL_RECT, sourceTone: 'blue', logoPlacement: { x: 0.38, y: 0.3, width: 0.09 } },
   },
 ];
 
