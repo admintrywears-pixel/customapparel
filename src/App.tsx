@@ -7,6 +7,7 @@ import {
   ProductCustomizerModal,
 } from './components/ProductCustomizerModal';
 import { ExtendedShowcaseSections } from './components/ExtendedShowcaseSections';
+import { HomeMultiPartStudio } from './components/HomeMultiPartStudio';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductGallerySection } from './components/ProductGallerySection';
 import {
@@ -719,6 +720,9 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE MULTI-PART CUSTOMIZER STUDIO (Varsity 8-Part · Oversized Tee · Sweatshirt) */}
+      <HomeMultiPartStudio onAddCustomToBag={addPieceToBag} />
 
       {/* BELOW HERO: 5 SHOP-MENU MATCHED SCROLL CHAPTERS (1 featured product each + Open Full Category) */}
       <ProductGallerySection
