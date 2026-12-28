@@ -2,13 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  Clock,
-  Globe,
   Headphones,
   Layers,
-  Mail,
-  MapPin,
-  Phone,
   ShieldCheck,
   Sparkles,
   Truck,
@@ -49,7 +44,7 @@ const PILLAR_SLIDES: PillarSlide[] = [
       'Caps, varsity sleeves, patches & bags',
     ],
     imageUrl: CA_BRAND_ASSETS.embroideryFloor,
-    imageAlt: 'Custom Apparel multi-head embroidery machine bearing the golden CA logo stitching navy satin fabric',
+    imageAlt: 'Multi-head embroidery machine stitching navy satin fabric',
     objectPos: 'object-center',
   },
   {
@@ -64,7 +59,7 @@ const PILLAR_SLIDES: PillarSlide[] = [
       'Ideal for lightweight tees & bulk runs',
     ],
     imageUrl: CA_BRAND_ASSETS.screenPrinting,
-    imageAlt: 'Automated screen-printing workshop with the golden CA Custom Apparel wall logo',
+    imageAlt: 'Automated screen-printing workshop',
     objectPos: 'object-center',
   },
   {
@@ -79,7 +74,7 @@ const PILLAR_SLIDES: PillarSlide[] = [
       'Immediate replacement quality guarantee',
     ],
     imageUrl: CA_BRAND_ASSETS.designConsultation,
-    imageAlt: 'Custom apparel consultation desk with fabric swatches, Pantone books, and golden CA spec folder',
+    imageAlt: 'Apparel consultation desk with fabric swatches and Pantone books',
     objectPos: 'object-center',
   },
 ];
@@ -109,30 +104,6 @@ const STATS = [
   { value: 50, suffix: 'k+', label: 'Happy Customers' },
 ];
 
-const TEAM_MEMBERS = [
-  {
-    name: 'Jabbar Ahmed',
-    role: 'CEO, Custom Apparel',
-    location: 'Sialkot, Pakistan HQ',
-    imageUrl: '/assets/about/jabbar-pk-custom-apparel-sq.webp',
-    alt: 'Jabbar Ahmed, CEO of Custom Apparel',
-  },
-  {
-    name: 'Shehzad Ahmed',
-    role: 'Marketing Manager, Custom Apparel',
-    location: 'Cepoy, France Office',
-    imageUrl: '/assets/about/shehzad-fr-custom-apparel-sq.webp',
-    alt: 'Shehzad Ahmed, Marketing Manager at Custom Apparel',
-  },
-  {
-    name: 'Kashif Latif',
-    role: 'Sales Director, Custom Apparel',
-    location: 'Herndon, Virginia USA',
-    imageUrl: '/assets/about/kashif-latif-custom-apparel-sq.webp',
-    alt: 'Kashif Latif, Sales Director at Custom Apparel',
-  },
-];
-
 const SERVICE_GUARANTEES = [
   {
     icon: Truck,
@@ -148,36 +119,6 @@ const SERVICE_GUARANTEES = [
     icon: ShieldCheck,
     title: '100% Secure Payment',
     body: 'Verified, protected payment channels for global wholesale orders.',
-  },
-];
-
-const GLOBAL_OFFICES = [
-  {
-    region: 'Headquarters & Factory',
-    country: 'Pakistan',
-    attn: 'Jabbar Ahmed · CEO',
-    address: 'Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan',
-    phone: '+92 300 6237666',
-    email: 'sales@customapparels.biz',
-    hours: 'Mon – Sat · 8:00 AM – 6:00 PM',
-  },
-  {
-    region: 'North America Office',
-    country: 'United States',
-    attn: 'Attn: Kashif Latif · Sales Director',
-    address: '2220 Astoria Circle 106, Herndon, VA 20170 – USA',
-    phone: null,
-    email: 'sales@customapparels.biz',
-    hours: 'Dedicated US brand & bulk support',
-  },
-  {
-    region: 'Europe Office',
-    country: 'France',
-    attn: 'Attn: Shehzad Shafique · Marketing',
-    address: '29 rue saint Antoine, 45120 Cepoy – France',
-    phone: null,
-    email: 'sales@customapparels.biz',
-    hours: 'Dedicated EU distribution support',
   },
 ];
 
@@ -500,8 +441,8 @@ export function AboutUsPage({
             >
               <ResilientPhoto
                 src={CA_BRAND_ASSETS.factoryFacade}
-                alt="Custom Apparel modern factory headquarters displaying the golden CA logo"
-                fallbackTitle="Custom Apparel Factory"
+                alt="Modern garment manufacturing facility"
+                fallbackTitle="Production Facility"
                 className="h-full w-full object-cover object-center"
               />
             </div>
@@ -526,7 +467,7 @@ export function AboutUsPage({
               <span>Back to Home</span>
             </button>
             <p className="text-[10px] sm:text-xs font-medium tracking-[0.08em] sm:tracking-[0.14em] text-zinc-300 truncate">
-              Pakistan · USA · France
+              Worldwide Delivery
             </p>
           </div>
 
@@ -655,8 +596,8 @@ export function AboutUsPage({
                 >
                   <ResilientPhoto
                     src={CA_BRAND_ASSETS.qcShowroom}
-                    alt="Custom Apparel quality control and global showroom with the golden CA logo"
-                    fallbackTitle="Sialkot Production Facility"
+                    alt="Quality control and garment showroom"
+                    fallbackTitle="Production Facility"
                     className="h-full w-full object-cover object-center"
                   />
                 </div>
@@ -664,10 +605,10 @@ export function AboutUsPage({
               <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-4 border-t border-black/10">
                 <div>
                   <p className="font-display text-sm font-bold text-[#0f1012]">
-                    Custom Apparel Factory HQ
+                    In-House Production Facility
                   </p>
                   <p className="text-xs text-zinc-600">
-                    Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan
+                    Direct cut-and-sew, embroidery &amp; printing
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#e11d24]">
@@ -878,63 +819,10 @@ export function AboutUsPage({
       </section>
 
       {/* ===================================================================== */}
-      {/* 5. LEADERSHIP TEAM (Real Portraits from customapparels.biz)        */}
+      {/* 5. SERVICE GUARANTEES (Leadership & Global Offices hidden)            */}
       {/* ===================================================================== */}
       <section
-        aria-label="Custom Apparel leadership team"
-        className="w-full bg-[#f5f3ee] px-5 py-20 sm:px-10 sm:py-28"
-      >
-        <div className="mx-auto max-w-7xl">
-          <RevealOnScroll reducedMotion={reducedMotion} className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-black/12 pb-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
-                04. Our Team
-              </p>
-              <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] text-[#0f1012]">
-                Leadership Across Pakistan, USA &amp; France
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-zinc-600">
-              Dedicated leadership coordinating production, quality control, and international brand partnerships.
-            </p>
-          </RevealOnScroll>
-
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {TEAM_MEMBERS.map((member, idx) => (
-              <RevealOnScroll
-                key={member.name}
-                delay={idx * 90}
-                reducedMotion={reducedMotion}
-                className="group flex flex-col items-center rounded-2xl border border-black/10 bg-white px-6 py-8 text-center transition-transform duration-300 hover:-translate-y-1.5 shadow-[0_14px_38px_rgba(15,16,18,0.06)]"
-              >
-                <div className="h-44 w-44 overflow-hidden rounded-full border border-black/10 bg-[#f5f3ee]">
-                  <ResilientPhoto
-                    src={member.imageUrl}
-                    alt={member.alt}
-                    fallbackTitle={member.name}
-                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <h3 className="mt-6 font-display text-xl font-extrabold text-[#0f1012]">
-                  {member.name}
-                </h3>
-                <p className="mt-1 text-sm font-semibold text-[#e11d24]">
-                  {member.role}
-                </p>
-                <p className="mt-2 text-xs text-zinc-500">
-                  {member.location}
-                </p>
-              </RevealOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 6. SERVICE GUARANTEES + GLOBAL OFFICES & CONTACT                      */}
-      {/* ===================================================================== */}
-      <section
-        aria-label="Shipping guarantees and global offices"
+        aria-label="Shipping guarantees"
         className="w-full bg-white px-5 py-20 sm:px-10 sm:py-24 border-t border-black/10"
       >
         <div className="mx-auto max-w-7xl space-y-16">
@@ -963,71 +851,6 @@ export function AboutUsPage({
                 </RevealOnScroll>
               );
             })}
-          </div>
-
-          {/* Global Offices & Direct Contact */}
-          <div>
-            <RevealOnScroll reducedMotion={reducedMotion} className="mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
-                05. Global Presence
-              </p>
-              <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] text-[#0f1012]">
-                Visit or Contact Our Global Offices
-              </h2>
-            </RevealOnScroll>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {GLOBAL_OFFICES.map((office, idx) => (
-                <RevealOnScroll
-                  key={office.country}
-                  delay={idx * 80}
-                  reducedMotion={reducedMotion}
-                  className="flex flex-col justify-between gap-5 rounded-2xl border border-black/10 bg-[#f5f3ee] p-6"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                      <span className="text-[#e11d24] uppercase tracking-wider">
-                        {office.region}
-                      </span>
-                      <Globe className="h-4 w-4 text-zinc-500" />
-                    </div>
-                    <h3 className="font-display text-xl font-extrabold text-[#0f1012]">
-                      {office.country}
-                    </h3>
-                    <p className="text-xs font-semibold text-zinc-700">
-                      {office.attn}
-                    </p>
-                    <div className="flex items-start gap-2.5 text-sm text-zinc-600">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0f1012]" />
-                      <span>{office.address}</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 border-t border-black/10 pt-4 text-xs text-zinc-700">
-                    {office.phone && (
-                      <a
-                        href={`tel:${office.phone.replace(/\s+/g, '')}`}
-                        className="flex items-center gap-2 font-semibold hover:text-[#e11d24] transition-colors"
-                      >
-                        <Phone className="h-3.5 w-3.5 text-[#e11d24]" />
-                        <span className="tabular-nums">{office.phone}</span>
-                      </a>
-                    )}
-                    <a
-                      href={`mailto:${office.email}`}
-                      className="flex items-center gap-2 font-semibold hover:text-[#e11d24] transition-colors"
-                    >
-                      <Mail className="h-3.5 w-3.5 text-[#e11d24]" />
-                      <span>{office.email}</span>
-                    </a>
-                    <div className="flex items-center gap-2 text-zinc-500">
-                      <Clock className="h-3.5 w-3.5" />
-                      <span>{office.hours}</span>
-                    </div>
-                  </div>
-                </RevealOnScroll>
-              ))}
-            </div>
           </div>
 
           {/* Closing CTA Banner */}

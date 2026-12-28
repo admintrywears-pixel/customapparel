@@ -22,7 +22,6 @@ import {
 import {
   ApparelProduct,
   BRANDING_METHODS,
-  BRAND_INFO,
   SIZES,
   SwatchColor,
   getColorForItem,
@@ -395,13 +394,7 @@ export function ProductDetailModal({
 
         {/* Left: Branded Studio Garment Cutout Stage */}
         <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-4 sm:p-8 md:col-span-5">
-          <div className="flex w-full items-center justify-between pr-9 sm:pr-0">
-            <img
-              src={BRAND_INFO.logoUrl}
-              alt={BRAND_INFO.name}
-              referrerPolicy="no-referrer"
-              className="h-6 w-auto object-contain"
-            />
+          <div className="flex w-full items-center justify-end pr-9 sm:pr-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               {product.fit}
             </span>
@@ -576,7 +569,7 @@ export function ProductDetailModal({
         <div className="flex flex-col justify-between p-4 sm:p-7 md:col-span-7 space-y-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
-              {BRAND_INFO.name} Manufacturing
+              Direct Manufacturing
             </p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#0f1012]">
               {product.name}

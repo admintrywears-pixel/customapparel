@@ -3,18 +3,12 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CheckCircle2,
-  Clock,
-  Globe,
   Layers,
-  Mail,
-  MapPin,
   PackageSearch,
-  Phone,
   Send,
 } from 'lucide-react';
 import {
   CA_BRAND_ASSETS,
-  GLOBAL_OFFICES,
   POLICY_PAGES,
   PolicyPageContent,
   SitePageId,
@@ -122,7 +116,7 @@ function ResilientImage({
 }
 
 // ============================================================================
-// WHY US PAGE (Pinned 6-Chapter Scroll Runway matching customapparels.biz/why-us/)
+// WHY US PAGE (Pinned 6-Chapter Scroll Runway)
 // ============================================================================
 function WhyUsView({
   reducedMotion,
@@ -198,8 +192,8 @@ function WhyUsView({
         <div className="pointer-events-none absolute inset-0">
           <ResilientImage
             src={CA_BRAND_ASSETS.qcShowroom}
-            alt="Custom Apparel quality control showroom bearing the golden CA logo"
-            fallbackTitle="Why Choose Custom Apparel"
+            alt="Quality control garment showroom"
+            fallbackTitle="Why Choose Us"
             className="h-full w-full object-cover object-center"
           />
           <div
@@ -417,8 +411,8 @@ function ContactUsView({
         <div className="pointer-events-none absolute inset-0">
           <ResilientImage
             src={CA_BRAND_ASSETS.factoryFacade}
-            alt="Custom Apparel headquarters exterior with golden CA logo"
-            fallbackTitle="Contact Custom Apparel"
+            alt="Modern garment manufacturing facility exterior"
+            fallbackTitle="Contact Us"
             className="h-full w-full object-cover object-center"
           />
           <div
@@ -456,9 +450,9 @@ function ContactUsView({
       </section>
 
       <section className="w-full bg-[#f5f3ee] px-5 py-16 sm:px-10 sm:py-24">
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Form */}
-          <RevealBlock reducedMotion={reducedMotion} className="lg:col-span-7 rounded-2xl border border-black/10 bg-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(15,16,18,0.06)]">
+        <div className="mx-auto w-full max-w-3xl">
+          {/* Form (office addresses, phones, and emails hidden) */}
+          <RevealBlock reducedMotion={reducedMotion} className="rounded-2xl border border-black/10 bg-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(15,16,18,0.06)]">
             <h2 className="font-display text-2xl font-extrabold text-[#0f1012]">
               Send a message
             </h2>
@@ -473,11 +467,7 @@ function ContactUsView({
                   Message ready to send
                 </h3>
                 <p className="text-sm text-zinc-700 leading-relaxed">
-                  Thank you, <span className="font-semibold">{name}</span>. Your inquiry has been logged for our team. For immediate assistance you can also email{' '}
-                  <a href="mailto:sales@customapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
-                    sales@customapparels.biz
-                  </a>{' '}
-                  or call <span className="font-semibold tabular-nums">+92 300 6237666</span>.
+                  Thank you, <span className="font-semibold">{name}</span>. Your inquiry has been logged for our team.
                 </p>
                 <button
                   type="button"
@@ -532,7 +522,7 @@ function ContactUsView({
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+1 / +44 / +92..."
+                      placeholder="Your phone number"
                       className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none"
                     />
                   </div>
@@ -577,54 +567,6 @@ function ContactUsView({
               </form>
             )}
           </RevealBlock>
-
-          {/* Direct Contact & Offices */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
-            {GLOBAL_OFFICES.map((office, idx) => (
-              <RevealBlock
-                key={office.country}
-                delay={idx * 80}
-                reducedMotion={reducedMotion}
-                className="rounded-2xl border border-black/10 bg-white p-6 space-y-3"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="uppercase tracking-wider text-[#e11d24]">
-                    {office.region}
-                  </span>
-                  <Globe className="h-4 w-4 text-zinc-400" />
-                </div>
-                <h3 className="font-display text-lg font-extrabold text-[#0f1012]">
-                  {office.country} · <span className="font-semibold text-zinc-600 text-sm">{office.attn}</span>
-                </h3>
-                <div className="flex items-start gap-2.5 text-sm text-zinc-600">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0f1012]" />
-                  <span>{office.address}</span>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-black/10 pt-3 text-xs font-semibold">
-                  {office.phone && (
-                    <a
-                      href={`tel:${office.phone.replace(/\s+/g, '')}`}
-                      className="inline-flex items-center gap-1.5 text-[#0f1012] hover:text-[#e11d24]"
-                    >
-                      <Phone className="h-3.5 w-3.5 text-[#e11d24]" />
-                      <span className="tabular-nums">{office.phone}</span>
-                    </a>
-                  )}
-                  <a
-                    href={`mailto:${office.email}`}
-                    className="inline-flex items-center gap-1.5 text-[#0f1012] hover:text-[#e11d24]"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-[#e11d24]" />
-                    <span>{office.email}</span>
-                  </a>
-                </div>
-                <p className="flex items-center gap-1.5 text-xs text-zinc-500">
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>{office.hours}</span>
-                </p>
-              </RevealBlock>
-            ))}
-          </div>
         </div>
       </section>
     </>
@@ -632,7 +574,7 @@ function ContactUsView({
 }
 
 // ============================================================================
-// TRACK ORDER PAGE (matching customapparels.biz/track-order/)
+// TRACK ORDER PAGE
 // ============================================================================
 function TrackOrderView({
   reducedMotion,
@@ -750,11 +692,7 @@ function TrackOrderView({
                 Live carrier tracking lookup for Order <span className="tabular-nums text-[#e11d24]">{orderId}</span>
               </p>
               <p className="leading-relaxed">
-                For real-time production photos or courier airway bill status on active orders, contact our dispatch desk directly at{' '}
-                <a href="mailto:sales@customapparels.biz" className="font-semibold text-[#e11d24] hover:underline">
-                  sales@customapparels.biz
-                </a>{' '}
-                or WhatsApp/call <span className="font-semibold tabular-nums">+92 300 6237666</span> with your Order ID.
+                Real-time production updates and courier airway bill tracking are provided once your order ships.
               </p>
             </div>
           )}
@@ -877,16 +815,6 @@ function PolicyView({
                   );
                 })}
               </nav>
-              <div className="border-t border-black/10 pt-4 text-xs text-zinc-600 space-y-1.5">
-                <p className="font-semibold text-[#0f1012]">Need clarification?</p>
-                <a
-                  href="mailto:sales@customapparels.biz"
-                  className="block font-semibold text-[#e11d24] hover:underline"
-                >
-                  sales@customapparels.biz
-                </a>
-                <p className="tabular-nums">+92 300 6237666</p>
-              </div>
             </div>
           </aside>
 

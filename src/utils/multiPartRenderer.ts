@@ -294,13 +294,14 @@ export async function renderStudioView(
   const garmCtx = garmC.getContext('2d')!;
   const shdCtx = shdC.getContext('2d')!;
 
-  // Preload all masks & shading in parallel
-  const [shadeImg, ...partImgs] = await Promise.all([
+  // Preload all masks, shading & optional master silhouette in parallel
+  const [shadeImg, silImg, ...partImgs] = await Promise.all([
     loadStudioImage(view.shadeUrl),
+    view.silhouetteUrl ? loadStudioImage(view.silhouetteUrl) : Promise.resolve(null),
     ...view.parts.map((pid) => loadStudioImage(view.partUrls[pid])),
   ]);
 
-  // 1) Composite flat colored parts onto garmC
+  // 1) Composite flat colored parts onto garmC (underlap-bleed masks guarantee zero seam gaps!)
   garmCtx.globalCompositeOperation = 'source-over';
   garmCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
 
@@ -325,15 +326,22 @@ export async function renderStudioView(
     garmCtx.drawImage(tintC, 0, 0);
   }
 
-  // 2) Multiply photorealistic shading strictly inside garment silhouette!
+  // Clamp cleanly to exact master silhouette when provided (razor-sharp outer edge, zero bleed)
+  if (silImg) {
+    garmCtx.globalCompositeOperation = 'destination-in';
+    garmCtx.drawImage(silImg, 0, 0, STAGE_PX, STAGE_PX);
+    garmCtx.globalCompositeOperation = 'source-over';
+  }
+
+  // 2) Multiply photorealistic per-part shading strictly inside garment silhouette!
   shdCtx.globalCompositeOperation = 'source-over';
   shdCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
   shdCtx.drawImage(garmC, 0, 0);
   shdCtx.globalCompositeOperation = 'multiply';
   shdCtx.drawImage(shadeImg, 0, 0, STAGE_PX, STAGE_PX);
-  // Restore exact crisp alpha from garmC so outside stays 100% transparent
+  // Restore exact crisp alpha so outside stays 100% transparent
   shdCtx.globalCompositeOperation = 'destination-in';
-  shdCtx.drawImage(garmC, 0, 0);
+  shdCtx.drawImage(silImg ?? garmC, 0, 0, STAGE_PX, STAGE_PX);
 
   // 3) Paint final canvas
   ctx.save();

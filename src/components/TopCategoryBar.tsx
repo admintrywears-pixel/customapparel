@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
-  BRAND_INFO,
   MAIN_CATEGORIES,
   getSubCategoriesForMain,
 } from '../data/catalog';
@@ -211,23 +210,16 @@ export function TopCategoryBar({
             </button>
           </nav>
 
-          {/* CENTER BRAND CREST LOGO */}
+          {/* CENTER SPACER (Company logo hidden) */}
           <button
             type="button"
             onClick={() => {
               setShopMenuOpen(false);
               onSelectHome();
             }}
-            aria-label="Custom Apparel Home"
-            className="flex shrink-0 items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] rounded-md px-1"
-          >
-            <img
-              src={BRAND_INFO.logoUrl}
-              alt={BRAND_INFO.name}
-              referrerPolicy="no-referrer"
-              className="h-8 sm:h-10 w-auto object-contain"
-            />
-          </button>
+            aria-label="Home"
+            className="hidden sm:flex shrink-0 items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] rounded-md px-1"
+          />
 
           {/* RIGHT NAVIGATION + UTILITY ICONS */}
           <div className="flex flex-1 items-center justify-end gap-0.5 sm:gap-3 lg:gap-5">

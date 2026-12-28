@@ -20,35 +20,15 @@ export const CA_BRAND_ASSETS = {
   qcShowroom: '/assets/about/ca-new-qc-showroom.webp',
 } as const;
 
-export const GLOBAL_OFFICES = [
-  {
-    region: 'Headquarters & Factory',
-    country: 'Pakistan',
-    attn: 'Jabbar Ahmed · CEO',
-    address: 'Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan',
-    phone: '+92 300 6237666',
-    email: 'sales@customapparels.biz',
-    hours: 'Mon – Sat · 8:00 AM – 6:00 PM',
-  },
-  {
-    region: 'North America Office',
-    country: 'United States',
-    attn: 'Attn: Kashif Latif · Sales Director',
-    address: '2220 Astoria Circle 106, Herndon, VA 20170 – USA',
-    phone: null,
-    email: 'sales@customapparels.biz',
-    hours: 'Dedicated US brand & bulk support',
-  },
-  {
-    region: 'Europe Office',
-    country: 'France',
-    attn: 'Attn: Shehzad Shafique · Marketing',
-    address: '29 rue saint Antoine, 45120 Cepoy – France',
-    phone: null,
-    email: 'sales@customapparels.biz',
-    hours: 'Dedicated EU distribution support',
-  },
-] as const;
+export const GLOBAL_OFFICES: readonly {
+  region: string;
+  country: string;
+  attn: string;
+  address: string;
+  phone: string | null;
+  email: string;
+  hours: string;
+}[] = [];
 
 export interface WhyUsChapter {
   id: string;
@@ -68,7 +48,7 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
     index: '01',
     label: 'Factory View',
     title: 'Direct-From-Factory Production Headquarters',
-    subtitle: 'Full vertical control inside our Sialkot manufacturing campus.',
+    subtitle: 'Full vertical control inside our in-house manufacturing campus.',
     body: 'We operate our own in-house production facility—eliminating third-party bottlenecks so every custom run keeps consistent fabric quality, competitive factory pricing, and predictable turnaround timelines.',
     bullets: [
       'Complete cut-and-sew production under one roof',
@@ -76,7 +56,7 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
       'Low MOQ runs for startups and scalable bulk capacity',
     ],
     imageUrl: CA_BRAND_ASSETS.factoryFacade,
-    imageAlt: 'Custom Apparel modern manufacturing headquarters bearing the golden CA crest logo',
+    imageAlt: 'Modern garment manufacturing facility',
   },
   {
     id: 'embroidery',
@@ -91,7 +71,7 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
       'Exact thread color calibration across repeat orders',
     ],
     imageUrl: CA_BRAND_ASSETS.embroideryFloor,
-    imageAlt: 'Multi-head embroidery machine stitching golden CA logo onto dark navy satin jacket',
+    imageAlt: 'Multi-head embroidery machine stitching dark navy satin jacket',
   },
   {
     id: 'printing',
@@ -106,14 +86,14 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
       'Bulk screen-printing paired with fast DTF customization',
     ],
     imageUrl: CA_BRAND_ASSETS.screenPrinting,
-    imageAlt: 'Custom Apparel screen-printing press workshop with golden CA emblem on wall',
+    imageAlt: 'Screen-printing press workshop',
   },
   {
     id: 'packing',
     index: '04',
     label: 'Packing & Accessories',
     title: 'Export Packing & Private-Label Accessories',
-    subtitle: 'Custom tissue, woven neck labels, hang tags & branded export cartons.',
+    subtitle: 'Custom tissue, woven neck labels, hang tags & export cartons.',
     body: 'Every finished batch passes through careful trimming, pressing, woven labeling, and protective tissue folding inside rigid matte export cartons engineered for safe global transit.',
     bullets: [
       'Custom hang tags, woven labels & polybag presentation',
@@ -121,7 +101,7 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
       'Pre-dispatch quality check with immediate replacement policy',
     ],
     imageUrl: CA_BRAND_ASSETS.packingShipping,
-    imageAlt: 'Stacked matte black export boxes and folded garments stamped with the golden CA logo',
+    imageAlt: 'Stacked matte black export boxes and folded garments',
   },
   {
     id: 'shipping',
@@ -131,27 +111,27 @@ export const WHY_US_CHAPTERS: WhyUsChapter[] = [
     subtitle: 'Door-to-door international delivery with full shipment tracking.',
     body: 'We ship worldwide to brands, clubs, and retailers across North America, Europe, UK, Middle East, and Australia. Choose DHL Express for rapid 3–5 day delivery or economical air freight in 7–10 business days.',
     bullets: [
-      'Domestic (Pakistan): 3–7 business days',
+      'Domestic express: 3–7 business days',
       'International DHL Express: 3–5 business days',
       'Standard International Via: 7–10 business days',
     ],
     imageUrl: CA_BRAND_ASSETS.qcShowroom,
-    imageAlt: 'Custom Apparel quality control and global showroom with blank jackets and golden CA emblem',
+    imageAlt: 'Quality control and showroom with blank jackets',
   },
   {
     id: 'location',
     index: '06',
-    label: 'Location',
-    title: 'Global Reach Across Pakistan, USA & France',
-    subtitle: 'Local sales representatives connected directly to our factory floor.',
-    body: 'From fabric swatches and Pantone consultation to final shipment delivery, our headquarters in Sialkot works hand-in-hand with offices in Herndon, Virginia (USA) and Cepoy (France).',
+    label: 'Worldwide Support',
+    title: 'International Fulfillment & Brand Support',
+    subtitle: 'Dedicated production coordinators connected directly to our factory floor.',
+    body: 'From fabric swatches and Pantone consultation to final shipment delivery, our team coordinates orders smoothly for brands, clubs, and distributors worldwide.',
     bullets: [
-      'HQ: Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan',
-      'USA Office: 2220 Astoria Circle 106, Herndon, VA 20170',
-      'France Office: 29 rue saint Antoine, 45120 Cepoy',
+      'Direct factory production & quality control',
+      'North America & Europe shipping support',
+      'End-to-end sample and bulk order coordination',
     ],
     imageUrl: CA_BRAND_ASSETS.designConsultation,
-    imageAlt: 'Fabric swatch consultation worktable with golden CA Custom Apparel spec folder',
+    imageAlt: 'Fabric swatch consultation worktable',
   },
 ];
 
@@ -190,7 +170,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '01',
         title: 'Shipping Policy Overview',
         paragraphs: [
-          'Our shipping policy outlines our procedures and guidelines for dispatching both domestic and international custom apparel orders safely from our Sialkot headquarters.',
+          'Our shipping policy outlines our procedures and guidelines for dispatching both domestic and international custom apparel orders safely from our production facility.',
         ],
       },
       {
@@ -224,7 +204,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
           'Once quality control and export packing are complete, estimated transit times are as follows:',
         ],
         list: [
-          'Domestic (within Pakistan): 3–7 business days',
+          'Domestic express: 3–7 business days',
           'International via DHL Express: 3–5 business days',
           'International standard via carrier: 7–10 business days',
         ],
@@ -266,7 +246,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Late or Missing Refunds',
         paragraphs: [
           'If you have not received a refund yet, first check your bank account again, then contact your credit card company—it may take extra time before a refund officially posts.',
-          'Next, contact your bank, as processing delays often occur. If you have completed these steps and still have not received your refund, email us at sales@customapparels.biz.',
+          'Next, contact your bank, as processing delays often occur. If you have completed these steps and still have not received your refund, please reach out through our contact form.',
         ],
       },
       {
@@ -275,7 +255,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Sale Items, Exchanges & Gifts',
         paragraphs: [
           'Only regular-priced items may be refunded; sale items cannot be refunded.',
-          'We only replace items if they are defective or damaged. To request an exchange for the same item, contact sales@customapparels.biz before dispatching your return.',
+          'We only replace items if they are defective or damaged. To request an exchange for the same item, contact our support team before dispatching your return.',
           'If an item was marked as a gift and shipped directly to you, you will receive a gift credit for the value of your return. Otherwise, the refund is issued to the original gift giver.',
         ],
       },
@@ -297,7 +277,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
     subtitle:
       'At Custom Apparel, we strive to provide high-quality products and responsive service from initial order confirmation through final delivery.',
     heroImage: CA_BRAND_ASSETS.designConsultation,
-    heroAlt: 'Custom Apparel consultation desk with swatches and golden CA folder',
+    heroAlt: 'Apparel consultation desk with swatches',
     metaNote: '24-Hour Inquiry Response · 5–7 Day Production',
     sections: [
       {
@@ -339,7 +319,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '04',
         title: 'Customer Support',
         paragraphs: [
-          'Reach our support specialists via email (sales@customapparels.biz), phone (+92 300 6237666), or our regional offices.',
+          'Reach our support specialists through our online contact form.',
         ],
         list: [
           'Response Time: We respond to inquiries within 24 hours.',
@@ -364,7 +344,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
     subtitle:
       'At Custom Apparel, we value your trust and are committed to safeguarding your personal information across every order and inquiry.',
     heroImage: CA_BRAND_ASSETS.factoryFacade,
-    heroAlt: 'Custom Apparel headquarters exterior with golden CA crest logo',
+    heroAlt: 'Modern garment manufacturing facility exterior',
     metaNote: 'SSL Encrypted · Zero Data Selling',
     sections: [
       {
@@ -421,7 +401,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         title: 'Your Rights & Contact',
         paragraphs: [
           'You have the right to access, correct, or request deletion of your personal data, object to processing, or lodge a complaint with an applicable supervisory authority.',
-          'We may update this Privacy Policy from time to time; updates take effect immediately upon posting. For questions, contact sales@customapparels.biz or +92 300 6237666.',
+          'We may update this Privacy Policy from time to time; updates take effect immediately upon posting. For questions, please reach out through our contact form.',
         ],
       },
     ],
@@ -434,7 +414,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
       'These Terms govern the use of Custom Apparel’s website, custom manufacturing services, and products worldwide.',
     heroImage: CA_BRAND_ASSETS.screenPrinting,
     heroAlt: 'Custom Apparel screen-printing production facility',
-    metaNote: 'Governed by the Laws of Pakistan · Updated 2026',
+    metaNote: 'Updated 2026',
     sections: [
       {
         id: 'intro',
@@ -459,7 +439,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '03',
         title: 'Intellectual Property',
         paragraphs: [
-          'All content on our website—including designs, product photography, the golden CA emblem, logos, and editorial copy—is owned by Custom Apparel or licensed to us.',
+          'All content on our website—including designs, product photography, graphics, and editorial copy—is owned by us or licensed to us.',
           'You agree not to reproduce, distribute, or commercially display any content from this website without our prior written consent.',
         ],
       },
@@ -486,8 +466,8 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '06',
         title: 'Governing Law, Updates & Contact',
         paragraphs: [
-          'These Terms shall be governed by and construed in accordance with the laws of Pakistan. Any disputes arising from these Terms shall be resolved through arbitration in accordance with the rules of the Pakistan Arbitration Council.',
-          'We reserve the right to update these Terms at any time; changes take effect immediately upon posting. Questions may be directed to sales@customapparels.biz, +92 300 6237666, or Akbra Bad Road, Opp Masjid, Noor Ullah, Sialkot, 51310 – Pakistan.',
+          'These Terms shall be governed by applicable commercial law. Any disputes arising from these Terms shall be resolved through mutually agreed arbitration.',
+          'We reserve the right to update these Terms at any time; changes take effect immediately upon posting. Questions may be submitted through our contact form.',
         ],
       },
     ],
@@ -499,7 +479,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
     subtitle:
       'Direct escalation pathway for defective, incorrect, or delayed shipments—plus our clear 24-hour cancellation window.',
     heroImage: CA_BRAND_ASSETS.embroideryFloor,
-    heroAlt: 'Custom Apparel embroidery machine head with golden CA logo',
+    heroAlt: 'Embroidery machine head stitching apparel fabric',
     metaNote: '7-Day Response SLA · Evidence Required for Defects',
     sections: [
       {
@@ -507,7 +487,7 @@ export const POLICY_PAGES: Record<PolicyPageContent['id'], PolicyPageContent> = 
         number: '01',
         title: 'How to File a Complaint or Query',
         paragraphs: [
-          'For any complaints or queries regarding this website, our products, or our service, reach us directly by phone at +92 300 6237666 or by email at sales@customapparels.biz.',
+          'For any complaints or queries regarding this website, our products, or our service, please submit a request through our contact form.',
           'We use our best endeavors to respond to every complaint or query within 7 days of receipt.',
         ],
       },

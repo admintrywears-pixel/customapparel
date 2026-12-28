@@ -29,7 +29,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApparelProduct,
   BRANDING_METHODS,
-  BRAND_INFO,
   SIZES,
   SwatchColor,
   getColorForItem,
@@ -1259,23 +1258,6 @@ export function ProductCustomizerModal({
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleAddGraphic('Custom Apparel Crest', BRAND_INFO.logoUrl)
-                        }
-                        className="flex flex-col items-center gap-1.5 rounded-xl border border-zinc-200 bg-white p-3 hover:border-[#e11d24] cursor-pointer"
-                      >
-                        <img
-                          src={BRAND_INFO.logoUrl}
-                          alt="Custom Apparel Crest"
-                          referrerPolicy="no-referrer"
-                          className="h-12 w-12 object-contain"
-                        />
-                        <span className="text-[11px] font-semibold text-[#0f1012] leading-tight text-center">
-                          Custom Apparel Crest
-                        </span>
-                      </button>
                       {[DESIGN_ASSETS[0], DESIGN_ASSETS[10], DESIGN_ASSETS[20]].map((dsn) => {
                         const previewSrc = svgToDataUrl(
                           dsn.renderSvg(dsn.defaultPrimary, dsn.defaultAccent)

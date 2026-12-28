@@ -1,6 +1,6 @@
 import { CheckCircle2, Lock, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { ApparelProduct, BRAND_INFO, SwatchColor } from '../data/catalog';
+import { ApparelProduct, SwatchColor } from '../data/catalog';
 import {
   calculateBulkQuote,
   formatCurrency,
@@ -79,18 +79,12 @@ export function OutfitBagDrawer({
         {/* Header */}
         <div className="flex items-center justify-between bg-[#0f1012] px-4 sm:px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <img
-              src={BRAND_INFO.logoDarkBgUrl}
-              alt={BRAND_INFO.name}
-              referrerPolicy="no-referrer"
-              className="h-7 w-auto object-contain"
-            />
             <div>
               <h2 className="font-display text-base font-extrabold tracking-tight">
-                CUSTOM <span className="text-[#e11d24]">APPAREL</span> BAG
+                ORDER <span className="text-[#e11d24]">BAG</span>
               </h2>
               <p className="text-[11px] text-zinc-400">
-                {BRAND_INFO.domain} · Branded Studio Order
+                Custom Studio Order
               </p>
             </div>
           </div>

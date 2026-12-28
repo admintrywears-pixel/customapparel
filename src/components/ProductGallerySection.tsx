@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApparelProduct,
-  BRAND_INFO,
   ALL_PRODUCTS,
   FITNESS_TRYON_SETS,
   MAIN_CATEGORIES,
@@ -167,11 +166,8 @@ export function ProductGallerySection({
       <div className="bg-[#0f1012] text-white border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24]">
-              <span className="lowercase">{BRAND_INFO.domain}</span>{' '}
-              <span className="uppercase">
-                · {MAIN_CATEGORIES.length} Categories · {SUB_CATEGORIES.length} Sub-Categories
-              </span>
+            <p className="text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] text-[#e11d24] uppercase">
+              {MAIN_CATEGORIES.length} Categories · {SUB_CATEGORIES.length} Sub-Categories
             </p>
             <h2 className="mt-1.5 font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
               EVERY SUB-CATEGORY{' '}

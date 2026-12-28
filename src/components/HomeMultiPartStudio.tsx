@@ -162,7 +162,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
   const [clipCategory, setClipCategory] = useState<'all' | ClipArtCategory>('all');
   const [clipFillColor, setClipFillColor] = useState<string>('#d8a93c');
   const [clipStrokeColor, setClipStrokeColor] = useState<string>('#0f1012');
-  const [textDraft, setTextDraft] = useState<string>('TRYWEARS');
+  const [textDraft, setTextDraft] = useState<string>('TEAM');
   const [textDraftColor, setTextDraftColor] = useState<string>('#ffffff');
   const [textDraftStroke, setTextDraftStroke] = useState<string>('#0f1012');
   const [textDraftFont, setTextDraftFont] = useState<'Outfit' | 'Plus Jakarta Sans' | 'Impact'>('Outfit');
