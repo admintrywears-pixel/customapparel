@@ -10,7 +10,9 @@ import {
   FileImage,
   FlipHorizontal,
   ImagePlus,
+  Minus,
   Palette,
+  Plus,
   Redo2,
   RotateCcw,
   Shapes,
@@ -44,6 +46,81 @@ import {
   hitTestGarmentPart,
   renderStudioView,
 } from '../utils/multiPartRenderer';
+import { MIN_PRINT_INCHES } from '../utils/garmentScale';
+import {
+  calculateBulkQuote,
+  formatCurrency,
+  formatUnitPrice,
+  parseMoqNumber,
+} from '../utils/pricingEngine';
+
+const DTF_RATE_PER_INCH = 3; // Exact same rate as ProductCustomizerModal ($3/inch DTF)
+const DEFAULT_PRINT_INCHES = 4;
+
+interface StudioScaleSpec {
+  garmentLabel: string;
+  sizeNote: string;
+  stageWidthInches: number;
+  maxPrintInches: number;
+  quickPresets: number[];
+}
+
+function getStudioScaleSpec(productId: StudioProductId, viewId: StudioViewId): StudioScaleSpec {
+  if (productId === 'varsity') {
+    if (viewId === 'left' || viewId === 'right') {
+      return {
+        garmentLabel: 'Varsity Jacket · Sleeve',
+        sizeNote: '~27" tall flat-lay',
+        stageWidthInches: 26,
+        maxPrintInches: 8,
+        quickPresets: [1, 2, 3, 4, 6, 8],
+      };
+    }
+    return {
+      garmentLabel: 'Varsity Jacket',
+      sizeNote: '~27" tall flat-lay',
+      stageWidthInches: 31.6,
+      maxPrintInches: 12,
+      quickPresets: [1, 2, 4, 6, 8, 12],
+    };
+  }
+  if (productId === 'oversized-tee') {
+    return {
+      garmentLabel: 'Oversized Tee',
+      sizeNote: '~29" tall flat-lay',
+      stageWidthInches: 28,
+      maxPrintInches: 14,
+      quickPresets: [1, 2, 4, 6, 10, 14],
+    };
+  }
+  return {
+    garmentLabel: 'Crewneck Sweatshirt',
+    sizeNote: '~27" tall flat-lay',
+    stageWidthInches: 31.8,
+    maxPrintInches: 14,
+    quickPresets: [1, 2, 4, 6, 10, 14],
+  };
+}
+
+function scaleToPrintInches(
+  scale: number,
+  productId: StudioProductId,
+  viewId: StudioViewId
+): number {
+  const spec = getStudioScaleSpec(productId, viewId);
+  const raw = Math.round(scale * spec.stageWidthInches * 2) / 2;
+  return Math.max(MIN_PRINT_INCHES, Math.min(spec.maxPrintInches, raw));
+}
+
+function printInchesToScale(
+  inches: number,
+  productId: StudioProductId,
+  viewId: StudioViewId
+): number {
+  const spec = getStudioScaleSpec(productId, viewId);
+  const clamped = Math.max(MIN_PRINT_INCHES, Math.min(spec.maxPrintInches, inches));
+  return Math.max(0.04, Math.min(0.75, clamped / spec.stageWidthInches));
+}
 
 type StudioTab = 'colors' | 'logo' | 'clipart' | 'text';
 
@@ -63,6 +140,8 @@ interface HomeMultiPartStudioProps {
     customPreviewUrl: string;
     customSummary: string;
   }) => void;
+  isUnlocked?: boolean;
+  onRequestSignup?: () => void;
 }
 
 const FONT_OPTIONS: Array<{ id: 'Outfit' | 'Plus Jakarta Sans' | 'Impact'; label: string }> = [
@@ -106,7 +185,11 @@ function pointOnResizeHandle(px: number, py: number, box: OverlayBoundingBox): b
   return Math.hypot(px - hx, py - hy) <= 18;
 }
 
-export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioProps) {
+export function HomeMultiPartStudio({
+  onAddCustomToBag,
+  isUnlocked = false,
+  onRequestSignup,
+}: HomeMultiPartStudioProps) {
   const [productId, setProductId] = useState<StudioProductId>('varsity');
   const product = useMemo(() => getStudioProduct(productId), [productId]);
 
@@ -172,6 +255,8 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
   const [selectedSize, setSelectedSize] = useState<string>('L');
+  const [quantity, setQuantity] = useState<number>(() => parseMoqNumber(getStudioProduct('varsity').moq));
+  const [draftInches, setDraftInches] = useState<number>(DEFAULT_PRINT_INCHES);
   const [hexInput, setHexInput] = useState<string>('#182644');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -215,6 +300,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
     setProductId(nextId);
     setViewId((prev) => (nextProd.views.some((v) => v.id === prev) ? prev : 'front'));
     setSelectedPartId((prev) => (nextProd.parts.some((p) => p.id === prev) ? prev : 'body'));
+    setQuantity(parseMoqNumber(nextProd.moq));
     setSelectedOverlayId(null);
     setHoveredPartId(null);
   }, []);
@@ -275,6 +361,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
       backgroundColor: null,
       showGuide: isDraggingOverlay,
       selectedOverlayId,
+      showWatermark: !isUnlocked,
     }).then((boxes) => {
       if (!cancelled) {
         boxesRef.current = boxes;
@@ -284,7 +371,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
     return () => {
       cancelled = true;
     };
-  }, [activeView, partColors, overlays, hoveredPartId, activeTab, isDraggingOverlay, selectedOverlayId]);
+  }, [activeView, partColors, overlays, hoveredPartId, activeTab, isDraggingOverlay, selectedOverlayId, isUnlocked]);
 
   // Color update helper (supports Sync Both Sleeves on Varsity!)
   const applyPartColor = useCallback(
@@ -363,7 +450,11 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
             visible: true,
             x: preset?.x ?? 0.5,
             y: preset?.y ?? 0.36,
-            scale: preset?.scale ?? 0.16,
+            scale: printInchesToScale(
+              Math.min(getStudioScaleSpec(productId, activeView.id).maxPrintInches, draftInches),
+              productId,
+              activeView.id
+            ),
             rotation: 0,
             opacity: 1,
             imageUrl: dataUrl,
@@ -379,7 +470,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
       };
       reader.readAsDataURL(file);
     },
-    [productId, activeView.id, overlays, partColors, commitSnapshot]
+    [productId, activeView.id, draftInches, overlays, partColors, commitSnapshot]
   );
 
   const handleAddClipArt = useCallback(
@@ -393,7 +484,11 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
         visible: true,
         x: preset?.x ?? 0.5,
         y: preset?.y ?? 0.36,
-        scale: Math.max(0.14, (preset?.scale ?? 0.18) * 1.05),
+        scale: printInchesToScale(
+          Math.min(getStudioScaleSpec(productId, activeView.id).maxPrintInches, draftInches),
+          productId,
+          activeView.id
+        ),
         rotation: 0,
         opacity: 1,
         clipArtId: clipId,
@@ -404,7 +499,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
       commitSnapshot(partColors, next);
       setSelectedOverlayId(newOv.id);
     },
-    [productId, activeView.id, overlays, partColors, clipFillColor, clipStrokeColor, commitSnapshot]
+    [productId, activeView.id, draftInches, overlays, partColors, clipFillColor, clipStrokeColor, commitSnapshot]
   );
 
   const handleAddText = useCallback(
@@ -418,7 +513,13 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
         visible: true,
         x: 0.5,
         y: override?.y ?? (activeView.id === 'back' ? 0.3 : 0.34),
-        scale: override?.scale ?? (activeView.id === 'back' ? 0.34 : 0.28),
+        scale:
+          override?.scale ??
+          printInchesToScale(
+            Math.min(getStudioScaleSpec(productId, activeView.id).maxPrintInches, draftInches),
+            productId,
+            activeView.id
+          ),
         rotation: 0,
         opacity: 1,
         text: str,
@@ -434,7 +535,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
       commitSnapshot(partColors, next);
       setSelectedOverlayId(newOv.id);
     },
-    [textDraft, activeView.id, textDraftFont, textDraftColor, textDraftStroke, textDraftCurve, overlays, partColors, commitSnapshot]
+    [textDraft, productId, activeView.id, draftInches, textDraftFont, textDraftColor, textDraftStroke, textDraftCurve, overlays, partColors, commitSnapshot]
   );
 
   const handleDuplicateOverlay = useCallback(
@@ -574,7 +675,13 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
   const handleDownloadCurrentPng = async () => {
     setIsExporting(true);
     try {
-      const url = await exportViewPngDataUrl(activeView, partColors, overlays, '#f3f2f0');
+      const url = await exportViewPngDataUrl(
+        activeView,
+        partColors,
+        overlays,
+        '#f3f2f0',
+        !isUnlocked
+      );
       downloadDataUrl(url, `${product.id}-${activeView.id}-custom.png`);
     } finally {
       setIsExporting(false);
@@ -584,16 +691,77 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
   const handleDownloadProofSheet = async () => {
     setIsExporting(true);
     try {
-      const url = await exportAllViewsProofSheet(product, partColors, overlays);
+      const url = await exportAllViewsProofSheet(product, partColors, overlays, !isUnlocked);
       downloadDataUrl(url, `${product.id}-all-views-proof.png`);
     } finally {
       setIsExporting(false);
     }
   };
 
-  const decoratedViewCount = new Set(overlays.filter((o) => o.visible).map((o) => o.viewId)).size;
-  const decorationFee = decoratedViewCount * 2.5;
-  const unitPrice = product.basePrice + decorationFee;
+  // Live DTF Inches & Pricing Computation (exact match to ProductCustomizerModal: $3/inch!)
+  const scaleSpec = useMemo(
+    () => getStudioScaleSpec(productId, activeView.id),
+    [productId, activeView.id]
+  );
+
+  // Sync draftInches when selecting an overlay or switching view
+  useEffect(() => {
+    if (selectedOverlay) {
+      setDraftInches(scaleToPrintInches(selectedOverlay.scale, productId, selectedOverlay.viewId));
+    } else if (draftInches > scaleSpec.maxPrintInches) {
+      setDraftInches(scaleSpec.maxPrintInches);
+    }
+  }, [selectedOverlay?.id, selectedOverlay?.scale, selectedOverlay?.viewId, productId, scaleSpec.maxPrintInches]);
+
+  const clampInches = useCallback(
+    (val: number) => {
+      const snapped = Math.round(val * 2) / 2;
+      return Math.max(MIN_PRINT_INCHES, Math.min(scaleSpec.maxPrintInches, snapped));
+    },
+    [scaleSpec.maxPrintInches]
+  );
+
+  const visibleOverlays = useMemo(() => overlays.filter((o) => o.visible), [overlays]);
+  const decoratedViewCount = new Set(visibleOverlays.map((o) => o.viewId)).size;
+
+  const activePrintInches = selectedOverlay
+    ? scaleToPrintInches(selectedOverlay.scale, productId, selectedOverlay.viewId)
+    : clampInches(draftInches);
+
+  const totalAppliedInches = useMemo(
+    () =>
+      visibleOverlays.reduce(
+        (sum, ov) => sum + scaleToPrintInches(ov.scale, productId, ov.viewId),
+        0
+      ),
+    [visibleOverlays, productId]
+  );
+
+  const billableInches = Number(totalAppliedInches.toFixed(1));
+  const dtfExtraCost = Number((billableInches * DTF_RATE_PER_INCH).toFixed(2));
+  const dtfTotalCost = Number((dtfExtraCost * quantity).toFixed(2));
+
+  const bulkQuote = useMemo(
+    () => calculateBulkQuote(product.bagProduct, quantity),
+    [product.bagProduct, quantity]
+  );
+  const combinedUnitCost = Number((bulkQuote.unitPrice + dtfExtraCost).toFixed(2));
+  const grandTotalCost = Number((bulkQuote.lineTotal + dtfTotalCost).toFixed(2));
+
+  const handleSetInches = useCallback(
+    (rawInches: number, recordHistory = true) => {
+      const nextInches = clampInches(rawInches);
+      setDraftInches(nextInches);
+      if (selectedOverlay) {
+        updateOverlay(
+          selectedOverlay.id,
+          { scale: printInchesToScale(nextInches, productId, selectedOverlay.viewId) },
+          recordHistory
+        );
+      }
+    },
+    [clampInches, selectedOverlay, productId, updateOverlay]
+  );
 
   const handleAddToBag = async () => {
     setIsExporting(true);
@@ -602,15 +770,22 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
         product.views[0],
         partColors,
         overlays,
-        '#f3f2f0'
+        '#f3f2f0',
+        !isUnlocked
       );
       const colorSummary = product.parts
         .slice(0, 4)
         .map((p) => `${p.label}: ${(partColors[p.id] ?? p.defaultColor).toUpperCase()}`)
         .join(', ');
+      const graphicSummary = visibleOverlays
+        .map(
+          (ov) =>
+            `${ov.label} (${scaleToPrintInches(ov.scale, productId, ov.viewId).toFixed(1)}")`
+        )
+        .join(', ');
       const designSummary =
-        overlays.length > 0
-          ? `${colorSummary} · ${overlays.length} custom graphic${overlays.length > 1 ? 's' : ''} (${decoratedViewCount} view${decoratedViewCount > 1 ? 's' : ''})`
+        visibleOverlays.length > 0
+          ? `${colorSummary} · ${billableInches}" DTF (+${formatCurrency(dtfExtraCost)}) · ${graphicSummary}`
           : colorSummary;
 
       onAddCustomToBag({
@@ -618,13 +793,11 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
         color: makeCustomBagSwatch(product, partColors),
         size: selectedSize,
         brandingMethod:
-          overlays.length > 0
-            ? product.id === 'varsity'
-              ? 'Chenille / Embroidery Custom'
-              : 'DTF / Screen Print Custom'
+          visibleOverlays.length > 0
+            ? `DTF Print ($${DTF_RATE_PER_INCH}/in)`
             : 'Custom Colorway Cut & Sew',
-        quantity: 1,
-        dtfCost: decorationFee,
+        quantity,
+        dtfCost: dtfExtraCost,
         customPreviewUrl: previewUrl,
         customSummary: designSummary,
       });
@@ -797,11 +970,22 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                 />
 
                 {/* Quiet bottom-center canvas tip */}
-                <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-[#52555d]">
-                  {selectedOverlay
-                    ? 'Drag to move · Pull corner dot to resize'
-                    : 'Click any garment part to color it'}
-                </p>
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-[#52555d] text-center">
+                  <span className="pointer-events-none whitespace-nowrap">
+                    {selectedOverlay
+                      ? 'Drag to move · Pull corner dot to resize'
+                      : 'Click any garment part to color it'}
+                  </span>
+                  {!isUnlocked && onRequestSignup && (
+                    <button
+                      type="button"
+                      onClick={onRequestSignup}
+                      className="cursor-pointer whitespace-nowrap font-semibold text-[#e11d24] hover:underline"
+                    >
+                      · Free Sign Up to remove watermark
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Quick Pro Colorway Preset Bar */}
@@ -1055,7 +1239,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                     >
                       <Upload className="h-6 w-6 text-[#0f1012]" />
                       <p className="mt-2.5 text-sm font-semibold text-[#0f1012]">
-                        Drop logo file or click to browse
+                        Click to Upload Logo ({activePrintInches.toFixed(1)}" · +${Number((activePrintInches * DTF_RATE_PER_INCH).toFixed(2))})
                       </p>
                       <p className="mt-1 text-xs text-[#6b6e78]">
                         PNG, SVG, JPG or WEBP · Transparent PNG recommended
@@ -1341,7 +1525,7 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                           onClick={() => handleAddText()}
                           className="flex-1 cursor-pointer whitespace-nowrap rounded-xl bg-[#0f1012] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#23252a]"
                         >
-                          Add Text to {activeView.label}
+                          Add Text ({activePrintInches.toFixed(1)}" · +${Number((activePrintInches * DTF_RATE_PER_INCH).toFixed(2))})
                         </button>
                         <button
                           type="button"
@@ -1358,6 +1542,141 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                         >
                           + Number 23
                         </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Shared Print Size (Inches) & Live $3/inch DTF Pricing Card (matches inner customizer!) */}
+                {(activeTab === 'logo' || activeTab === 'clipart' || activeTab === 'text') && (
+                  <div className="mt-5 rounded-xl border border-black/10 bg-[#faf9f7] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0f1012]">
+                        Print Size (Inches)
+                      </span>
+                      <span className="text-xs font-extrabold text-[#e11d24] tabular-nums">
+                        ${DTF_RATE_PER_INCH}/inch DTF
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-black/8 bg-white px-2.5 py-1.5 text-[10px] text-zinc-600">
+                      <span className="font-bold text-[#0f1012] truncate">
+                        {scaleSpec.garmentLabel}
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-zinc-500">
+                        {scaleSpec.sizeNote} · {selectedSize}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSetInches(activePrintInches - 0.5)}
+                        aria-label="Decrease print size in inches"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/12 bg-white text-[#0f1012] hover:bg-zinc-100"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <div className="flex-1 text-center font-display text-sm font-extrabold tabular-nums text-[#0f1012]">
+                        {activePrintInches.toFixed(1)}"
+                        <span className="ml-1.5 text-xs font-bold text-[#e11d24]">
+                          (+{formatCurrency(activePrintInches * DTF_RATE_PER_INCH)})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSetInches(activePrintInches + 0.5)}
+                        aria-label="Increase print size in inches"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/12 bg-white text-[#0f1012] hover:bg-zinc-100"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <input
+                      type="range"
+                      min={MIN_PRINT_INCHES}
+                      max={scaleSpec.maxPrintInches}
+                      step={0.5}
+                      value={activePrintInches}
+                      onChange={(e) => handleSetInches(Number(e.target.value), false)}
+                      aria-label="Print width in inches"
+                      className="w-full cursor-pointer accent-[#e11d24]"
+                    />
+
+                    <div className="grid grid-cols-6 gap-1">
+                      {scaleSpec.quickPresets.map((inchVal) => {
+                        const isPreset = Math.abs(activePrintInches - inchVal) < 0.01;
+                        return (
+                          <button
+                            key={inchVal}
+                            type="button"
+                            onClick={() => handleSetInches(inchVal)}
+                            className={`cursor-pointer rounded-md border py-1 text-[11px] font-bold tabular-nums transition-colors ${
+                              isPreset
+                                ? 'border-[#0f1012] bg-[#0f1012] text-white'
+                                : 'border-black/12 bg-white text-[#0f1012] hover:border-black/40'
+                            }`}
+                          >
+                            {inchVal}"
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="space-y-1.5 border-t border-black/10 pt-2.5 text-xs">
+                      <div className="flex items-center justify-between text-zinc-600">
+                        <span>
+                          Garment ({quantity} {quantity === 1 ? bulkQuote.unitLabel : bulkQuote.unitLabelPlural})
+                        </span>
+                        <span className="font-bold tabular-nums text-[#0f1012]">
+                          {formatUnitPrice(bulkQuote.unitPrice)}/{bulkQuote.unitLabel}
+                          {bulkQuote.discountPct > 0 && (
+                            <span className="ml-1 text-[10px] font-bold text-emerald-700">
+                              (-{bulkQuote.discountPct}%{bulkQuote.isAtFloor ? ' max' : ''})
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {bulkQuote.tiers.map((tier) => {
+                          const active = bulkQuote.activeTier.minQty === tier.minQty;
+                          return (
+                            <button
+                              key={tier.minQty}
+                              type="button"
+                              onClick={() => setQuantity(tier.minQty)}
+                              className={`cursor-pointer rounded border px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors ${
+                                active
+                                  ? 'border-[#e11d24] bg-[#e11d24] text-white'
+                                  : 'border-black/12 bg-white text-zinc-700 hover:border-[#0f1012]'
+                              }`}
+                            >
+                              {tier.label}: {formatUnitPrice(tier.unitPrice)}
+                              {tier.isFloorCap ? '★' : ''}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex justify-between text-zinc-600">
+                        <span>
+                          DTF Print ({billableInches > 0 ? `${billableInches}"` : `${activePrintInches.toFixed(1)}" est.`} × ${DTF_RATE_PER_INCH})
+                        </span>
+                        <span className="font-bold tabular-nums text-[#e11d24]">
+                          {billableInches > 0
+                            ? `+${formatCurrency(dtfExtraCost)}/${bulkQuote.unitLabel}`
+                            : `+$0.00/${bulkQuote.unitLabel}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[11px] text-zinc-500">
+                        <span>Combined Unit Rate</span>
+                        <span className="font-bold tabular-nums text-[#0f1012]">
+                          {formatCurrency(combinedUnitCost)}/{bulkQuote.unitLabel}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-black/10 pt-1.5 text-sm font-extrabold text-[#0f1012]">
+                        <span>Est. Total ({quantity}×)</span>
+                        <span className="tabular-nums">{formatCurrency(grandTotalCost)}</span>
                       </div>
                     </div>
                   </div>
@@ -1411,23 +1730,19 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                     <div className="grid grid-cols-3 gap-3">
                       <label className="block">
                         <span className="flex justify-between text-[11px] font-medium text-[#52555d]">
-                          <span>Size</span>
-                          <span className="tabular-nums">{Math.round(selectedOverlay.scale * 100)}%</span>
+                          <span>Width</span>
+                          <span className="tabular-nums font-bold text-[#e11d24]">
+                            {scaleToPrintInches(selectedOverlay.scale, productId, selectedOverlay.viewId).toFixed(1)}" (+${Number((scaleToPrintInches(selectedOverlay.scale, productId, selectedOverlay.viewId) * DTF_RATE_PER_INCH).toFixed(2))})
+                          </span>
                         </span>
                         <input
                           type="range"
-                          min={0.06}
-                          max={0.68}
-                          step={0.01}
-                          value={selectedOverlay.scale}
-                          onChange={(e) =>
-                            updateOverlay(
-                              selectedOverlay.id,
-                              { scale: Number(e.target.value) },
-                              false
-                            )
-                          }
-                          className="mt-1 w-full accent-[#e11d24]"
+                          min={MIN_PRINT_INCHES}
+                          max={scaleSpec.maxPrintInches}
+                          step={0.5}
+                          value={scaleToPrintInches(selectedOverlay.scale, productId, selectedOverlay.viewId)}
+                          onChange={(e) => handleSetInches(Number(e.target.value), false)}
+                          className="mt-1 w-full cursor-pointer accent-[#e11d24]"
                         />
                       </label>
                       <label className="block">
@@ -1496,12 +1811,17 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                             }`}
                           >
                             <div className="min-w-0 flex-1 truncate font-medium text-[#0f1012]">
-                              {ov.kind === 'logo'
-                                ? 'Logo · '
-                                : ov.kind === 'clipart'
-                                ? 'Emblem · '
-                                : 'Text · '}
-                              {ov.label}
+                              <span>
+                                {ov.kind === 'logo'
+                                  ? 'Logo · '
+                                  : ov.kind === 'clipart'
+                                  ? 'Emblem · '
+                                  : 'Text · '}
+                                {ov.label}
+                              </span>
+                              <span className="ml-1.5 text-[10px] font-bold text-[#e11d24] tabular-nums">
+                                {scaleToPrintInches(ov.scale, productId, ov.viewId).toFixed(1)}" (+{formatCurrency(scaleToPrintInches(ov.scale, productId, ov.viewId) * DTF_RATE_PER_INCH)})
+                              </span>
                             </div>
                             <div className="flex items-center gap-0.5">
                               <button
@@ -1563,18 +1883,20 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
 
               {/* Sticky Bottom Summary & Primary CTA */}
               <div className="border-t border-black/10 bg-[#faf9f7] px-5 py-4 sm:px-6">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-baseline gap-2">
                       <span className="font-display text-2xl font-bold text-[#0f1012] tabular-nums">
-                        ${unitPrice.toFixed(2)}
+                        {formatCurrency(combinedUnitCost)}
                       </span>
-                      <span className="text-xs text-[#5d6068]">per pc · {product.moq}</span>
+                      <span className="text-xs text-[#5d6068]">
+                        per {bulkQuote.unitLabel} · {product.moq}
+                      </span>
                     </div>
-                    <p className="text-[11px] text-[#6b6e78]">
-                      {decoratedViewCount > 0
-                        ? `Includes ${decoratedViewCount} custom view${decoratedViewCount > 1 ? 's' : ''} (+$${decorationFee.toFixed(2)})`
-                        : 'Select size & export or add straight to bag'}
+                    <p className="text-[11px] text-[#6b6e78] tabular-nums">
+                      {billableInches > 0
+                        ? `Base ${formatUnitPrice(bulkQuote.unitPrice)} + ${billableInches}" DTF (+${formatCurrency(dtfExtraCost)}) · ${decoratedViewCount} view${decoratedViewCount > 1 ? 's' : ''}`
+                        : 'Select size & add logos or clip art (priced at $3/inch)'}
                     </p>
                   </div>
 
@@ -1597,12 +1919,35 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                   </div>
                 </div>
 
-                <div className="mt-3.5 flex items-center gap-2.5">
+                <div className="mt-3.5 flex items-center gap-2">
+                  {/* Live Quantity Stepper */}
+                  <div className="flex h-11 shrink-0 items-center rounded-xl border border-black/15 bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      aria-label="Decrease quantity"
+                      className="flex h-full w-8 cursor-pointer items-center justify-center text-[#0f1012] hover:bg-zinc-100 rounded-l-xl"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="min-w-[32px] text-center text-xs font-extrabold tabular-nums text-[#0f1012]">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      aria-label="Increase quantity"
+                      className="flex h-full w-8 cursor-pointer items-center justify-center text-[#0f1012] hover:bg-zinc-100 rounded-r-xl"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     disabled={isExporting}
                     onClick={handleAddToBag}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#e11d24] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#c0141b] disabled:opacity-55"
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#e11d24] px-4 py-3 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#c0141b] disabled:opacity-55"
                   >
                     {addedFeedback ? (
                       <>
@@ -1612,7 +1957,9 @@ export function HomeMultiPartStudio({ onAddCustomToBag }: HomeMultiPartStudioPro
                     ) : (
                       <>
                         <ShoppingBag className="h-4 w-4" />
-                        <span>Add Custom Design to Bag</span>
+                        <span className="tabular-nums">
+                          Save {quantity}× · {formatCurrency(grandTotalCost)}
+                        </span>
                       </>
                     )}
                   </button>

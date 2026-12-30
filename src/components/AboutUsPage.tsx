@@ -4,11 +4,15 @@ import {
   ArrowUpRight,
   Headphones,
   Layers,
+  Mail,
+  MapPin,
+  Phone,
   ShieldCheck,
   Sparkles,
   Truck,
 } from 'lucide-react';
 import { MANUFACTURING_PROCESS_BANNER } from '../data/catalog';
+import { LEADERSHIP_TEAM, RESTORED_GLOBAL_OFFICES } from '../data/brandConfig';
 import { CA_BRAND_ASSETS, SitePageId } from '../data/sitePages';
 import { SiteFooter } from './SiteFooter';
 
@@ -819,10 +823,10 @@ export function AboutUsPage({
       </section>
 
       {/* ===================================================================== */}
-      {/* 5. SERVICE GUARANTEES (Leadership & Global Offices hidden)            */}
+      {/* 5. SERVICE GUARANTEES, LEADERSHIP & GLOBAL OFFICES                    */}
       {/* ===================================================================== */}
       <section
-        aria-label="Shipping guarantees"
+        aria-label="Shipping guarantees, leadership, and global offices"
         className="w-full bg-white px-5 py-20 sm:px-10 sm:py-24 border-t border-black/10"
       >
         <div className="mx-auto max-w-7xl space-y-16">
@@ -852,6 +856,77 @@ export function AboutUsPage({
               );
             })}
           </div>
+
+          {/* Leadership Overview */}
+          <RevealOnScroll reducedMotion={reducedMotion} className="space-y-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
+                Leadership &amp; Production Division
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold text-[#0f1012]">
+                In-House Manufacturing Team
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {LEADERSHIP_TEAM.map((member) => (
+                <div
+                  key={member.role}
+                  className="rounded-2xl border border-black/10 bg-[#f5f3ee] p-6 space-y-2"
+                >
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#e11d24]">
+                    {member.role}
+                  </p>
+                  <h3 className="font-display text-lg font-extrabold text-[#0f1012]">
+                    {member.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-zinc-600">{member.bio}</p>
+                </div>
+              ))}
+            </div>
+          </RevealOnScroll>
+
+          {/* Global Offices */}
+          <RevealOnScroll reducedMotion={reducedMotion} className="space-y-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
+                Worldwide Presence
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold text-[#0f1012]">
+                Global Offices
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {RESTORED_GLOBAL_OFFICES.map((office) => (
+                <div
+                  key={office.country}
+                  className="rounded-2xl border border-black/10 bg-white p-6 space-y-2.5 shadow-[0_12px_30px_rgba(15,16,18,0.05)]"
+                >
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e11d24]">
+                    {office.region}
+                  </p>
+                  <h3 className="font-display text-lg font-extrabold text-[#0f1012]">
+                    {office.country}
+                  </h3>
+                  <div className="space-y-1.5 pt-2 text-xs text-zinc-700 border-t border-zinc-100">
+                    <p className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e11d24]" />
+                      <span>{office.address}</span>
+                    </p>
+                    {office.phone && (
+                      <p className="flex items-center gap-2">
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#0f1012]" />
+                        <span>{office.phone}</span>
+                      </p>
+                    )}
+                    <p className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#0f1012]" />
+                      <span>{office.email}</span>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </RevealOnScroll>
 
           {/* Closing CTA Banner */}
           <RevealOnScroll reducedMotion={reducedMotion}>

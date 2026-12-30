@@ -7,6 +7,7 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Tag,
   X,
   ZoomIn,
   ZoomOut,
@@ -22,7 +23,6 @@ import {
 import {
   ApparelProduct,
   BRANDING_METHODS,
-  SIZES,
   SwatchColor,
   getColorForItem,
 } from '../data/catalog';
@@ -47,6 +47,13 @@ interface ProductDetailModalProps {
   }) => void;
   onTryOnHero?: (product: ApparelProduct, color: SwatchColor) => void;
   onOpenCustomizer?: (product: ApparelProduct) => void;
+  onTagForQuote?: (payload: {
+    item: ApparelProduct;
+    color: SwatchColor;
+    size: string;
+    brandingMethod: string;
+    quantity: number;
+  }) => void;
 }
 
 export function ProductDetailModal({
@@ -56,6 +63,7 @@ export function ProductDetailModal({
   onAddToBag,
   onTryOnHero,
   onOpenCustomizer,
+  onTagForQuote,
 }: ProductDetailModalProps) {
   const [size, setSize] = useState<string>('M');
   const [brandingMethod, setBrandingMethod] = useState<string>(BRANDING_METHODS[0]);
@@ -393,8 +401,11 @@ export function ProductDetailModal({
         </button>
 
         {/* Left: Branded Studio Garment Cutout Stage */}
-        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-4 sm:p-8 md:col-span-5">
-          <div className="flex w-full items-center justify-end pr-9 sm:pr-0">
+        <div className="relative flex flex-col items-center justify-between bg-[#f4f3f0] p-4 sm:p-6 md:col-span-5">
+          <div className="flex w-full items-center justify-between pr-9 sm:pr-0">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
+              Custom Apparel
+            </span>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
               {product.fit}
             </span>
@@ -413,7 +424,7 @@ export function ProductDetailModal({
             onTouchMove={handleStageTouchMove}
             onTouchEnd={handleStageTouchEnd}
             title={zoom > 1 ? 'Drag to pan · Click to reset' : 'Click or scroll to zoom in'}
-            className={`group relative my-3 sm:my-4 flex h-[220px] sm:h-[340px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f3f0] select-none ${
+            className={`group relative my-2 sm:my-3 flex h-[210px] sm:h-[290px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f3f0] select-none ${
               zoom > 1
                 ? isDragging
                   ? 'cursor-grabbing touch-none'
@@ -565,19 +576,19 @@ export function ProductDetailModal({
           </div>
         </div>
 
-        {/* Right: Pricing, Volume Tier Table, Sizes, Branding Method & Bag CTA */}
-        <div className="flex flex-col justify-between p-4 sm:p-7 md:col-span-7 space-y-4">
+        {/* Right: Pricing, Volume Tier Table, Branding Method & Order CTAs (fits without scroll) */}
+        <div className="flex flex-col justify-between p-4 sm:p-6 md:col-span-7 space-y-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
-              Direct Manufacturing
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#e11d24]">
+              Custom Apparel · Direct Manufacturing
             </p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#0f1012]">
+            <h2 className="mt-0.5 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0f1012] pr-8">
               {product.name}
             </h2>
-            <p className="mt-0.5 text-sm text-zinc-600">{product.subtitle}</p>
+            <p className="mt-0.5 text-xs sm:text-sm text-zinc-600">{product.subtitle}</p>
 
             {/* Live Unit Rate Display */}
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#0f1012]/12 bg-[#f7f6f3] px-4 py-3">
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-2 rounded-xl border border-[#0f1012]/12 bg-[#f7f6f3] px-3.5 py-2.5">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500">
                   {quote.discountPct > 0
@@ -687,36 +698,17 @@ export function ProductDetailModal({
               </div>
             </div>
 
-            {/* Size Selector */}
-            <div className="mt-4">
-              <span className="text-xs font-semibold text-[#0f1012]">Size</span>
-              <div className="mt-1.5 grid grid-cols-6 gap-1.5">
-                {SIZES.map((s) => {
-                  const active = size === s;
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSize(s)}
-                      className={`rounded-lg border py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                        active
-                          ? 'border-[#0f1012] bg-[#0f1012] text-white'
-                          : 'border-zinc-200 bg-white text-[#0f1012] hover:border-zinc-400'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  );
-                })}
+            {/* Branding Technique (Size breakdown moved inside official Order / Quote Form) */}
+            <div className="mt-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#0f1012]">
+                  Custom Logo Branding Method
+                </span>
+                <span className="text-[10px] font-medium text-zinc-500">
+                  S / M / L / XL breakdown in order form
+                </span>
               </div>
-            </div>
-
-            {/* Branding Technique */}
-            <div className="mt-4">
-              <span className="text-xs font-semibold text-[#0f1012]">
-                Custom Logo Branding Method
-              </span>
-              <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+              <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {BRANDING_METHODS.map((method) => {
                   const active = brandingMethod === method;
                   return (
@@ -823,6 +815,26 @@ export function ProductDetailModal({
                 </button>
               )}
             </div>
+
+            {onTagForQuote && (
+              <button
+                type="button"
+                onClick={() => {
+                  onTagForQuote({
+                    item: product,
+                    color: selectedColor,
+                    size,
+                    brandingMethod,
+                    quantity,
+                  });
+                  onClose();
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#0f1012] bg-[#f5f3ee] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
+              >
+                <Tag className="h-3.5 w-3.5 text-[#e11d24]" />
+                <span>Request Official Order / Quote</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

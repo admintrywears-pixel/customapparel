@@ -1,6 +1,7 @@
 import { CheckCircle2, Lock, Minus, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { ApparelProduct, SwatchColor } from '../data/catalog';
+import { SITE_BRAND } from '../data/brandConfig';
 import {
   calculateBulkQuote,
   formatCurrency,
@@ -30,6 +31,7 @@ interface OutfitBagDrawerProps {
   onUpdateQty: (key: string, delta: number) => void;
   onRemoveItem: (key: string) => void;
   onClearBag: () => void;
+  onRequestQuote?: () => void;
 }
 
 export function OutfitBagDrawer({
@@ -43,6 +45,7 @@ export function OutfitBagDrawer({
   onUpdateQty,
   onRemoveItem,
   onClearBag,
+  onRequestQuote,
 }: OutfitBagDrawerProps) {
   const [checkedOut, setCheckedOut] = useState(false);
 
@@ -78,13 +81,18 @@ export function OutfitBagDrawer({
       >
         {/* Header */}
         <div className="flex items-center justify-between bg-[#0f1012] px-4 sm:px-6 py-4 text-white">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
+            <img
+              src={SITE_BRAND.logoDarkUrl}
+              alt={SITE_BRAND.name}
+              className="h-8 w-auto object-contain"
+            />
             <div>
               <h2 className="font-display text-base font-extrabold tracking-tight">
                 ORDER <span className="text-[#e11d24]">BAG</span>
               </h2>
               <p className="text-[11px] text-zinc-400">
-                Custom Studio Order
+                {SITE_BRAND.domain}
               </p>
             </div>
           </div>
@@ -321,6 +329,18 @@ export function OutfitBagDrawer({
             >
               Submit Custom Apparel Order
             </button>
+            {onRequestQuote && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onRequestQuote();
+                }}
+                className="w-full rounded-full border border-[#0f1012] bg-white py-2 text-xs font-bold text-[#0f1012] transition-colors hover:bg-[#0f1012] hover:text-white cursor-pointer"
+              >
+                Open in Quote Form (Split S / M / L / XL Sizes)
+              </button>
+            )}
           </div>
         )}
       </div>

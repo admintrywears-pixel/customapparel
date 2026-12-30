@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   ChevronRight,
   Heart,
+  Lock,
   Paintbrush,
   Search,
   SlidersHorizontal,
@@ -38,6 +39,8 @@ interface ShopCatalogModalProps {
   onToggleWishlist: (productId: string) => void;
   onOpenProduct: (product: ApparelProduct) => void;
   onCustomizeProduct: (product: ApparelProduct) => void;
+  isUnlocked?: boolean;
+  onRequestSignup?: () => void;
 }
 
 export function ShopCatalogModal({
@@ -56,6 +59,8 @@ export function ShopCatalogModal({
   onToggleWishlist,
   onOpenProduct,
   onCustomizeProduct,
+  isUnlocked = false,
+  onRequestSignup,
 }: ShopCatalogModalProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const gridScrollRef = useRef<HTMLDivElement | null>(null);
@@ -507,8 +512,41 @@ export function ShopCatalogModal({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {filteredProducts.map((product) => {
+            <>
+              {!isUnlocked && onRequestSignup && filteredProducts.length > 3 && (
+                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#e11d24]/25 bg-white px-4 py-3 shadow-sm">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e11d24]/10 text-[#e11d24]">
+                      <Lock className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-[#0f1012]">
+                        Previewing first 3 products per category
+                      </p>
+                      <p className="text-[11px] text-zinc-600">
+                        Create a free account to unlock all blurred garments &amp; wholesale pricing.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onRequestSignup}
+                    className="shrink-0 rounded-lg bg-[#e11d24] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+                  >
+                    Free Sign Up to Unlock All
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              {(() => {
+                const seenPerCategory = new Map<string, number>();
+                return filteredProducts.map((product) => {
+                  const catKey = product.mainCategoryId;
+                  const idxInCat = seenPerCategory.get(catKey) ?? 0;
+                  seenPerCategory.set(catKey, idxInCat + 1);
+                  const isLocked = !isUnlocked && idxInCat >= 3;
+
                 const color =
                   selectedColors[product.id] ??
                   getColorForItem(product, product.defaultColorId);
@@ -521,10 +559,29 @@ export function ShopCatalogModal({
                 return (
                   <article
                     key={product.id}
-                    className="group flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0f1012]/35 hover:shadow-[0_14px_30px_rgba(15,16,18,0.09)]"
+                    className="group relative flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0f1012]/35 hover:shadow-[0_14px_30px_rgba(15,16,18,0.09)]"
                   >
+                    {isLocked && onRequestSignup && (
+                      <button
+                        type="button"
+                        onClick={onRequestSignup}
+                        className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-white/45 p-3 text-center backdrop-blur-[2px] cursor-pointer"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f1012] text-white shadow-md">
+                          <Lock className="h-4 w-4 text-[#f5c542]" />
+                        </span>
+                        <span className="rounded-lg bg-[#e11d24] px-3 py-1.5 text-[10px] sm:text-xs font-extrabold text-white shadow-md hover:bg-[#c0141b]">
+                          Free Sign Up to View
+                        </span>
+                      </button>
+                    )}
+
                     {/* Transparent PNG Studio Frame — clicking opens Product Detail */}
-                    <div className="relative flex h-[155px] sm:h-[230px] items-center justify-center bg-[#f4f3f0] p-2.5 sm:p-4 overflow-hidden">
+                    <div
+                      className={`relative flex h-[155px] sm:h-[230px] items-center justify-center bg-[#f4f3f0] p-2.5 sm:p-4 overflow-hidden ${
+                        isLocked ? 'blur-[7px] select-none pointer-events-none' : ''
+                      }`}
+                    >
                       <div className="absolute inset-x-2 top-2 sm:inset-x-3 sm:top-3 z-10 flex items-center justify-between gap-1 sm:gap-2">
                         <span className="rounded bg-white/90 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-600 border border-black/5 truncate max-w-[92px] sm:max-w-[140px]">
                           {subName}
@@ -579,7 +636,11 @@ export function ShopCatalogModal({
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3.5">
+                    <div
+                      className={`flex flex-1 flex-col justify-between p-2.5 sm:p-3.5 ${
+                        isLocked ? 'blur-[4px] select-none pointer-events-none' : ''
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => onOpenProduct(product)}
@@ -653,8 +714,10 @@ export function ShopCatalogModal({
                     </div>
                   </article>
                 );
-              })}
-            </div>
+                });
+              })()}
+              </div>
+            </>
           )}
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { RESTORED_GLOBAL_OFFICES } from './brandConfig';
+
 export type SitePageId =
   | 'home'
   | 'about'
@@ -20,15 +22,7 @@ export const CA_BRAND_ASSETS = {
   qcShowroom: '/assets/about/ca-new-qc-showroom.webp',
 } as const;
 
-export const GLOBAL_OFFICES: readonly {
-  region: string;
-  country: string;
-  attn: string;
-  address: string;
-  phone: string | null;
-  email: string;
-  hours: string;
-}[] = [];
+export const GLOBAL_OFFICES = RESTORED_GLOBAL_OFFICES;
 
 export interface WhyUsChapter {
   id: string;

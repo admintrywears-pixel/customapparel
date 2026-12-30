@@ -57,6 +57,8 @@ import {
   formatUnitPrice,
   parseMoqNumber,
 } from '../utils/pricingEngine';
+import { SITE_BRAND } from '../data/brandConfig';
+import { drawWatermarkOnCanvas } from '../utils/watermark';
 
 export type CustomizerToolTab = 'layers' | 'images' | 'text' | 'designs';
 export type ViewAngleId = 'front' | 'chest' | 'back';
@@ -124,6 +126,8 @@ interface ProductCustomizerModalProps {
   initialColor?: SwatchColor;
   onClose: () => void;
   onAddCustomToBag: (payload: CustomDesignExport) => void;
+  isUnlocked?: boolean;
+  onRequestSignup?: () => void;
 }
 
 interface ViewConfig {
@@ -158,6 +162,8 @@ export function ProductCustomizerModal({
   initialColor,
   onClose,
   onAddCustomToBag,
+  isUnlocked = false,
+  onRequestSignup,
 }: ProductCustomizerModalProps) {
   const activeColor: SwatchColor | null = product
     ? initialColor ?? getColorForItem(product, product.defaultColorId)
@@ -746,8 +752,12 @@ export function ProductCustomizerModal({
       ctx.restore();
     }
 
+    if (!isUnlocked) {
+      await drawWatermarkOnCanvas(ctx, sizePx, sizePx, 0.12);
+    }
+
     return canvas.toDataURL('image/png');
-  }, [cutoutUrl, layers, activeView, calibration, size, stageWidthPx]);
+  }, [cutoutUrl, layers, activeView, calibration, size, stageWidthPx, isUnlocked]);
 
   const handleDownloadPng = async () => {
     if (!product) return;
@@ -1919,7 +1929,44 @@ export function ProductCustomizerModal({
                       </div>
                     );
                   })}
+
+                {/* Subtle Diagonal Brand Watermark (automatically hidden after Free Sign Up) */}
+                {!isUnlocked && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[-35%] z-20 flex flex-col items-center justify-center gap-8 sm:gap-12 -rotate-[24deg] select-none opacity-[0.12]"
+                  >
+                    {[0, 1, 2, 3, 4].map((row) => (
+                      <div
+                        key={row}
+                        className={`flex items-center justify-center gap-10 sm:gap-14 ${
+                          row % 2 === 1 ? 'translate-x-10' : ''
+                        }`}
+                      >
+                        {[0, 1, 2, 3].map((col) => (
+                          <img
+                            key={`${row}-${col}`}
+                            src={SITE_BRAND.logoLightUrl}
+                            alt=""
+                            draggable={false}
+                            className="h-7 sm:h-11 w-auto max-w-none object-contain"
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+
+              {!isUnlocked && onRequestSignup && (
+                <button
+                  type="button"
+                  onClick={onRequestSignup}
+                  className="absolute bottom-2 left-2 sm:bottom-3 sm:left-4 cursor-pointer rounded-md bg-white/90 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[#e11d24] shadow-sm backdrop-blur-sm hover:bg-white hover:underline"
+                >
+                  Free Sign Up to remove watermark
+                </button>
+              )}
 
               {/* Bottom-Right View Switcher Badge */}
               <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-4 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-zinc-200 bg-white/95 px-1.5 py-0.5 sm:px-2 sm:py-1 shadow-sm backdrop-blur-sm">

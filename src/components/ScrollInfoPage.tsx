@@ -2,11 +2,14 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  CheckCircle2,
   Layers,
+  Mail,
+  MapPin,
+  MessageCircle,
   PackageSearch,
-  Send,
+  Phone,
 } from 'lucide-react';
+import { RESTORED_GLOBAL_OFFICES, SITE_BRAND } from '../data/brandConfig';
 import {
   CA_BRAND_ASSETS,
   POLICY_PAGES,
@@ -15,12 +18,18 @@ import {
   WHY_US_CHAPTERS,
 } from '../data/sitePages';
 import { SiteFooter } from './SiteFooter';
+import { BagLineItem } from './OutfitBagDrawer';
+import { PretaggedQuoteProduct, QuoteInquiryForm } from './QuoteInquiryForm';
 
 interface ScrollInfoPageProps {
   pageId: Exclude<SitePageId, 'home' | 'about'>;
   onNavigatePage: (page: SitePageId) => void;
   onSelectCategory: (mainCategoryId: string) => void;
   onBrowseCatalog: () => void;
+  bagItems?: BagLineItem[];
+  thumbnails?: Record<string, string>;
+  pretaggedQuoteProduct?: PretaggedQuoteProduct | null;
+  onConsumePretaggedQuoteProduct?: () => void;
 }
 
 function useReducedMotion() {
@@ -379,35 +388,21 @@ function WhyUsView({
 function ContactUsView({
   reducedMotion,
   onNavigatePage,
+  bagItems,
+  thumbnails,
+  pretaggedQuoteProduct,
+  onConsumePretaggedQuoteProduct,
 }: {
   reducedMotion: boolean;
   onNavigatePage: (p: SitePageId) => void;
+  bagItems: BagLineItem[];
+  thumbnails: Record<string, string>;
+  pretaggedQuoteProduct?: PretaggedQuoteProduct | null;
+  onConsumePretaggedQuoteProduct?: () => void;
 }) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setError('Please fill in your name, email address, and message.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    setError('');
-    setSubmitted(true);
-  };
-
   return (
     <>
-      <section className="relative flex min-h-[58vh] w-full flex-col justify-between overflow-hidden bg-[#0d0e11] pt-[92px] pb-12 px-5 sm:px-10">
+      <section className="relative flex min-h-[50vh] w-full flex-col justify-between overflow-hidden bg-[#0d0e11] pt-[92px] pb-12 px-5 sm:px-10">
         <div className="pointer-events-none absolute inset-0">
           <ResilientImage
             src={CA_BRAND_ASSETS.factoryFacade}
@@ -436,136 +431,154 @@ function ContactUsView({
           <span className="text-xs text-zinc-300">Mon – Sat · 8:00 AM – 6:00 PM</span>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl py-10">
+        <div className="relative z-10 mx-auto w-full max-w-7xl py-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e11d24]">
-            Direct Factory Support
+            Direct Factory RFQ &amp; Contact
           </p>
-          <h1 className="mt-2 font-display text-[clamp(2.2rem,5vw,4rem)] font-extrabold tracking-[-0.03em] text-white">
-            Contact Us
+          <h1 className="mt-2 font-display text-[clamp(2.2rem,5vw,3.8rem)] font-extrabold tracking-[-0.03em] text-white">
+            Custom Order &amp; Quote Form
           </h1>
-          <p className="mt-3 max-w-xl text-sm sm:text-base text-zinc-200">
-            Send a message for custom manufacturing quotes, fabric consultation, bulk wholesale orders, or order status questions.
+          <p className="mt-3 max-w-2xl text-sm sm:text-base text-zinc-200">
+            Tag products from our catalog or bag, enter exact piece counts for each size (S, M, L, XL &amp; extended sizes), attach tech packs, and get a live wholesale estimate.
           </p>
         </div>
       </section>
 
-      <section className="w-full bg-[#f5f3ee] px-5 py-16 sm:px-10 sm:py-24">
-        <div className="mx-auto w-full max-w-3xl">
-          {/* Form (office addresses, phones, and emails hidden) */}
-          <RevealBlock reducedMotion={reducedMotion} className="rounded-2xl border border-black/10 bg-white p-6 sm:p-8 shadow-[0_20px_50px_rgba(15,16,18,0.06)]">
-            <h2 className="font-display text-2xl font-extrabold text-[#0f1012]">
-              Send a message
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600">
-              Our sales team typically replies within 24 hours.
-            </p>
+      <section className="w-full bg-[#f5f3ee] px-4 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto w-full max-w-7xl space-y-12">
+          <RevealBlock reducedMotion={reducedMotion}>
+            <QuoteInquiryForm
+              bagItems={bagItems}
+              thumbnails={thumbnails}
+              pretaggedProduct={pretaggedQuoteProduct}
+              onConsumePretaggedProduct={onConsumePretaggedQuoteProduct}
+            />
+          </RevealBlock>
 
-            {submitted ? (
-              <div className="mt-8 flex flex-col items-start gap-3 rounded-xl border border-black/10 bg-[#f5f3ee] p-6">
-                <CheckCircle2 className="h-8 w-8 text-[#e11d24]" />
-                <h3 className="font-display text-lg font-extrabold text-[#0f1012]">
-                  Message ready to send
-                </h3>
-                <p className="text-sm text-zinc-700 leading-relaxed">
-                  Thank you, <span className="font-semibold">{name}</span>. Your inquiry has been logged for our team.
+          {/* Restored Global Offices & Direct Contact Channels */}
+          <RevealBlock reducedMotion={reducedMotion} className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-t border-black/10 pt-10">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#e11d24]">
+                  Direct Factory &amp; Worldwide Desks
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setName('');
-                    setEmail('');
-                    setPhone('');
-                    setSubject('');
-                    setMessage('');
-                  }}
-                  className="mt-2 rounded-lg bg-[#0f1012] px-4 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors cursor-pointer"
-                >
-                  Send another message
-                </button>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-[#0f1012]">
+                  Global Offices &amp; Contacts
+                </h2>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name"
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@brand.com"
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Phone / WhatsApp
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Your phone number"
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                      Subject
-                    </label>
-                    <input
-                      type="text"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Bulk quote, sample, custom order..."
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                    Message *
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share garment styles, estimated quantity, branding method (DTF, embroidery, screen-print), and destination country..."
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-[#0f1012] focus:border-[#e11d24] focus:outline-none resize-y"
-                  />
-                </div>
-
-                {error && (
-                  <p className="text-xs font-semibold text-[#e11d24]">{error}</p>
-                )}
-
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#e11d24] px-6 py-3 text-sm font-bold text-white hover:bg-[#c0141b] transition-colors cursor-pointer"
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={`mailto:${SITE_BRAND.primaryEmail}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f1012] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#e11d24] transition-colors"
                 >
-                  <Send className="h-4 w-4" />
-                  <span>Send Message</span>
-                </button>
-              </form>
-            )}
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{SITE_BRAND.primaryEmail}</span>
+                </a>
+                <a
+                  href={SITE_BRAND.whatsappBaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>{SITE_BRAND.whatsappDisplay}</span>
+                </a>
+                <a
+                  href={SITE_BRAND.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white shadow-sm transition-transform hover:scale-105"
+                  style={{
+                    background:
+                      'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
+                <a
+                  href={SITE_BRAND.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                  title="TikTok"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#010101] shadow-sm transition-transform hover:scale-105"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#25F4EE"
+                      transform="translate(-0.7 -0.6)"
+                      d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                    />
+                    <path
+                      fill="#FE2C55"
+                      transform="translate(0.7 0.6)"
+                      d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                    />
+                    <path
+                      fill="#FFFFFF"
+                      d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {RESTORED_GLOBAL_OFFICES.map((office) => (
+                <div
+                  key={office.country}
+                  className="rounded-2xl border border-black/10 bg-white p-5 space-y-2.5 shadow-[0_10px_28px_rgba(15,16,18,0.04)]"
+                >
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e11d24]">
+                    {office.region}
+                  </p>
+                  <h3 className="font-display text-lg font-extrabold text-[#0f1012]">
+                    {office.country}
+                  </h3>
+                  <p className="text-xs font-semibold text-zinc-500">{office.attn}</p>
+                  <div className="space-y-1.5 pt-2 text-xs text-zinc-700 border-t border-zinc-100">
+                    <p className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e11d24]" />
+                      <span>{office.address}</span>
+                    </p>
+                    {office.phone && (
+                      <p className="flex items-center gap-2">
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#0f1012]" />
+                        <a href={`tel:${office.phone.replace(/[^+\d]/g, '')}`} className="hover:text-[#e11d24]">
+                          {office.phone}
+                        </a>
+                      </p>
+                    )}
+                    <p className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#0f1012]" />
+                      <a href={`mailto:${office.email}`} className="hover:text-[#e11d24]">
+                        {office.email}
+                      </a>
+                    </p>
+                    <p className="text-[11px] text-zinc-500 pt-1">{office.hours}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </RevealBlock>
         </div>
       </section>
@@ -873,6 +886,10 @@ export function ScrollInfoPage({
   onNavigatePage,
   onSelectCategory,
   onBrowseCatalog,
+  bagItems = [],
+  thumbnails = {},
+  pretaggedQuoteProduct = null,
+  onConsumePretaggedQuoteProduct,
 }: ScrollInfoPageProps) {
   const reducedMotion = useReducedMotion();
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -929,6 +946,10 @@ export function ScrollInfoPage({
         <ContactUsView
           reducedMotion={reducedMotion}
           onNavigatePage={onNavigatePage}
+          bagItems={bagItems}
+          thumbnails={thumbnails}
+          pretaggedQuoteProduct={pretaggedQuoteProduct}
+          onConsumePretaggedQuoteProduct={onConsumePretaggedQuoteProduct}
         />
       )}
 

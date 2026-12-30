@@ -17,6 +17,12 @@ import {
 import { ShopCatalogModal } from './components/ShopCatalogModal';
 import { AboutUsPage } from './components/AboutUsPage';
 import { ScrollInfoPage } from './components/ScrollInfoPage';
+import { PretaggedQuoteProduct } from './components/QuoteInquiryForm';
+import {
+  FreeSignupModal,
+  MemberAccount,
+  loadActiveMember,
+} from './components/FreeSignupModal';
 import { SiteFooter } from './components/SiteFooter';
 import {
   CatalogSpecialFilter,
@@ -90,6 +96,12 @@ export default function App() {
   const [bagItems, setBagItems] = useState<BagLineItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [pretaggedQuoteProduct, setPretaggedQuoteProduct] =
+    useState<PretaggedQuoteProduct | null>(null);
+  const [activeMember, setActiveMember] = useState<MemberAccount | null>(() =>
+    loadActiveMember()
+  );
+  const [signupModalOpen, setSignupModalOpen] = useState(false);
 
   const activeHeroProduct: ApparelProduct =
     HERO_PRODUCTS[activeHeroIndex] ?? HERO_PRODUCTS[0];
@@ -461,6 +473,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleTagProductForQuote = useCallback(
+    (payload: PretaggedQuoteProduct) => {
+      setPretaggedQuoteProduct(payload);
+      setInspectedProduct(null);
+      setShopCatalogOpen(false);
+      handleNavigatePage('contact');
+    },
+    [handleNavigatePage]
+  );
+
   useEffect(() => {
     const onPopState = () => {
       const hash = window.location.hash.replace(/^#\/?/, '') as SitePageId;
@@ -516,6 +538,8 @@ export default function App() {
           setShopCatalogOpen(true);
         }}
         onOpenBag={() => setBagOpen(true)}
+        activeMember={activeMember}
+        onOpenAccount={() => setSignupModalOpen(true)}
         onResetView={() => {
           setCameraMode('full');
           heroStickyStageRef.current?.style.setProperty('--hero-px', '0');
@@ -537,6 +561,10 @@ export default function App() {
           onNavigatePage={handleNavigatePage}
           onSelectCategory={(mainId) => handleSelectCategory(mainId, 'all')}
           onBrowseCatalog={handleSelectWholesale}
+          bagItems={bagItems}
+          thumbnails={thumbnails}
+          pretaggedQuoteProduct={pretaggedQuoteProduct}
+          onConsumePretaggedQuoteProduct={() => setPretaggedQuoteProduct(null)}
         />
       ) : (
         <>
@@ -660,7 +688,11 @@ export default function App() {
               setCameraMode((prev) => (prev === 'full' ? 'focus' : 'full'))
             }
             onInspectProduct={() => setInspectedProduct(activeHeroProduct)}
-            onCustomizeProduct={() => setCustomizedProduct(activeHeroProduct)}
+            onCustomizeProduct={() =>
+              document
+                .getElementById('custom-studio')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
             onAddActiveToBag={handleAddActiveToBag}
             onJumpToGallery={() => handleNavigateSection('gallery')}
             justAdded={justAdded}
@@ -722,7 +754,11 @@ export default function App() {
       </section>
 
       {/* INTERACTIVE MULTI-PART CUSTOMIZER STUDIO (Varsity 8-Part · Oversized Tee · Sweatshirt) */}
-      <HomeMultiPartStudio onAddCustomToBag={addPieceToBag} />
+      <HomeMultiPartStudio
+        onAddCustomToBag={addPieceToBag}
+        isUnlocked={Boolean(activeMember)}
+        onRequestSignup={() => setSignupModalOpen(true)}
+      />
 
       {/* BELOW HERO: 5 SHOP-MENU MATCHED SCROLL CHAPTERS (1 featured product each + Open Full Category) */}
       <ProductGallerySection
@@ -768,6 +804,8 @@ export default function App() {
         onToggleWishlist={handleToggleWishlist}
         onOpenProduct={(product) => setInspectedProduct(product)}
         onCustomizeProduct={(product) => setCustomizedProduct(product)}
+        isUnlocked={Boolean(activeMember)}
+        onRequestSignup={() => setSignupModalOpen(true)}
       />
 
       {/* Product Detail Modal */}
@@ -786,6 +824,7 @@ export default function App() {
           setInspectedProduct(null);
           setCustomizedProduct(product);
         }}
+        onTagForQuote={handleTagProductForQuote}
       />
 
       {/* Interactive Product Customizer Studio (Text, Logo Upload, Graphic Designs, Layers, Export) */}
@@ -799,6 +838,8 @@ export default function App() {
         }
         onClose={() => setCustomizedProduct(null)}
         onAddCustomToBag={handleAddCustomToBag}
+        isUnlocked={Boolean(activeMember)}
+        onRequestSignup={() => setSignupModalOpen(true)}
       />
 
       {/* Slide-Over Custom Apparel Bag Drawer */}
@@ -813,6 +854,15 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveBagItem}
         onClearBag={handleClearBag}
+        onRequestQuote={() => handleNavigatePage('contact')}
+      />
+
+      {/* Free Account Sign-Up / Sign-In Modal (Unlocks All Catalog Products) */}
+      <FreeSignupModal
+        open={signupModalOpen}
+        activeMember={activeMember}
+        onClose={() => setSignupModalOpen(false)}
+        onAuthChange={(member) => setActiveMember(member)}
       />
     </div>
   );

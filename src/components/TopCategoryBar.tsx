@@ -13,6 +13,8 @@ import {
   getSubCategoriesForMain,
 } from '../data/catalog';
 import { SitePageId } from '../data/sitePages';
+import { SITE_BRAND } from '../data/brandConfig';
+import { MemberAccount } from './FreeSignupModal';
 
 export type CatalogSpecialFilter = 'all' | 'special-offer' | 'wishlist';
 
@@ -35,6 +37,8 @@ interface TopCategoryBarProps {
   onSearchSubmit: () => void;
   onOpenBag: () => void;
   onResetView: () => void;
+  activeMember?: MemberAccount | null;
+  onOpenAccount?: () => void;
 }
 
 export function TopCategoryBar({
@@ -56,6 +60,8 @@ export function TopCategoryBar({
   onSearchSubmit,
   onOpenBag,
   onResetView,
+  activeMember = null,
+  onOpenAccount,
 }: TopCategoryBarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -210,16 +216,22 @@ export function TopCategoryBar({
             </button>
           </nav>
 
-          {/* CENTER SPACER (Company logo hidden) */}
+          {/* CENTER BRAND LOGO */}
           <button
             type="button"
             onClick={() => {
               setShopMenuOpen(false);
               onSelectHome();
             }}
-            aria-label="Home"
-            className="hidden sm:flex shrink-0 items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] rounded-md px-1"
-          />
+            aria-label={SITE_BRAND.name}
+            className="flex shrink-0 items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d24] rounded-md px-1"
+          >
+            <img
+              src={SITE_BRAND.logoLightUrl}
+              alt={SITE_BRAND.name}
+              className="h-8 sm:h-10 w-auto object-contain"
+            />
+          </button>
 
           {/* RIGHT NAVIGATION + UTILITY ICONS */}
           <div className="flex flex-1 items-center justify-end gap-0.5 sm:gap-3 lg:gap-5">
@@ -267,15 +279,31 @@ export function TopCategoryBar({
               <Search className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
 
-            {/* Studio / Account Reset Icon */}
+            {/* Free Account / Member Sign In */}
             <button
               type="button"
-              onClick={onResetView}
-              aria-label="Try-On Studio account view"
-              title="Try-On Studio Home"
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full text-[#0f1012] hover:bg-zinc-100 hover:text-[#e11d24] transition-colors cursor-pointer"
+              onClick={() => {
+                setShopMenuOpen(false);
+                if (onOpenAccount) {
+                  onOpenAccount();
+                } else {
+                  onResetView();
+                }
+              }}
+              aria-label={activeMember ? `Account: ${activeMember.fullName}` : 'Free Sign Up / Sign In'}
+              title={activeMember ? `Signed in as ${activeMember.fullName}` : 'Free Sign Up'}
+              className={`relative flex h-9 items-center justify-center gap-1.5 rounded-full transition-colors cursor-pointer ${
+                activeMember
+                  ? 'bg-emerald-50 border border-emerald-200 px-2.5 text-emerald-800 hover:bg-emerald-100'
+                  : 'w-9 text-[#0f1012] hover:bg-zinc-100 hover:text-[#e11d24]'
+              }`}
             >
               <User className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              {activeMember && (
+                <span className="hidden lg:inline text-[11px] font-bold max-w-[80px] truncate">
+                  {activeMember.fullName.split(' ')[0]}
+                </span>
+              )}
             </button>
 
             {/* Wishlist Heart Icon */}

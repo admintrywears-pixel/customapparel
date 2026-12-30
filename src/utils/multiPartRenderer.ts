@@ -4,12 +4,95 @@ import {
   StudioProductDef,
   StudioViewDef,
 } from '../data/customizerStudio';
+import { drawWatermarkOnCanvas } from './watermark';
 
 export const STAGE_PX = 800;
 
 const imgCache = new Map<string, Promise<HTMLImageElement>>();
 const maskAlphaCache = new Map<string, Uint8ClampedArray>();
+const shadeGrayCache = new Map<string, Uint8ClampedArray>();
+const partShadeStatsCache = new Map<string, { p05: number; span: number }>();
 const processedLogoCache = new Map<string, HTMLCanvasElement>();
+
+function getOrBuildShadeGray(url: string, img: HTMLImageElement): Uint8ClampedArray {
+  const hit = shadeGrayCache.get(url);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = STAGE_PX;
+  c.height = STAGE_PX;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return new Uint8ClampedArray(STAGE_PX * STAGE_PX);
+  ctx.drawImage(img, 0, 0, STAGE_PX, STAGE_PX);
+  const data = ctx.getImageData(0, 0, STAGE_PX, STAGE_PX).data;
+  const gray = new Uint8ClampedArray(STAGE_PX * STAGE_PX);
+  for (let i = 0; i < gray.length; i++) {
+    const o = i * 4;
+    gray[i] = Math.round(0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2]);
+  }
+  shadeGrayCache.set(url, gray);
+  return gray;
+}
+
+function getOrBuildPartShadeStats(
+  shadeUrl: string,
+  partUrl: string,
+  shadeGray: Uint8ClampedArray,
+  maskAlpha: Uint8ClampedArray
+): { p05: number; span: number } {
+  const key = `${shadeUrl}::${partUrl}`;
+  const hit = partShadeStatsCache.get(key);
+  if (hit) return hit;
+
+  const hist = new Uint32Array(256);
+  let total = 0;
+  // Subsample stride 4 for instant percentile computation
+  for (let i = 0; i < maskAlpha.length; i += 4) {
+    if (maskAlpha[i] > 128) {
+      hist[shadeGray[i]]++;
+      total++;
+    }
+  }
+  if (total === 0) {
+    const fallback = { p05: 150, span: 90 };
+    partShadeStatsCache.set(key, fallback);
+    return fallback;
+  }
+
+  const lowTarget = Math.floor(total * 0.04);
+  const highTarget = Math.floor(total * 0.96);
+  let cum = 0;
+  let p05 = 0;
+  let p95 = 255;
+  let gotLow = false;
+  for (let v = 0; v < 256; v++) {
+    cum += hist[v];
+    if (!gotLow && cum >= lowTarget) {
+      p05 = v;
+      gotLow = true;
+    }
+    if (cum >= highTarget) {
+      p95 = v;
+      break;
+    }
+  }
+  const stats = { p05, span: Math.max(28, p95 - p05) };
+  partShadeStatsCache.set(key, stats);
+  return stats;
+}
+
+function parseHexRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  if (clean.length === 3) {
+    return [
+      parseInt(clean[0] + clean[0], 16) || 20,
+      parseInt(clean[1] + clean[1], 16) || 23,
+      parseInt(clean[2] + clean[2], 16) || 28,
+    ];
+  }
+  const num = parseInt(clean.slice(0, 6), 16);
+  if (Number.isNaN(num)) return [20, 23, 28];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
 
 export function loadStudioImage(url: string): Promise<HTMLImageElement> {
   const existing = imgCache.get(url);
@@ -225,6 +308,8 @@ export interface RenderViewOptions {
   showGuide?: boolean;
   /** Selected overlay id to draw crisp selection box & resize handle (skipped during export!) */
   selectedOverlayId?: string | null;
+  /** Draw subtle Custom Apparel logo watermark when visitor has not signed up */
+  showWatermark?: boolean;
 }
 
 export interface OverlayBoundingBox {
@@ -287,6 +372,7 @@ export async function renderStudioView(
     backgroundColor = null,
     showGuide = false,
     selectedOverlayId = null,
+    showWatermark = false,
   } = options;
 
   const { tintScratch: tintC, garmentScratch: garmC, shadeScratch: shdC } = ensureScratch();
@@ -301,15 +387,26 @@ export async function renderStudioView(
     ...view.parts.map((pid) => loadStudioImage(view.partUrls[pid])),
   ]);
 
-  // 1) Composite flat colored parts onto garmC (underlap-bleed masks guarantee zero seam gaps!)
+  // 1) Composite garment parts back-to-front:
+  //    - For flat garmC (used for clean silhouette & artwork clipping)
+  //    - For shaded shdC (luminance-adaptive cloth folds & specular sheen on dark colors!)
   garmCtx.globalCompositeOperation = 'source-over';
   garmCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
+  shdCtx.globalCompositeOperation = 'source-over';
+  shdCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
+
+  let cachedShadeGray: Uint8ClampedArray | null = null;
 
   for (let i = 0; i < view.parts.length; i++) {
     const pid = view.parts[i];
     const maskImg = partImgs[i];
+    const partUrl = view.partUrls[pid];
     const hex = partColors[pid] ?? '#182644';
+    const [r0, g0, b0] = parseHexRgb(hex);
+    const lum = (0.299 * r0 + 0.587 * g0 + 0.114 * b0) / 255;
+    const darkness = Math.max(0, Math.min(1, (0.45 - lum) / 0.45));
 
+    // Flat mask tint onto tintC -> garmC
     tintCtx.globalCompositeOperation = 'source-over';
     tintCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
     tintCtx.drawImage(maskImg, 0, 0, STAGE_PX, STAGE_PX);
@@ -317,13 +414,82 @@ export async function renderStudioView(
     tintCtx.fillStyle = hex;
     tintCtx.fillRect(0, 0, STAGE_PX, STAGE_PX);
 
-    // Subtle luminous highlight when hovering a part name in the right panel
     if (highlightedPartId === pid) {
       tintCtx.fillStyle = 'rgba(225, 29, 36, 0.22)';
       tintCtx.fillRect(0, 0, STAGE_PX, STAGE_PX);
     }
 
+    garmCtx.globalCompositeOperation = 'source-over';
     garmCtx.drawImage(tintC, 0, 0);
+
+    // Photorealistic shaded layer into shdC
+    if (darkness > 0.04) {
+      // Dark / black cloth: dual-pass shadow + specular fold/curve highlight LUT
+      if (!cachedShadeGray) {
+        cachedShadeGray = getOrBuildShadeGray(view.shadeUrl, shadeImg);
+      }
+      const maskAlpha = getOrBuildMaskAlpha(partUrl, maskImg);
+      const { p05, span } = getOrBuildPartShadeStats(
+        view.shadeUrl,
+        partUrl,
+        cachedShadeGray,
+        maskAlpha
+      );
+
+      const maxRgb = Math.max(1, r0, g0, b0);
+      const wr = 0.25 * (r0 / maxRgb) + 0.75;
+      const wg = 0.25 * (g0 / maxRgb) + 0.75;
+      const wb = 0.25 * (b0 / maxRgb) + 0.75;
+      const shadowExp = 1 + darkness * 0.22;
+      const liftGain = darkness * 46;
+
+      const rLut = new Uint8ClampedArray(256);
+      const gLut = new Uint8ClampedArray(256);
+      const bLut = new Uint8ClampedArray(256);
+      for (let s = 0; s < 256; s++) {
+        const sf = s / 255;
+        const t = Math.max(0, Math.min(1, (s - p05) / span));
+        const sm = Math.pow(sf, shadowExp);
+        const ridge = Math.pow(t, 1.35);
+        const lift = (0.08 * t + 0.92 * ridge) * liftGain;
+        rLut[s] = Math.min(255, Math.round(r0 * sm + lift * wr));
+        gLut[s] = Math.min(255, Math.round(g0 * sm + lift * wg));
+        bLut[s] = Math.min(255, Math.round(b0 * sm + lift * wb));
+      }
+
+      const shadedImgData = tintCtx.createImageData(STAGE_PX, STAGE_PX);
+      const dst = shadedImgData.data;
+      const isHighlighted = highlightedPartId === pid;
+      for (let p = 0; p < maskAlpha.length; p++) {
+        const a = maskAlpha[p];
+        if (a === 0) continue;
+        const s = cachedShadeGray[p];
+        const o = p * 4;
+        if (isHighlighted) {
+          dst[o] = Math.round(rLut[s] * 0.78 + 225 * 0.22);
+          dst[o + 1] = Math.round(gLut[s] * 0.78 + 29 * 0.22);
+          dst[o + 2] = Math.round(bLut[s] * 0.78 + 36 * 0.22);
+        } else {
+          dst[o] = rLut[s];
+          dst[o + 1] = gLut[s];
+          dst[o + 2] = bLut[s];
+        }
+        dst[o + 3] = a;
+      }
+      tintCtx.globalCompositeOperation = 'source-over';
+      tintCtx.putImageData(shadedImgData, 0, 0);
+      shdCtx.globalCompositeOperation = 'source-over';
+      shdCtx.drawImage(tintC, 0, 0);
+    } else {
+      // Midtone / light cloth: classic crisp GPU multiply shading
+      tintCtx.globalCompositeOperation = 'multiply';
+      tintCtx.drawImage(shadeImg, 0, 0, STAGE_PX, STAGE_PX);
+      tintCtx.globalCompositeOperation = 'destination-in';
+      tintCtx.drawImage(maskImg, 0, 0, STAGE_PX, STAGE_PX);
+      tintCtx.globalCompositeOperation = 'source-over';
+      shdCtx.globalCompositeOperation = 'source-over';
+      shdCtx.drawImage(tintC, 0, 0);
+    }
   }
 
   // Clamp cleanly to exact master silhouette when provided (razor-sharp outer edge, zero bleed)
@@ -331,17 +497,11 @@ export async function renderStudioView(
     garmCtx.globalCompositeOperation = 'destination-in';
     garmCtx.drawImage(silImg, 0, 0, STAGE_PX, STAGE_PX);
     garmCtx.globalCompositeOperation = 'source-over';
-  }
 
-  // 2) Multiply photorealistic per-part shading strictly inside garment silhouette!
-  shdCtx.globalCompositeOperation = 'source-over';
-  shdCtx.clearRect(0, 0, STAGE_PX, STAGE_PX);
-  shdCtx.drawImage(garmC, 0, 0);
-  shdCtx.globalCompositeOperation = 'multiply';
-  shdCtx.drawImage(shadeImg, 0, 0, STAGE_PX, STAGE_PX);
-  // Restore exact crisp alpha so outside stays 100% transparent
-  shdCtx.globalCompositeOperation = 'destination-in';
-  shdCtx.drawImage(silImg ?? garmC, 0, 0, STAGE_PX, STAGE_PX);
+    shdCtx.globalCompositeOperation = 'destination-in';
+    shdCtx.drawImage(silImg, 0, 0, STAGE_PX, STAGE_PX);
+    shdCtx.globalCompositeOperation = 'source-over';
+  }
 
   // 3) Paint final canvas
   ctx.save();
@@ -475,6 +635,10 @@ export async function renderStudioView(
     }
   }
 
+  if (showWatermark) {
+    await drawWatermarkOnCanvas(ctx, STAGE_PX, STAGE_PX, 0.12);
+  }
+
   ctx.restore();
   return boxes;
 }
@@ -484,7 +648,8 @@ export async function exportViewPngDataUrl(
   view: StudioViewDef,
   partColors: Record<string, string>,
   overlays: StudioOverlay[],
-  backgroundColor: string | null = '#f3f2f0'
+  backgroundColor: string | null = '#f3f2f0',
+  showWatermark = false
 ): Promise<string> {
   const c = document.createElement('canvas');
   c.width = STAGE_PX;
@@ -497,6 +662,7 @@ export async function exportViewPngDataUrl(
     backgroundColor,
     showGuide: false,
     selectedOverlayId: null,
+    showWatermark,
   });
   return c.toDataURL('image/png');
 }
@@ -505,7 +671,8 @@ export async function exportViewPngDataUrl(
 export async function exportAllViewsProofSheet(
   product: StudioProductDef,
   partColors: Record<string, string>,
-  overlays: StudioOverlay[]
+  overlays: StudioOverlay[],
+  showWatermark = false
 ): Promise<string> {
   const count = product.views.length;
   const tile = 600;
@@ -560,6 +727,7 @@ export async function exportAllViewsProofSheet(
       backgroundColor: '#ffffff',
       showGuide: false,
       selectedOverlayId: null,
+      showWatermark,
     });
     sCtx.drawImage(tmp, x, y, tile, tile);
 
